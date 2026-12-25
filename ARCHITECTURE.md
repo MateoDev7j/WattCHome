@@ -6,7 +6,7 @@
 - `postcss.config.mjs`: Integración de `@tailwindcss/postcss`.
 - `tsconfig.json`: Configuración estricta de TypeScript con alias `@/*` hacia `src/*`.
 - `src/app/globals.css`: Tokens de paleta oficial (`#FFFAF0`, `#0000CD`, `#ADD8E6`, `#FFD700`, `#FF2D20`, `#0A192F`), tipografía `Plus Jakarta Sans`, sombras Apple, `@keyframes` GPU para carriles infinitos/rayos pixel-art y reglas nativas de **View Transitions API** (`simulate-bubble` y onda circular `clip-path`, respetando `prefers-reduced-motion`).
-- `src/app/layout.tsx`: Layout raíz con fuente `Plus Jakarta Sans` (`next/font/google`), `<InteractiveBackground />`, `<AuthProvider>` y `<AppShell>`.
+- `src/app/layout.tsx`: Layout raíz con fuente `Plus Jakarta Sans` (Google Fonts `<link>` con `preconnect`), `<InteractiveBackground />`, `<AuthProvider>` y `<AppShell>`.
 - `src/components/InteractiveBackground.tsx`: Fondo global en `<canvas>` fijo (`pointer-events-none`, `z-0`) con estética sutil de constelación/espacio profundo y partículas estelares interactivas (ratón y táctil) optimizadas a 60fps sin comprometer la legibilidad de las secciones claras.
 - `src/components/BrandMark.tsx`: Logotipo tipográfico oficial **WattCHome** con la letra **C** central destacada en `#FF2D20`.
 - `src/components/Header.tsx`: Cabecera minimalista *mobile-first* sobre fondo `#FFFAF0` con animación SVG de borde dorado (`stroke-dashoffset`, ~0.8s) y chispa dorada al 100 % en el logo, navegación de 4 vistas independientes con estado **superfocus**, destino dinámico `view-transition-name: simulate-bubble` en **"Haz tu primera prueba"** y botón discreto de **Cerrar sesión**.
