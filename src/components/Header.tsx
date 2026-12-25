@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/context/AuthContext";
+import { useSimulateTransition } from "@/context/SimulateTransitionContext";
 
 const NAV_VIEWS = [
   { href: "/", label: "Inicio" },
@@ -15,6 +16,12 @@ const NAV_VIEWS = [
 
 export function Header() {
   const { logout } = useAuth();
+  const {
+    targetTrialVtActive,
+    isDesktopViewport,
+    instantTrialApplianceId,
+    clearInstantTrial,
+  } = useSimulateTransition();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoHovered, setLogoHovered] = useState(false);
@@ -50,6 +57,9 @@ export function Header() {
   }
 
   function isViewActive(href: string) {
+    if (instantTrialApplianceId) {
+      return href === "/primera-prueba";
+    }
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
   }
@@ -60,6 +70,7 @@ export function Header() {
         {/* Logo WattCHome con píldora de carga dorada y chispa al 100 % */}
         <Link
           href="/"
+          onClick={clearInstantTrial}
           onMouseEnter={handleLogoEnter}
           onMouseLeave={handleLogoLeave}
           onFocus={handleLogoEnter}
@@ -154,11 +165,19 @@ export function Header() {
           {NAV_VIEWS.map((item) => {
             const active = isViewActive(item.href);
             const isProfile = item.href === "/mi-hogar";
+            const isTrialLink = item.href === "/primera-prueba";
+            const trialVtStyle: CSSProperties | undefined =
+              isTrialLink && targetTrialVtActive && isDesktopViewport
+                ? { viewTransitionName: "simulate-bubble" }
+                : undefined;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={clearInstantTrial}
+                data-nav-trial={isTrialLink ? "desktop" : undefined}
+                style={trialVtStyle}
                 aria-current={active ? "page" : undefined}
                 className={`relative inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm transition-all duration-200 ${
                   active
@@ -223,10 +242,30 @@ export function Header() {
           </button>
         </nav>
 
-        {/* Acceso rápido Perfil + menú hamburguesa en móvil */}
-        <div className="flex items-center gap-2 md:hidden">
+        {/* Acceso rápido Simulador/Perfil + menú hamburguesa en móvil */}
+        <div className="flex items-center gap-1.5 md:hidden">
+          <Link
+            href="/primera-prueba"
+            onClick={clearInstantTrial}
+            data-nav-trial="mobile"
+            style={
+              targetTrialVtActive && !isDesktopViewport
+                ? { viewTransitionName: "simulate-bubble" }
+                : undefined
+            }
+            aria-current={isViewActive("/primera-prueba") ? "page" : undefined}
+            className={`inline-flex items-center gap-1 rounded-2xl px-2.5 py-2 text-xs transition-all duration-200 ${
+              isViewActive("/primera-prueba")
+                ? "bg-[#ADD8E6]/80 font-bold text-[#0000CD] ring-2 ring-[#0000CD]/35"
+                : "bg-[#FFD700]/45 font-bold text-[#0A192F]"
+            }`}
+          >
+            <span>Prueba</span>
+          </Link>
+
           <Link
             href="/mi-hogar"
+            onClick={clearInstantTrial}
             aria-current={isViewActive("/mi-hogar") ? "page" : undefined}
             className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs transition-all duration-200 ${
               isViewActive("/mi-hogar")
@@ -298,7 +337,10 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => {
+                    clearInstantTrial();
+                    setMobileMenuOpen(false);
+                  }}
                   className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm transition-all ${
                     active
                       ? "bg-[#ADD8E6]/75 font-bold text-[#0000CD] ring-2 ring-[#0000CD]/30"

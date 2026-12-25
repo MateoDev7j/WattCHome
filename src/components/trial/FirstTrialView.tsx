@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
 import { useAuth } from "@/context/AuthContext";
+import { useSimulateTransition } from "@/context/SimulateTransitionContext";
 import {
   APPLIANCES,
   APPLIANCE_CATEGORIES,
@@ -38,10 +40,17 @@ const QUICK_STARTERS: ReadonlyArray<{
   },
 ];
 
-export function FirstTrialView() {
+export function FirstTrialView({
+  preloadedApplianceId,
+}: {
+  preloadedApplianceId?: ApplianceIconId;
+} = {}) {
   const { homeState, addTrialBatch } = useAuth();
+  const { fallbackWaveOrigin, highlightedApplianceId } =
+    useSimulateTransition();
   const searchParams = useSearchParams();
-  const initialApplianceParam = searchParams.get("aparato");
+  const initialApplianceParam =
+    preloadedApplianceId ?? searchParams.get("aparato");
 
   const [items, setItems] = useState<TrialItem[]>(() => {
     const requested = APPLIANCES.find((a) => a.id === initialApplianceParam);
@@ -222,7 +231,24 @@ export function FirstTrialView() {
   }, [items, pricePerKwh]);
 
   return (
-    <div className="space-y-8">
+    <motion.div
+      initial={
+        fallbackWaveOrigin
+          ? {
+              clipPath: `circle(0px at ${fallbackWaveOrigin.x}px ${fallbackWaveOrigin.y}px)`,
+            }
+          : false
+      }
+      animate={
+        fallbackWaveOrigin
+          ? {
+              clipPath: `circle(${fallbackWaveOrigin.maxRadius}px at ${fallbackWaveOrigin.x}px ${fallbackWaveOrigin.y}px)`,
+            }
+          : { clipPath: "none" }
+      }
+      transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-8"
+    >
       {/* Cabecera de la vista interactiva */}
       <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -390,10 +416,33 @@ export function FirstTrialView() {
 
             {items.length > 0 ? (
               <ul className="mt-4 space-y-3.5">
-                {items.map((entry) => (
-                  <li
+                {items.map((entry) => {
+                  const isPreloadedHighlight =
+                    highlightedApplianceId === entry.appliance.id;
+                  return (
+                  <motion.li
                     key={entry.appliance.id}
-                    className="rounded-2xl border border-[#0A192F]/8 bg-[#FFFAF0]/85 p-4"
+                    initial={
+                      isPreloadedHighlight
+                        ? { scale: 0.97, boxShadow: "0 0 0 3px rgba(255,215,0,0.85)" }
+                        : false
+                    }
+                    animate={{
+                      scale: 1,
+                      boxShadow: isPreloadedHighlight
+                        ? [
+                            "0 0 0 3px rgba(255,215,0,0.85)",
+                            "0 0 0 6px rgba(255,215,0,0.28)",
+                            "0 0 0 0px rgba(255,215,0,0)",
+                          ]
+                        : "0 0 0 0px rgba(255,215,0,0)",
+                    }}
+                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                    className={`rounded-2xl border p-4 ${
+                      isPreloadedHighlight
+                        ? "border-[#FFD700] bg-[#FFFAF0]"
+                        : "border-[#0A192F]/8 bg-[#FFFAF0]/85"
+                    }`}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3.5">
@@ -513,8 +562,9 @@ export function FirstTrialView() {
                         </div>
                       </div>
                     </div>
-                  </li>
-                ))}
+                  </motion.li>
+                  );
+                })}
               </ul>
             ) : (
               <div className="mt-4 rounded-2xl border border-dashed border-[#0A192F]/15 bg-[#FFFAF0]/70 p-8 text-center">
@@ -680,6 +730,6 @@ export function FirstTrialView() {
           </div>
         </aside>
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
+import { SunRaysEffect } from "@/components/catalog/SunRaysEffect";
 import { useAuth } from "@/context/AuthContext";
+import { useSimulateTransition } from "@/context/SimulateTransitionContext";
 import {
   APPLIANCES,
   type Appliance,
@@ -59,143 +62,24 @@ const CATALOG_LANES: ReadonlyArray<CatalogLaneConfig> = [
   },
 ];
 
-/**
- * Chispas eléctricas en zigzag amarillas/doradas rodeando todo el contorno de la tarjeta.
- */
-function CardZigzagSparks({ active }: { active: boolean }) {
-  const prefersReducedMotion = useReducedMotion();
-
-  return (
-    <AnimatePresence>
-      {active && (
-        <motion.svg
-          key="zigzag-border"
-          viewBox="0 0 300 410"
-          preserveAspectRatio="none"
-          fill="none"
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.9 }
-              : { opacity: [0, 1, 0.45, 1, 0.85, 0.25, 0] }
-          }
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.15, ease: "easeOut" }}
-          className="pointer-events-none absolute -inset-2 z-30 h-[calc(100%+16px)] w-[calc(100%+16px)] overflow-visible"
-        >
-          {/* Contorno superior en zigzag */}
-          <motion.path
-            d="M16 8 L38 2 L54 10 L78 2 L98 11 L126 3 L148 10 L176 2 L202 10 L228 2 L254 10 L282 6"
-            stroke="#000000"
-            strokeWidth="4.5"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.34, ease: "easeOut" }}
-          />
-          <motion.path
-            d="M16 8 L38 2 L54 10 L78 2 L98 11 L126 3 L148 10 L176 2 L202 10 L228 2 L254 10 L282 6"
-            stroke="#FFD700"
-            strokeWidth="2.6"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.34, ease: "easeOut" }}
-          />
-
-          {/* Contorno derecho en zigzag */}
-          <motion.path
-            d="M292 20 L298 52 L290 86 L298 124 L289 162 L298 202 L290 242 L298 286 L289 328 L297 368 L290 396"
-            stroke="#000000"
-            strokeWidth="4.5"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.36, delay: 0.08, ease: "easeOut" }}
-          />
-          <motion.path
-            d="M292 20 L298 52 L290 86 L298 124 L289 162 L298 202 L290 242 L298 286 L289 328 L297 368 L290 396"
-            stroke="#FFD700"
-            strokeWidth="2.6"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.36, delay: 0.08, ease: "easeOut" }}
-          />
-
-          {/* Contorno inferior en zigzag */}
-          <motion.path
-            d="M284 402 L258 408 L234 400 L208 408 L182 399 L154 407 L128 400 L100 408 L74 400 L46 408 L18 402"
-            stroke="#000000"
-            strokeWidth="4.5"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.34, delay: 0.14, ease: "easeOut" }}
-          />
-          <motion.path
-            d="M284 402 L258 408 L234 400 L208 408 L182 399 L154 407 L128 400 L100 408 L74 400 L46 408 L18 402"
-            stroke="#FFD700"
-            strokeWidth="2.6"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.34, delay: 0.14, ease: "easeOut" }}
-          />
-
-          {/* Contorno izquierdo en zigzag */}
-          <motion.path
-            d="M8 392 L2 356 L10 318 L2 280 L11 240 L2 198 L10 156 L2 114 L11 72 L3 36 L10 14"
-            stroke="#000000"
-            strokeWidth="4.5"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.36, delay: 0.2, ease: "easeOut" }}
-          />
-          <motion.path
-            d="M8 392 L2 356 L10 318 L2 280 L11 240 L2 198 L10 156 L2 114 L11 72 L3 36 L10 14"
-            stroke="#FFD700"
-            strokeWidth="2.6"
-            strokeLinejoin="miter"
-            strokeLinecap="square"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.36, delay: 0.2, ease: "easeOut" }}
-          />
-
-          {/* Chispas de esquina */}
-          <path
-            d="M12 10 L2 2 M288 10 L298 2 M288 400 L298 408 M12 400 L2 408"
-            stroke="#FFF7AE"
-            strokeWidth="2.5"
-            strokeLinecap="square"
-          />
-        </motion.svg>
-      )}
-    </AnimatePresence>
-  );
-}
-
 export function CatalogView() {
+  const router = useRouter();
   const { homeState, addCatalogAppliance } = useAuth();
+  const { triggerSimulateTransition } = useSimulateTransition();
   const [query, setQuery] = useState("");
   const [selectedLane, setSelectedLane] = useState<LaneId | "all">("all");
   const [sortBy, setSortBy] = useState<SortOption>("default");
   const [justAddedId, setJustAddedId] = useState<ApplianceIconId | null>(null);
 
-  // Control de pausa por carril (hover en escritorio o toque en móvil) y tarjeta energizada
+  // Control de pausa por carril (hover en escritorio o toque en móvil) y tarjeta enfocada
   const [pausedLaneId, setPausedLaneId] = useState<LaneId | null>(null);
   const [activeCardKey, setActiveCardKey] = useState<string | null>(null);
   const lanesContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Precargamos la ruta del simulador para que la View Transition sea instantánea
+  useEffect(() => {
+    router.prefetch("/primera-prueba");
+  }, [router]);
 
   const savedIds = useMemo(
     () =>
@@ -293,7 +177,7 @@ export function CatalogView() {
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
               Pasa el ratón o pulsa sobre cualquier tarjeta para pausar su
-              carril, ver el destello eléctrico y guardarlo en{" "}
+              carril, encender su resplandor solar y simularlo o guardarlo en{" "}
               <strong className="text-[#0A192F]">Mi Hogar</strong>.
             </p>
           </div>
@@ -457,8 +341,8 @@ export function CatalogView() {
                   </span>
                 </div>
 
-                {/* Cinta infinita con degradados laterales suaves */}
-                <div className="relative overflow-hidden py-4">
+                {/* Cinta infinita con espacio generoso para los rayos solares radiales */}
+                <div className="relative overflow-x-clip py-12">
                   <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 bg-gradient-to-r from-white/95 to-transparent sm:w-14" />
                   <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 bg-gradient-to-l from-white/95 to-transparent sm:w-14" />
 
@@ -480,6 +364,7 @@ export function CatalogView() {
                         {lane.trackItems.map((item, idx) => {
                           const cardKey = `${lane.id}-${trackIndex}-${item.id}-${idx}`;
                           const isCardActive = activeCardKey === cardKey;
+                          const isSiblingDimmed = isLanePaused && !isCardActive;
 
                           return (
                             <article
@@ -500,80 +385,99 @@ export function CatalogView() {
                                 setPausedLaneId(lane.id);
                                 setActiveCardKey(cardKey);
                               }}
-                              className={`group relative flex w-[272px] shrink-0 flex-col justify-between rounded-3xl border bg-white p-4 shadow-[var(--shadow-apple)] transition-transform duration-300 ease-out sm:w-[292px] ${
+                              className={`group relative flex w-[272px] shrink-0 flex-col rounded-3xl transition-all duration-300 ease-out sm:w-[292px] ${
                                 isCardActive
-                                  ? "z-20 scale-[1.03] border-[#FFD700] shadow-[0_18px_40px_-14px_rgba(10,25,47,0.28)]"
-                                  : "z-10 border-[#0A192F]/8"
+                                  ? "z-30 -translate-y-1 scale-[1.045]"
+                                  : isSiblingDimmed
+                                    ? "z-10 scale-[0.985] opacity-80"
+                                    : "z-10"
                               }`}
                             >
-                              {/* Chispas eléctricas en zigzag rodeando todo el contorno */}
-                              <CardZigzagSparks active={isCardActive} />
+                              {/* Rayos del sol radiales emergiendo desde detrás del perímetro */}
+                              <SunRaysEffect active={isCardActive} />
 
-                              <div>
-                                <div className="relative">
-                                  <AppliancePhoto
-                                    id={item.id}
-                                    imageUrl={item.imageUrl}
-                                    alt={item.imageAlt}
-                                    variant="card"
-                                  />
-                                  <span className="absolute left-3 top-3 rounded-xl bg-[#ADD8E6]/92 px-3 py-1 text-xs font-bold text-[#0A192F] backdrop-blur-sm">
-                                    {item.categoryLabel}
-                                  </span>
-                                  <span className="absolute bottom-3 right-3 rounded-xl bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0000CD] shadow-xs">
-                                    {item.avgWatts} W
-                                  </span>
-                                </div>
-
-                                <div className="px-1 pt-3.5">
-                                  <h3 className="truncate text-base font-extrabold tracking-tight text-[#0A192F]">
-                                    {item.name}
-                                  </h3>
-
-                                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                    <span className="rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
-                                      Uso: {item.recommendedDailyHours} h/día
+                              {/* Superficie de tarjeta por encima de los rayos */}
+                              <div
+                                className={`relative z-10 flex h-full flex-col justify-between rounded-3xl border bg-white p-4 transition-all duration-300 ${
+                                  isCardActive
+                                    ? "border-[#FFD700] ring-2 ring-[#FFD700]/45 shadow-[0_22px_50px_-10px_rgba(245,158,11,0.42),0_12px_28px_-10px_rgba(10,25,47,0.22)]"
+                                    : "border-[#0A192F]/8 shadow-[var(--shadow-apple)]"
+                                }`}
+                              >
+                                <div>
+                                  <div className="relative">
+                                    <AppliancePhoto
+                                      id={item.id}
+                                      imageUrl={item.imageUrl}
+                                      alt={item.imageAlt}
+                                      variant="card"
+                                    />
+                                    <span className="absolute left-3 top-3 rounded-xl bg-[#ADD8E6]/92 px-3 py-1 text-xs font-bold text-[#0A192F] backdrop-blur-sm">
+                                      {item.categoryLabel}
                                     </span>
-                                    <span className="rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
-                                      Stand-by: {item.standbyWatts} W
+                                    <span className="absolute bottom-3 right-3 rounded-xl bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0000CD] shadow-xs">
+                                      {item.avgWatts} W
                                     </span>
                                   </div>
 
-                                  <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#475569]">
-                                    {item.savingTip}
-                                  </p>
-                                </div>
-                              </div>
+                                  <div className="px-1 pt-3.5">
+                                    <h3 className="truncate text-base font-extrabold tracking-tight text-[#0A192F]">
+                                      {item.name}
+                                    </h3>
 
-                              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#0A192F]/6 px-1 pt-3">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleSaveToHome(item);
-                                  }}
-                                  className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all ${
-                                    justAddedId === item.id
-                                      ? "bg-[#0000CD] text-white"
+                                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                      <span className="rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
+                                        Uso: {item.recommendedDailyHours} h/día
+                                      </span>
+                                      <span className="rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
+                                        Stand-by: {item.standbyWatts} W
+                                      </span>
+                                    </div>
+
+                                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#475569]">
+                                      {item.savingTip}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#0A192F]/6 px-1 pt-3">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleSaveToHome(item);
+                                    }}
+                                    className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all ${
+                                      justAddedId === item.id
+                                        ? "bg-[#0000CD] text-white"
+                                        : savedIds.has(item.id)
+                                          ? "bg-[#ADD8E6]/65 text-[#0A192F] hover:bg-[#FFD700]"
+                                          : "bg-[#FFD700] text-[#0A192F] hover:brightness-95"
+                                    }`}
+                                  >
+                                    {justAddedId === item.id
+                                      ? "Guardado ✓"
                                       : savedIds.has(item.id)
-                                        ? "bg-[#ADD8E6]/65 text-[#0A192F] hover:bg-[#FFD700]"
-                                        : "bg-[#FFD700] text-[#0A192F] hover:brightness-95"
-                                  }`}
-                                >
-                                  {justAddedId === item.id
-                                    ? "Guardado ✓"
-                                    : savedIds.has(item.id)
-                                      ? "+ Otra unidad"
-                                      : "+ Mi Hogar"}
-                                </button>
-                                <Link
-                                  href={`/primera-prueba?aparato=${item.id}`}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0000CD] transition-colors hover:text-[#0A192F]"
-                                >
-                                  <span>Simular</span>
-                                  <span aria-hidden="true">→</span>
-                                </Link>
+                                        ? "+ Otra unidad"
+                                        : "+ Mi Hogar"}
+                                  </button>
+                                  <motion.button
+                                    type="button"
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.96 }}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      triggerSimulateTransition(
+                                        item.id,
+                                        e.currentTarget
+                                      );
+                                    }}
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold text-[#0000CD] transition-colors hover:bg-[#FFD700] hover:text-[#0A192F]"
+                                  >
+                                    <span>Simular</span>
+                                    <span aria-hidden="true">→</span>
+                                  </motion.button>
+                                </div>
                               </div>
                             </article>
                           );

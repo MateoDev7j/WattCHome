@@ -2,39 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FirebaseError } from "firebase/app";
 import { BrandMark } from "@/components/BrandMark";
 import { InteractiveBulb } from "@/components/auth/InteractiveBulb";
 import { PixelLightningBackdrop } from "@/components/auth/PixelLightningMarquee";
-import { useAuth } from "@/context/AuthContext";
+import { formatFirebaseAuthError, useAuth } from "@/context/AuthContext";
 
 type AuthMode = "login" | "register";
-
-function mapFirebaseAuthError(error: unknown): string {
-  if (error instanceof FirebaseError) {
-    switch (error.code) {
-      case "auth/invalid-credential":
-      case "auth/wrong-password":
-      case "auth/user-not-found":
-        return "Correo o contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.";
-      case "auth/email-already-in-use":
-        return "Ya existe una cuenta registrada con ese correo electrónico.";
-      case "auth/invalid-email":
-        return "El formato del correo electrónico no es válido.";
-      case "auth/weak-password":
-        return "La contraseña debe tener al menos 6 caracteres.";
-      case "auth/too-many-requests":
-        return "Demasiados intentos fallidos. Espera unos minutos antes de reintentar.";
-      case "auth/popup-closed-by-user":
-        return "Se cerró la ventana de acceso con Google antes de completar el inicio de sesión.";
-      case "auth/network-request-failed":
-        return "Error de conexión. Comprueba tu red e inténtalo otra vez.";
-      default:
-        return "No se pudo completar la autenticación. Inténtalo de nuevo.";
-    }
-  }
-  return "Ocurrió un error inesperado al iniciar sesión.";
-}
 
 export function AuthScreen() {
   const { loginWithEmail, registerWithEmail, loginWithGoogle } = useAuth();
@@ -48,6 +21,8 @@ export function AuthScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [isPopupBlocked, setIsPopupBlocked] = useState(false);
 
   // Control de encendido progresivo y apagado suave de la bombilla pixel-art
   const [bulbIntensity, setBulbIntensity] = useState(0);
@@ -90,8 +65,14 @@ export function AuthScreen() {
     }, 1500);
   }
 
-  function triggerShortCircuit(message: string) {
+  function triggerShortCircuit(
+    message: string,
+    code: string | null = null,
+    popupBlocked = false
+  ) {
     setErrorMessage(message);
+    setErrorCode(code);
+    setIsPopupBlocked(popupBlocked);
     setBulbIntensity(0);
     setShortCircuitKey((prev) => prev + 1);
   }
@@ -99,11 +80,15 @@ export function AuthScreen() {
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
     setErrorMessage(null);
+    setErrorCode(null);
+    setIsPopupBlocked(false);
   }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setErrorMessage(null);
+    setErrorCode(null);
+    setIsPopupBlocked(false);
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -126,22 +111,34 @@ export function AuthScreen() {
         await registerWithEmail(trimmedEmail, password, name);
       }
     } catch (error) {
-      triggerShortCircuit(mapFirebaseAuthError(error));
+      const details = formatFirebaseAuthError(error);
+      triggerShortCircuit(details.message, details.code, details.isPopupBlocked);
     } finally {
       setSubmitting(false);
     }
   }
 
-  async function handleGoogleAuth() {
+  function handleGoogleAuth() {
+    if (submitting || googleSubmitting) return;
+    // Ejecutamos signInWithPopup inmediatamente dentro del evento onClick sin esperas previas
+    const authPromise = loginWithGoogle();
     setErrorMessage(null);
+    setErrorCode(null);
+    setIsPopupBlocked(false);
     setGoogleSubmitting(true);
-    try {
-      await loginWithGoogle();
-    } catch (error) {
-      triggerShortCircuit(mapFirebaseAuthError(error));
-    } finally {
-      setGoogleSubmitting(false);
-    }
+
+    authPromise
+      .catch((error: unknown) => {
+        const details = formatFirebaseAuthError(error);
+        triggerShortCircuit(
+          details.message,
+          details.code,
+          details.isPopupBlocked
+        );
+      })
+      .finally(() => {
+        setGoogleSubmitting(false);
+      });
   }
 
   const busy = submitting || googleSubmitting;
@@ -313,7 +310,7 @@ export function AuthScreen() {
             </div>
           </div>
 
-          {/* Banner de error con sacudida en cortocircuito */}
+          {/* Banner de error con sacudida en cortocircuito y código exacto de Firebase */}
           <AnimatePresence mode="wait">
             {errorMessage && (
               <motion.div
@@ -327,15 +324,34 @@ export function AuthScreen() {
                 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.42 }}
-                className="flex items-start gap-2 rounded-2xl border border-[#FF2D20]/30 bg-[#FF2D20]/10 px-3.5 py-2.5 text-xs font-bold text-[#B91C1C]"
+                className="flex flex-col gap-2 rounded-2xl border border-[#FF2D20]/30 bg-[#FF2D20]/10 px-3.5 py-3 text-xs font-bold text-[#B91C1C]"
               >
-                <span
-                  className="mt-0.5 shrink-0 text-[#FF2D20]"
-                  aria-hidden="true"
-                >
-                  ⚡
-                </span>
-                <span>{errorMessage}</span>
+                <div className="flex items-start gap-2">
+                  <span
+                    className="mt-0.5 shrink-0 text-[#FF2D20]"
+                    aria-hidden="true"
+                  >
+                    ⚡
+                  </span>
+                  <div className="space-y-1">
+                    {errorCode && (
+                      <span className="inline-block rounded-lg bg-[#FF2D20]/15 px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#991B1B]">
+                        {errorCode}
+                      </span>
+                    )}
+                    <p className="leading-relaxed">{errorMessage}</p>
+                  </div>
+                </div>
+
+                {isPopupBlocked && (
+                  <button
+                    type="button"
+                    onClick={handleGoogleAuth}
+                    className="self-start cursor-pointer rounded-xl bg-[#FFD700] px-3 py-1.5 text-[11px] font-extrabold text-[#0A192F] shadow-2xs transition-transform hover:scale-[1.02] hover:brightness-95"
+                  >
+                    Reintentar con Google
+                  </button>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -370,7 +386,7 @@ export function AuthScreen() {
           type="button"
           disabled={busy}
           whileTap={{ scale: 0.985 }}
-          onClick={() => void handleGoogleAuth()}
+          onClick={handleGoogleAuth}
           className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#0A192F]/14 bg-white px-4 py-3 text-sm font-bold text-[#0A192F] shadow-2xs transition-colors hover:bg-[#FFFAF0] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <svg

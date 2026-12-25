@@ -7,7 +7,7 @@ export function Footer() {
         <div className="flex flex-col items-center gap-1 sm:items-start">
           <BrandMark className="text-base" />
           <p className="text-xs font-medium text-[#475569]">
-            © 2025 WattCHome. Todos los derechos reservados.
+            © 2026 WattCHome. Todos los derechos reservados.
           </p>
         </div>
 

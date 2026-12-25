@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { FirebaseError } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -29,6 +30,129 @@ import {
   subscribeUserHomeState,
   type HomeState,
 } from "@/lib/storage";
+
+export interface AuthErrorDetails {
+  code: string | null;
+  message: string;
+  isPopupBlocked: boolean;
+}
+
+export function formatFirebaseAuthError(error: unknown): AuthErrorDetails {
+  const code =
+    error instanceof FirebaseError
+      ? error.code
+      : typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          typeof (error as { code?: unknown }).code === "string"
+        ? (error as { code: string }).code
+        : null;
+
+  const host =
+    typeof window !== "undefined" && window.location.hostname
+      ? window.location.hostname
+      : "el dominio actual";
+
+  switch (code) {
+    case "auth/operation-not-allowed":
+      return {
+        code,
+        message:
+          "El inicio de sesión con Google está desactivado. Activa el proveedor «Google» en Firebase Console → Authentication → Sign-in method.",
+        isPopupBlocked: false,
+      };
+    case "auth/unauthorized-domain":
+      return {
+        code,
+        message: `El dominio «${host}» no está autorizado en Firebase. Añádelo en Firebase Console → Authentication → Settings → Dominios autorizados.`,
+        isPopupBlocked: false,
+      };
+    case "auth/popup-blocked":
+      return {
+        code,
+        message:
+          "El navegador bloqueó la ventana emergente de Google. Permite las ventanas emergentes para este sitio y pulsa «Reintentar con Google».",
+        isPopupBlocked: true,
+      };
+    case "auth/popup-closed-by-user":
+      return {
+        code,
+        message:
+          "Se cerró la ventana de acceso con Google antes de completar el inicio de sesión.",
+        isPopupBlocked: false,
+      };
+    case "auth/cancelled-popup-request":
+      return {
+        code,
+        message:
+          "Se canceló la solicitud anterior de ventana emergente. Pulsa de nuevo para continuar con Google.",
+        isPopupBlocked: false,
+      };
+    case "auth/account-exists-with-different-credential":
+      return {
+        code,
+        message:
+          "Ya existe una cuenta con ese correo usando otro método de acceso. Entra con correo y contraseña.",
+        isPopupBlocked: false,
+      };
+    case "auth/invalid-api-key":
+      return {
+        code,
+        message:
+          "La clave API de Firebase no es válida. Revisa las variables NEXT_PUBLIC_FIREBASE_* en .env.local.",
+        isPopupBlocked: false,
+      };
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return {
+        code,
+        message:
+          "Correo o contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.",
+        isPopupBlocked: false,
+      };
+    case "auth/email-already-in-use":
+      return {
+        code,
+        message:
+          "Ya existe una cuenta registrada con ese correo electrónico.",
+        isPopupBlocked: false,
+      };
+    case "auth/invalid-email":
+      return {
+        code,
+        message: "El formato del correo electrónico no es válido.",
+        isPopupBlocked: false,
+      };
+    case "auth/weak-password":
+      return {
+        code,
+        message: "La contraseña debe tener al menos 6 caracteres.",
+        isPopupBlocked: false,
+      };
+    case "auth/too-many-requests":
+      return {
+        code,
+        message:
+          "Demasiados intentos fallidos. Espera unos minutos antes de reintentar.",
+        isPopupBlocked: false,
+      };
+    case "auth/network-request-failed":
+      return {
+        code,
+        message: "Error de conexión. Comprueba tu red e inténtalo otra vez.",
+        isPopupBlocked: false,
+      };
+    default:
+      return {
+        code,
+        message: code
+          ? `No se pudo completar la autenticación (${code}). Revisa la configuración de Firebase e inténtalo de nuevo.`
+          : "Ocurrió un error inesperado al iniciar sesión.",
+        isPopupBlocked: false,
+      };
+  }
+}
 
 interface AuthContextValue {
   user: User | null;
@@ -145,12 +269,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const loginWithGoogle = useCallback(async () => {
-    const credential = await signInWithPopup(auth, googleProvider);
-    await ensureUserHomeDocument(
-      credential.user.uid,
-      credential.user.displayName
-    );
+  const loginWithGoogle = useCallback(() => {
+    // Llamada directa y síncrona en el stack del evento onClick para evitar bloqueos de popup
+    const popupPromise = signInWithPopup(auth, googleProvider);
+    return popupPromise.then(async (credential) => {
+      const displayName =
+        credential.user.displayName?.trim() ||
+        credential.user.email?.split("@")[0] ||
+        null;
+      try {
+        const loadedState = await ensureUserHomeDocument(
+          credential.user.uid,
+          displayName
+        );
+        setHomeState(loadedState);
+      } catch {
+        setSyncError(
+          "Sesión iniciada con Google, pero no se pudo sincronizar el perfil inicial en Cloud Firestore."
+        );
+      }
+    });
   }, []);
 
   const logout = useCallback(async () => {
