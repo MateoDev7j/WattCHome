@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #FFFAF0;
+  --color-surface: #FFFFFF;
+  --color-primary: #0000CD;
+  --color-secondary: #ADD8E6;
+  --color-cta: #FFD700;
+  --color-brand-c: #FF2D20;
+  --color-ink: #0A192F;
+  --color-ink-muted: #475569;
+
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --shadow-apple: 0 10px 30px -10px rgba(10, 25, 47, 0.08), 0 4px 12px -4px rgba(10, 25, 47, 0.04);
+  --shadow-apple-lg: 0 20px 45px -15px rgba(10, 25, 47, 0.12), 0 8px 20px -8px rgba(10, 25, 47, 0.06);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes gold-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-35deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.22) rotate(12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-gold-sparkle {
+  animation: gold-sparkle-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
