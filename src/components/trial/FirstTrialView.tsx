@@ -262,8 +262,12 @@ export function FirstTrialView() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Columna izquierda: selector + aparatos activos */}
         <div className="space-y-6 lg:col-span-7">
-          {/* Selector para añadir aparatos */}
-          <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-5 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-6">
+          {/* Selector para añadir aparatos (capa superior z-40/z-50 para evitar solapamiento del Paso 2) */}
+          <section
+            className={`relative rounded-3xl border border-[#0A192F]/8 bg-white p-5 shadow-[var(--shadow-apple)] sm:p-6 ${
+              dropdownOpen ? "z-50" : "z-30"
+            }`}
+          >
             <h2 className="text-lg font-extrabold tracking-tight text-[#0A192F]">
               1. Añade electrodomésticos a tu prueba
             </h2>
@@ -323,7 +327,7 @@ export function FirstTrialView() {
                   <div
                     role="listbox"
                     aria-label="Electrodomésticos disponibles"
-                    className="absolute left-0 right-0 top-full z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-[#0A192F]/10 bg-white p-1.5 shadow-[var(--shadow-apple-lg)]"
+                    className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-[#0A192F]/15 bg-white p-1.5 shadow-[0_24px_55px_-12px_rgba(10,25,47,0.28)]"
                   >
                     {suggestions.length > 0 ? (
                       suggestions.map((item) => (
@@ -368,7 +372,7 @@ export function FirstTrialView() {
           </section>
 
           {/* Lista de aparatos en la simulación */}
-          <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-5 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-6">
+          <section className="relative z-10 rounded-3xl border border-[#0A192F]/8 bg-white/95 p-5 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-extrabold tracking-tight text-[#0A192F]">
                 2. Ajusta horas y unidades ({items.length})

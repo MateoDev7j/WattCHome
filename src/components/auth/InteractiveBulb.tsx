@@ -10,25 +10,67 @@ interface InteractiveBulbProps {
   shortCircuitKey: number;
 }
 
-const LIGHT_RAYS = [
-  { x1: 60, y1: 12, x2: 60, y2: 4 },
-  { x1: 93, y1: 24, x2: 100, y2: 17 },
-  { x1: 106, y1: 54, x2: 115, y2: 54 },
-  { x1: 94, y1: 82, x2: 101, y2: 88 },
-  { x1: 27, y1: 24, x2: 20, y2: 17 },
-  { x1: 14, y1: 54, x2: 5, y2: 54 },
-  { x1: 26, y1: 82, x2: 19, y2: 88 },
+/** 5 rayos pixel-art superiores alrededor de la bombilla al encenderse. */
+const PIXEL_RAYS: ReadonlyArray<{
+  id: string;
+  pixels: ReadonlyArray<[number, number]>;
+}> = [
+  { id: "far-left", pixels: [[2, 7], [3, 8], [4, 9]] },
+  { id: "top-left", pixels: [[6, 3], [7, 4], [8, 5]] },
+  { id: "center", pixels: [[13, 1], [13, 2], [13, 3], [14, 1], [14, 2], [14, 3]] },
+  { id: "top-right", pixels: [[21, 3], [20, 4], [19, 5]] },
+  { id: "far-right", pixels: [[25, 7], [24, 8], [23, 9]] },
 ];
 
-const SHORT_SPARKS = [
-  { id: "s1", path: "M24 30 L13 21 L19 18 L9 10", color: "#FF2D20", delay: 0 },
-  { id: "s2", path: "M96 32 L108 23 L102 20 L113 12", color: "#FFD700", delay: 0.05 },
-  { id: "s3", path: "M102 62 L114 66 L109 71 L118 76", color: "#FF2D20", delay: 0.1 },
-  { id: "s4", path: "M18 62 L7 67 L13 72 L4 78", color: "#FF9F1C", delay: 0.08 },
-  { id: "s5", path: "M58 14 L54 4 L62 6 L66 1", color: "#FF2D20", delay: 0.13 },
-  { id: "s6", path: "M82 18 L89 9 L85 16 L94 14", color: "#FFD700", delay: 0.16 },
+/** Chispas pixel-art para el cortocircuito en errores. */
+const PIXEL_SHORT_SPARKS: ReadonlyArray<{
+  id: string;
+  blocks: ReadonlyArray<[number, number, string]>;
+  dx: number;
+  dy: number;
+  delay: number;
+}> = [
+  {
+    id: "sp1",
+    blocks: [[4, 6, "#FF2D20"], [3, 5, "#FFD700"], [5, 5, "#000000"]],
+    dx: -3,
+    dy: -3,
+    delay: 0,
+  },
+  {
+    id: "sp2",
+    blocks: [[23, 6, "#FF2D20"], [24, 5, "#FFD700"], [22, 5, "#000000"]],
+    dx: 3,
+    dy: -3,
+    delay: 0.04,
+  },
+  {
+    id: "sp3",
+    blocks: [[25, 13, "#FF9F1C"], [26, 14, "#FF2D20"], [24, 14, "#FFD700"]],
+    dx: 3,
+    dy: 1,
+    delay: 0.08,
+  },
+  {
+    id: "sp4",
+    blocks: [[2, 13, "#FF9F1C"], [1, 14, "#FF2D20"], [3, 14, "#FFD700"]],
+    dx: -3,
+    dy: 1,
+    delay: 0.06,
+  },
+  {
+    id: "sp5",
+    blocks: [[13, 2, "#FF2D20"], [14, 1, "#FFD700"], [15, 2, "#FF9F1C"]],
+    dx: 0,
+    dy: -3,
+    delay: 0.1,
+  },
 ];
 
+/**
+ * Bombilla Pixel-Art nítida (crispEdges): contorno negro grueso, rosca gris pixelada,
+ * cristal amarillo brillante con sombreado naranja derecho y 5 rayos superiores.
+ */
 export function InteractiveBulb({
   intensity,
   shortCircuitKey,
@@ -53,226 +95,235 @@ export function InteractiveBulb({
       className="relative mx-auto flex h-28 w-28 items-center justify-center select-none"
       aria-hidden="true"
     >
-      {/* Halo eléctrico cálido cuando el usuario escribe */}
+      {/* Halo cálido/eléctrico detrás de la bombilla pixel-art */}
       <motion.div
         className="pointer-events-none absolute inset-1 rounded-full blur-2xl"
         animate={
           isShorting
             ? {
-                opacity: [0.15, 0.95, 0.1, 0.85, 0.2, 0.7, 0],
-                scale: [0.9, 1.28, 0.88, 1.2, 0.95, 1.1, 0.85],
+                opacity: [0.1, 0.95, 0.1, 0.9, 0.15, 0.75, 0],
+                scale: [0.9, 1.3, 0.85, 1.25, 0.95, 1.15, 0.85],
                 backgroundColor: "#FF2D20",
               }
             : {
-                opacity: effectiveGlow * 0.72,
-                scale: 0.78 + effectiveGlow * 0.42,
+                opacity: effectiveGlow * 0.75,
+                scale: 0.76 + effectiveGlow * 0.44,
                 backgroundColor: "#FFD700",
               }
         }
         transition={
           isShorting
             ? { duration: 0.76, ease: "easeInOut" }
-            : { duration: 0.45, ease: "easeOut" }
+            : { duration: 0.35, ease: "easeOut" }
         }
       />
 
-      {/* Contenedor principal con shake horizontal en cortocircuito */}
+      {/* Contenedor con sacudida horizontal nítida en cortocircuito */}
       <motion.div
         animate={
           isShorting && !prefersReducedMotion
             ? {
-                x: [0, -10, 10, -8, 8, -5, 4, -2, 0],
-                rotate: [0, -7, 7, -5, 5, -3, 2, 0],
+                x: [0, -9, 9, -7, 7, -4, 4, -2, 0],
+                y: [0, -2, 1, -1, 2, 0],
               }
-            : { x: 0, rotate: 0 }
+            : { x: 0, y: 0 }
         }
-        transition={{ duration: 0.62, ease: "easeInOut" }}
+        transition={{ duration: 0.58, ease: "linear" }}
         className="relative z-10 h-28 w-28"
       >
-        <svg viewBox="0 0 120 124" fill="none" className="h-full w-full overflow-visible">
-          <defs>
-            <radialGradient id="wattBulbGlow" cx="50%" cy="45%" r="55%">
-              <stop offset="0%" stopColor="#FFFBE0" />
-              <stop offset="52%" stopColor="#FFD700" />
-              <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.25" />
-            </radialGradient>
-            <radialGradient id="wattBulbError" cx="50%" cy="45%" r="55%">
-              <stop offset="0%" stopColor="#FFE5E5" />
-              <stop offset="50%" stopColor="#FF2D20" />
-              <stop offset="100%" stopColor="#FF9F1C" stopOpacity="0.25" />
-            </radialGradient>
-          </defs>
-
-          {/* Rayos de luz suaves alrededor de la bombilla encendida */}
+        <svg
+          viewBox="0 0 28 30"
+          fill="none"
+          shapeRendering="crispEdges"
+          className="h-full w-full overflow-visible"
+        >
+          {/* 5 rayos pixelados superiores al encenderse */}
           <motion.g
             animate={{
-              opacity: isShorting ? 0 : effectiveGlow > 0.12 ? effectiveGlow : 0,
-              scale: 0.86 + effectiveGlow * 0.2,
+              opacity: isShorting ? 0 : effectiveGlow > 0.08 ? effectiveGlow : 0,
+              scale: 0.9 + effectiveGlow * 0.14,
             }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            style={{ originX: "60px", originY: "52px" }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+            style={{ originX: "14px", originY: "13px" }}
           >
-            {LIGHT_RAYS.map((ray, index) => (
-              <line
-                key={index}
-                x1={ray.x1}
-                y1={ray.y1}
-                x2={ray.x2}
-                y2={ray.y2}
-                stroke="#FFD700"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
+            {PIXEL_RAYS.map((ray) => (
+              <g key={ray.id}>
+                {ray.pixels.map(([x, y], idx) => (
+                  <g key={`${ray.id}-${idx}`}>
+                    <rect
+                      x={x - 0.35}
+                      y={y - 0.35}
+                      width="1.7"
+                      height="1.7"
+                      fill="#000000"
+                      opacity="0.35"
+                    />
+                    <rect
+                      x={x}
+                      y={y}
+                      width="1.1"
+                      height="1.1"
+                      fill={idx === 0 ? "#FF9F1C" : "#FFD700"}
+                    />
+                  </g>
+                ))}
+              </g>
             ))}
           </motion.g>
 
-          {/* Chispas SVG en animación de cortocircuito */}
+          {/* Chispas pixel-art en cortocircuito */}
           <AnimatePresence>
             {isShorting && (
               <g>
-                {SHORT_SPARKS.map((spark) => (
-                  <motion.path
+                {PIXEL_SHORT_SPARKS.map((spark) => (
+                  <motion.g
                     key={`${shortCircuitKey}-${spark.id}`}
-                    d={spark.path}
-                    stroke={spark.color}
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    initial={{ pathLength: 0, opacity: 0 }}
+                    initial={{ opacity: 0, x: 0, y: 0 }}
                     animate={
                       prefersReducedMotion
-                        ? { pathLength: 1, opacity: [0, 1, 0] }
+                        ? { opacity: [0, 1, 0] }
                         : {
-                            pathLength: [0, 1, 1],
-                            opacity: [0, 1, 0.2, 1, 0],
-                            scale: [0.85, 1.12, 1],
+                            opacity: [0, 1, 0.25, 1, 0],
+                            x: [0, spark.dx * 0.6, spark.dx],
+                            y: [0, spark.dy * 0.6, spark.dy],
                           }
                     }
                     exit={{ opacity: 0 }}
                     transition={{
-                      duration: 0.56,
+                      duration: 0.55,
                       delay: spark.delay,
                       ease: "easeOut",
                     }}
-                  />
+                  >
+                    {spark.blocks.map(([bx, by, color], bIdx) => (
+                      <rect
+                        key={bIdx}
+                        x={bx}
+                        y={by}
+                        width="1.2"
+                        height="1.2"
+                        fill={color}
+                      />
+                    ))}
+                  </motion.g>
                 ))}
               </g>
             )}
           </AnimatePresence>
 
-          {/* Ampolla de vidrio base (estado apagado limpio) */}
+          {/* Contorno negro grueso pixel-art de toda la bombilla */}
           <path
-            d="M60 18C41.2 18 26 33.1 26 51.8c0 12.2 6.5 22.9 16.2 28.8 2.4 1.5 3.8 4 3.8 6.8V90h28v-2.6c0-2.8 1.4-5.3 3.8-6.8C87.5 74.7 94 64 94 51.8 94 33.1 78.8 18 60 18Z"
-            fill="#F1F5F9"
-            stroke="#0A192F"
-            strokeWidth="3.2"
-            strokeLinejoin="round"
+            fill="#000000"
+            d="M10 6h8v1h2v1h1v2h1v5h-1v2h-1v1h-1v3h-1v1h1v1h-1v1h1v1h-1v2h-1v1h-6v-1h-1v-2H9v-1h1v-1H9v-1h1v-1H9v-3H8v-1H7v-2H6v-5h1V8h1V7h2V6Z"
           />
 
-          {/* Capa luminosa dorada progresiva */}
-          <motion.path
-            d="M60 19.8C42.2 19.8 27.8 34.1 27.8 51.8c0 11.6 6.2 21.8 15.4 27.4 2.8 1.7 4.4 4.7 4.4 8v1.2h24.8v-1.2c0-3.3 1.6-6.3 4.4-8 9.2-5.6 15.4-15.8 15.4-27.4 0-17.7-14.4-32-32.2-32Z"
-            fill="url(#wattBulbGlow)"
-            animate={{ opacity: isShorting ? 0 : effectiveGlow * 0.96 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
+          {/* Cristal base apagado (gris azulado limpio) */}
+          <path
+            fill="#E2E8F0"
+            d="M10 7h8v1h2v2h1v5h-1v2h-1v1h-1v3h-8v-3H9v-1H8v-2H7v-5h1V8h2V7Z"
+          />
+          {/* Sombra derecha del cristal apagado */}
+          <path
+            fill="#CBD5E1"
+            d="M17 8h1v1h1v1h1v5h-1v2h-1v1h-1v2h-2v-2h1v-1h1v-2h1v-5h-1V8Z"
           />
 
-          {/* Destello rojo/ámbar parpadeante en cortocircuito */}
-          <motion.path
-            d="M60 19.8C42.2 19.8 27.8 34.1 27.8 51.8c0 11.6 6.2 21.8 15.4 27.4 2.8 1.7 4.4 4.7 4.4 8v1.2h24.8v-1.2c0-3.3 1.6-6.3 4.4-8 9.2-5.6 15.4-15.8 15.4-27.4 0-17.7-14.4-32-32.2-32Z"
-            fill="url(#wattBulbError)"
+          {/* Capa encendida progresiva: amarillo brillante (#FFD700) + sombreado naranja derecho */}
+          <motion.g
+            animate={{ opacity: isShorting ? 0 : effectiveGlow }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+          >
+            {/* Relleno amarillo eléctrico */}
+            <path
+              fill="#FFD700"
+              d="M10 7h8v1h2v2h1v5h-1v2h-1v1h-1v3h-8v-3H9v-1H8v-2H7v-5h1V8h2V7Z"
+            />
+            {/* Núcleo amarillo muy luminoso */}
+            <path
+              fill="#FFF380"
+              d="M10 8h6v1h1v4h-1v2h-4v-2H9V9h1V8Z"
+            />
+            {/* Sombreado naranja en el borde derecho */}
+            <path
+              fill="#F97316"
+              d="M17 8h2v2h1v5h-1v2h-1v1h-1v2h-2v-1h1v-2h1v-1h1v-5h-1V9h-1V8h1Z"
+            />
+            <rect x="19" y="10" width="1" height="5" fill="#EA580C" />
+          </motion.g>
+
+          {/* Capa de cortocircuito: parpadeo rojo/ámbar pixelado */}
+          <motion.g
             animate={
               isShorting
-                ? { opacity: [0, 1, 0.12, 0.95, 0.08, 0.85, 0] }
+                ? { opacity: [0, 1, 0.1, 1, 0.08, 0.9, 0] }
                 : { opacity: 0 }
             }
-            transition={{ duration: 0.74, ease: "linear" }}
-          />
+            transition={{ duration: 0.72, ease: "linear" }}
+          >
+            <path
+              fill="#FF2D20"
+              d="M10 7h8v1h2v2h1v5h-1v2h-1v1h-1v3h-8v-3H9v-1H8v-2H7v-5h1V8h2V7Z"
+            />
+            <path
+              fill="#FF9F1C"
+              d="M10 9h5v4h-5V9Zm5 3h3v4h-3v-4Z"
+            />
+            <rect x="12" y="11" width="3" height="2" fill="#FFFFFF" />
+          </motion.g>
 
-          {/* Reflejo especular estilo Apple */}
-          <path
-            d="M40 35.5c-4.4 4.5-6.6 10.6-6.3 17.1"
-            stroke="#FFFFFF"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            opacity="0.72"
-          />
+          {/* Brillo especular blanco pixelado en esquina superior izquierda */}
+          <rect x="9" y="9" width="2" height="1" fill="#FFFFFF" />
+          <rect x="8" y="10" width="1" height="3" fill="#FFFFFF" />
 
-          {/* Soportes internos del filamento */}
-          <path
-            d="M52 88V64l4-6M68 88V64l-4-6"
-            stroke="#475569"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Filamento eléctrico */}
-          <motion.path
-            d="M52 58 L56 50 L60 58 L64 50 L68 58"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            animate={
-              isShorting
-                ? {
-                    stroke: [
-                      "#FF2D20",
-                      "#FFFFFF",
-                      "#FF2D20",
-                      "#FFD700",
-                      "#FF2D20",
-                      "#64748B",
-                    ],
-                  }
-                : {
-                    stroke:
-                      effectiveGlow > 0.18
-                        ? "#FFFFFF"
-                        : effectiveGlow > 0.03
-                          ? "#FFD700"
-                          : "#64748B",
-                  }
-            }
-            transition={
-              isShorting
-                ? { duration: 0.7, ease: "linear" }
-                : { duration: 0.25 }
-            }
-            style={{
-              filter: isShorting
-                ? "drop-shadow(0 0 6px #FF2D20)"
-                : effectiveGlow > 0.1
-                  ? `drop-shadow(0 0 ${4 + effectiveGlow * 8}px #FFD700)`
-                  : "none",
-            }}
-          />
-
-          {/* Casquillo metálico inferior */}
+          {/* Filamento interior pixelado */}
           <rect
-            x="45"
-            y="89.5"
-            width="30"
-            height="7.5"
-            rx="3.2"
-            fill="#1E293B"
-            stroke="#0A192F"
-            strokeWidth="2.5"
+            x="12"
+            y="14"
+            width="1"
+            height="6"
+            fill={isShorting ? "#FFFFFF" : effectiveGlow > 0.25 ? "#FFFFFF" : "#64748B"}
           />
           <rect
-            x="47.5"
-            y="98.5"
-            width="25"
-            height="6.5"
-            rx="3"
-            fill="#334155"
-            stroke="#0A192F"
-            strokeWidth="2.5"
+            x="15"
+            y="14"
+            width="1"
+            height="6"
+            fill={isShorting ? "#FFFFFF" : effectiveGlow > 0.25 ? "#FFFFFF" : "#64748B"}
           />
-          <path
-            d="M52 106.5h16c0 4-3.6 7-8 7s-8-3-8-7Z"
-            fill="#0A192F"
+          <rect
+            x="13"
+            y="13"
+            width="2"
+            height="1"
+            fill={isShorting ? "#FFD700" : effectiveGlow > 0.15 ? "#FFFBE0" : "#64748B"}
           />
+          <rect
+            x="11"
+            y="13"
+            width="1"
+            height="1"
+            fill={isShorting ? "#FFD700" : effectiveGlow > 0.15 ? "#FFFBE0" : "#64748B"}
+          />
+          <rect
+            x="16"
+            y="13"
+            width="1"
+            height="1"
+            fill={isShorting ? "#FFD700" : effectiveGlow > 0.15 ? "#FFFBE0" : "#64748B"}
+          />
+
+          {/* Rosca gris pixelada inferior */}
+          <rect x="10" y="21" width="8" height="1" fill="#000000" />
+          <rect x="10" y="22" width="6" height="1" fill="#CBD5E1" />
+          <rect x="16" y="22" width="2" height="1" fill="#64748B" />
+          <rect x="11" y="23" width="6" height="1" fill="#475569" />
+          <rect x="10" y="24" width="6" height="1" fill="#CBD5E1" />
+          <rect x="16" y="24" width="2" height="1" fill="#64748B" />
+          <rect x="11" y="25" width="6" height="1" fill="#475569" />
+          <rect x="11" y="26" width="5" height="1" fill="#94A3B8" />
+          <rect x="16" y="26" width="1" height="1" fill="#475569" />
+          {/* Contacto base */}
+          <rect x="12" y="27" width="4" height="1" fill="#1E293B" />
         </svg>
       </motion.div>
     </div>

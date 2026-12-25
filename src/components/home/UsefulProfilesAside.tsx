@@ -124,20 +124,22 @@ export function UsefulProfilesAside() {
     { scope: asideRef }
   );
 
-  function energizeCard(index: number, autoRelease = false) {
+  function triggerGlitch(index: number, autoRelease = false) {
     const card = cardRefs.current[index];
     if (!card) return;
 
-    const scanline = card.querySelector<HTMLElement>(".calib-scanline");
-    const iconBox = card.querySelector<HTMLElement>(".calib-icon");
-    const statusDot = card.querySelector<HTMLElement>(".calib-dot");
+    const flashLayer = card.querySelector<HTMLElement>(".glitch-yellow-flash");
+    const sparks = card.querySelectorAll<HTMLElement>(".glitch-edge-spark");
+    const iconBox = card.querySelector<HTMLElement>(".glitch-icon");
+    const statusDot = card.querySelector<HTMLElement>(".glitch-dot");
 
     activeTimelines.current.get(index)?.kill();
 
     if (reducedMotionRef.current) {
       gsap.set(card, {
-        borderColor: "#0000CD",
-        boxShadow: "0 0 0 1px rgba(0, 0, 205, 0.35), 0 8px 20px -10px rgba(0, 0, 205, 0.25)",
+        borderColor: "#FFD700",
+        backgroundColor: "#FFFFFF",
+        boxShadow: "3px 3px 0 #000000, 0 0 0 1px #FFD700",
       });
       if (statusDot) gsap.set(statusDot, { opacity: 1, backgroundColor: "#FFD700" });
       if (autoRelease) {
@@ -148,51 +150,75 @@ export function UsefulProfilesAside() {
 
     const tl = gsap.timeline();
 
-    // Fase 1: Parpadeo breve de encendido y calibración eléctrica (#FFD700 / #0000CD)
+    // Efecto Glitch eléctrico corto y nítido: micro-deformación horizontal, sombra negra pixelada y destello amarillo #FFD700
     tl.to(card, {
-      borderColor: "#FFD700",
-      boxShadow:
-        "0 0 0 2px rgba(255, 215, 0, 0.65), 0 0 20px rgba(255, 215, 0, 0.35)",
-      duration: 0.06,
+      x: -4,
+      skewX: -3.5,
+      borderColor: "#000000",
+      boxShadow: "4px 2px 0 #000000, -3px -1px 0 #FFD700",
+      duration: 0.045,
       ease: "none",
     })
       .to(card, {
-        borderColor: "rgba(10, 25, 47, 0.14)",
-        boxShadow: "0 0 0 0px rgba(255, 215, 0, 0)",
+        x: 5,
+        skewX: 3,
+        borderColor: "#FFD700",
+        boxShadow: "-4px 2px 0 #000000, 3px 0 14px rgba(255, 215, 0, 0.7)",
         duration: 0.045,
         ease: "none",
       })
       .to(card, {
-        borderColor: "#0000CD",
-        boxShadow:
-          "0 0 0 2px rgba(0, 0, 205, 0.45), 0 0 18px rgba(0, 0, 205, 0.28)",
-        duration: 0.055,
+        x: -2,
+        skewX: -1.5,
+        borderColor: "#000000",
+        boxShadow: "3px 3px 0 #000000, 0 0 16px rgba(255, 215, 0, 0.65)",
+        duration: 0.045,
         ease: "none",
       })
+      // Estabilización nítida con resplandor amarillo cálido y borde firme
       .to(card, {
-        borderColor: "#FFD700",
-        boxShadow:
-          "0 0 0 2px rgba(255, 215, 0, 0.72), 0 0 22px rgba(255, 215, 0, 0.38)",
-        duration: 0.05,
-        ease: "none",
-      })
-      // Fase 2: Estabilización nítida estilo panel tecnológico energizado
-      .to(card, {
-        borderColor: "#0000CD",
-        backgroundColor: "#FFFFFF",
+        x: 0,
         y: -2,
+        skewX: 0,
+        borderColor: "#FFD700",
+        backgroundColor: "#FFFFFF",
         boxShadow:
-          "0 0 0 1.5px rgba(255, 215, 0, 0.75), 0 12px 26px -12px rgba(0, 0, 205, 0.32)",
-        duration: 0.22,
+          "3px 3px 0 rgba(0, 0, 0, 0.85), 0 0 18px -2px rgba(255, 215, 0, 0.55)",
+        duration: 0.18,
         ease: "power2.out",
       });
 
-    if (scanline) {
+    if (flashLayer) {
       tl.fromTo(
-        scanline,
-        { xPercent: -110, opacity: 0.9 },
-        { xPercent: 120, opacity: 0, duration: 0.44, ease: "power2.inOut" },
-        0.04
+        flashLayer,
+        { opacity: 0.55, xPercent: -100 },
+        { opacity: 0, xPercent: 110, duration: 0.28, ease: "power2.out" },
+        0
+      );
+    }
+
+    if (sparks.length > 0) {
+      tl.fromTo(
+        sparks,
+        { opacity: 0, scale: 0.4 },
+        {
+          opacity: 1,
+          scale: 1.15,
+          duration: 0.08,
+          stagger: 0.03,
+          ease: "power1.out",
+        },
+        0.02
+      ).to(
+        sparks,
+        {
+          opacity: 0,
+          scale: 0.7,
+          duration: 0.22,
+          stagger: 0.02,
+          ease: "power2.in",
+        },
+        0.16
       );
     }
 
@@ -201,11 +227,12 @@ export function UsefulProfilesAside() {
         iconBox,
         {
           scale: 1.07,
-          boxShadow: "0 0 12px rgba(255, 215, 0, 0.55)",
-          duration: 0.22,
+          borderColor: "#FFD700",
+          boxShadow: "0 0 12px rgba(255, 215, 0, 0.65)",
+          duration: 0.2,
           ease: "power2.out",
         },
-        0.08
+        0.05
       );
     }
 
@@ -214,12 +241,12 @@ export function UsefulProfilesAside() {
         statusDot,
         {
           opacity: 1,
-          scale: 1,
+          scale: 1.15,
           backgroundColor: "#FFD700",
           boxShadow: "0 0 8px #FFD700",
-          duration: 0.18,
+          duration: 0.16,
         },
-        0.06
+        0.04
       );
     }
 
@@ -234,31 +261,43 @@ export function UsefulProfilesAside() {
     const card = cardRefs.current[index];
     if (!card) return;
 
-    const iconBox = card.querySelector<HTMLElement>(".calib-icon");
-    const statusDot = card.querySelector<HTMLElement>(".calib-dot");
+    const iconBox = card.querySelector<HTMLElement>(".glitch-icon");
+    const statusDot = card.querySelector<HTMLElement>(".glitch-dot");
 
     activeTimelines.current.get(index)?.kill();
 
     const tl = gsap.timeline();
     tl.to(card, {
+      x: 0,
+      y: 0,
+      skewX: 0,
       borderColor: "rgba(10, 25, 47, 0.08)",
       backgroundColor: "#FFFAF0",
-      y: 0,
-      boxShadow: "0 0 0 0px rgba(0, 0, 205, 0)",
-      duration: 0.25,
+      boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)",
+      duration: 0.22,
       ease: "power2.out",
     });
 
     if (iconBox) {
       tl.to(
         iconBox,
-        { scale: 1, boxShadow: "none", duration: 0.22, ease: "power2.out" },
+        { scale: 1, boxShadow: "none", duration: 0.2, ease: "power2.out" },
         0
       );
     }
 
     if (statusDot) {
-      tl.to(statusDot, { opacity: 0.35, scale: 0.8, boxShadow: "none", duration: 0.2 }, 0);
+      tl.to(
+        statusDot,
+        {
+          opacity: 0.4,
+          scale: 0.85,
+          backgroundColor: "#0A192F",
+          boxShadow: "none",
+          duration: 0.2,
+        },
+        0
+      );
     }
 
     activeTimelines.current.set(index, tl);
@@ -287,18 +326,41 @@ export function UsefulProfilesAside() {
             ref={(el) => {
               cardRefs.current[idx] = el;
             }}
-            onMouseEnter={() => energizeCard(idx, false)}
+            onMouseEnter={() => triggerGlitch(idx, false)}
             onMouseLeave={() => releaseCard(idx)}
-            onTouchStart={() => energizeCard(idx, true)}
+            onTouchStart={() => triggerGlitch(idx, true)}
             className="relative flex cursor-pointer items-start gap-3.5 overflow-hidden rounded-2xl border border-[#0A192F]/8 bg-[#FFFAF0] p-3.5 transition-colors"
           >
-            {/* Haz luminoso horizontal de calibración eléctrica */}
+            {/* Destello amarillo eléctrico en barrido rápido */}
             <span
               aria-hidden="true"
-              className="calib-scanline pointer-events-none absolute inset-y-0 left-0 w-24 -skew-x-12 bg-gradient-to-r from-transparent via-[#FFD700]/35 to-transparent opacity-0"
+              className="glitch-yellow-flash pointer-events-none absolute inset-y-0 left-0 w-28 -skew-x-12 bg-gradient-to-r from-transparent via-[#FFD700]/55 to-transparent opacity-0"
             />
 
-            <span className="calib-icon relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-2xs ring-1 ring-[#0A192F]/8">
+            {/* Pequeñas chispas pixel-art en el borde de la tarjeta */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              shapeRendering="crispEdges"
+              className="glitch-edge-spark pointer-events-none absolute right-2 top-1.5 h-3 w-3 opacity-0"
+            >
+              <rect x="4" y="0" width="4" height="4" fill="#000000" />
+              <rect x="5" y="1" width="2" height="2" fill="#FFD700" />
+              <rect x="8" y="4" width="3" height="3" fill="#FFD700" />
+              <rect x="2" y="6" width="3" height="3" fill="#FFD700" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              shapeRendering="crispEdges"
+              className="glitch-edge-spark pointer-events-none absolute bottom-1.5 left-2 h-3 w-3 opacity-0"
+            >
+              <rect x="1" y="5" width="4" height="4" fill="#000000" />
+              <rect x="2" y="6" width="2" height="2" fill="#FFD700" />
+              <rect x="6" y="2" width="3" height="3" fill="#FFD700" />
+            </svg>
+
+            <span className="glitch-icon relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#0A192F]/8 bg-white shadow-2xs">
               {profile.icon}
             </span>
 
@@ -309,7 +371,7 @@ export function UsefulProfilesAside() {
                 </h3>
                 <span
                   aria-hidden="true"
-                  className="calib-dot h-2 w-2 shrink-0 rounded-full bg-[#0000CD] opacity-35"
+                  className="glitch-dot h-2 w-2 shrink-0 rounded-full bg-[#0A192F] opacity-40"
                 />
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#475569]">

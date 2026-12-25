@@ -46,3 +46,50 @@ body {
 .animate-gold-sparkle {
   animation: gold-sparkle-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+@keyframes pixel-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes pixel-marquee-rtl {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-pixel-ltr {
+  animation: pixel-marquee-ltr var(--marquee-duration, 24s) linear infinite;
+  will-change: transform;
+}
+
+.animate-pixel-rtl {
+  animation: pixel-marquee-rtl var(--marquee-duration, 24s) linear infinite;
+  will-change: transform;
+}
+
+.catalog-lane-track {
+  animation: pixel-marquee-rtl var(--lane-duration, 38s) linear infinite;
+  will-change: transform;
+}
+
+.catalog-lane-track-reverse {
+  animation: pixel-marquee-ltr var(--lane-duration, 42s) linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pixel-ltr,
+  .animate-pixel-rtl,
+  .catalog-lane-track,
+  .catalog-lane-track-reverse {
+    animation: none !important;
+  }
+}

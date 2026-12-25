@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { BrandMark } from "@/components/BrandMark";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { AuthScreen } from "@/components/auth/AuthScreen";
 import { useAuth } from "@/context/AuthContext";
@@ -58,12 +59,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 min-h-screen"
+          className="relative z-10 flex min-h-screen flex-col"
         >
           <Header />
-          <main className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+          <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">
             {children}
           </main>
+          <Footer />
         </motion.div>
       )}
     </AnimatePresence>

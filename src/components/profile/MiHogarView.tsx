@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
+import { BillsHistorySection } from "@/components/profile/BillsHistorySection";
+import { HomeAnalyticsCharts } from "@/components/profile/HomeAnalyticsCharts";
+import { WhatIfSimulator } from "@/components/profile/WhatIfSimulator";
 import { useAuth } from "@/context/AuthContext";
 import {
   APPLIANCE_CATEGORIES,
   type ApplianceCategory,
 } from "@/data/appliances";
+import { subscribeUserBills, type MonthlyBill } from "@/lib/bills";
 import {
   DEFAULT_PRICE_PER_KWH,
   calculateHomeSummary,
@@ -20,6 +24,7 @@ import {
   type SavedAppliance,
   type SpaceType,
 } from "@/lib/calculator";
+import { downloadFamilySummaryReport } from "@/lib/familyReport";
 import {
   createCustomSavedAppliance,
   downloadHomeBackupJson,
@@ -58,6 +63,10 @@ export function MiHogarView() {
   // Selector temporal
   const [period, setPeriod] = useState<PeriodMode>("mensual");
 
+  // Historial real de facturas (Luz y Agua) en Firestore: users/{uid}/facturas
+  const [bills, setBills] = useState<MonthlyBill[]>([]);
+  const [billsError, setBillsError] = useState<string | null>(null);
+
   // Modal / desplegable de dispositivo personalizado
   const [customFormOpen, setCustomFormOpen] = useState(false);
   const [customName, setCustomName] = useState("");
@@ -77,10 +86,49 @@ export function MiHogarView() {
     setStartDateInput(homeState.profile.fechaInicioRegistro.slice(0, 10));
   }, [homeState.profile]);
 
-  const summary = useMemo(
-    () => calculateHomeSummary(homeState.appliances, homeState.profile, period),
-    [homeState.appliances, homeState.profile, period]
+  useEffect(() => {
+    if (!user) {
+      setBills([]);
+      return;
+    }
+    const unsubscribe = subscribeUserBills(
+      user.uid,
+      (nextBills) => {
+        setBills(nextBills);
+        setBillsError(null);
+      },
+      () => {
+        setBillsError(
+          "No se pudo leer el historial de facturas en Firestore."
+        );
+      }
+    );
+    return () => unsubscribe();
+  }, [user]);
+
+  const dailySummary = useMemo(
+    () => calculateHomeSummary(homeState.appliances, homeState.profile, "diario"),
+    [homeState.appliances, homeState.profile]
   );
+
+  const weeklySummary = useMemo(
+    () =>
+      calculateHomeSummary(homeState.appliances, homeState.profile, "semanal"),
+    [homeState.appliances, homeState.profile]
+  );
+
+  const monthlySummary = useMemo(
+    () =>
+      calculateHomeSummary(homeState.appliances, homeState.profile, "mensual"),
+    [homeState.appliances, homeState.profile]
+  );
+
+  const summary =
+    period === "diario"
+      ? dailySummary
+      : period === "semanal"
+        ? weeklySummary
+        : monthlySummary;
 
   const metricsById = useMemo(() => {
     const map = new Map<string, (typeof summary.devices)[number]>();
@@ -237,6 +285,42 @@ export function MiHogarView() {
           <div className="flex flex-wrap items-center gap-2 self-start">
             <button
               type="button"
+              onClick={() =>
+                downloadFamilySummaryReport({
+                  profile: homeState.profile,
+                  userEmail: user?.email,
+                  dailySummary,
+                  weeklySummary,
+                  monthlySummary,
+                  bills,
+                })
+              }
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#FFD700] px-4 py-2.5 text-xs font-extrabold text-[#0A192F] shadow-xs transition-transform hover:scale-[1.02] hover:brightness-95 sm:text-sm"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 3.5h6l3 3v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M11.5 3.5V7H15M7.5 10.5h5M7.5 13.5h3.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span>Descargar Resumen Familiar</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => downloadHomeBackupJson(homeState)}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0] px-4 py-2.5 text-xs font-bold text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/40 sm:text-sm"
             >
@@ -279,6 +363,24 @@ export function MiHogarView() {
               <span>Cerrar sesión</span>
             </button>
           </div>
+        </div>
+
+        {/* Accesos rápidos a las secciones de Mi Hogar */}
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#0A192F]/8 pt-4">
+          {[
+            { href: "#graficas", label: "Gráficas visuales" },
+            { href: "#simulador-y-si", label: "Simulador ¿Y si...?" },
+            { href: "#facturas", label: "Facturas Luz y Agua" },
+            { href: "#mis-aparatos", label: "Mis electrodomésticos" },
+          ].map((anchor) => (
+            <a
+              key={anchor.href}
+              href={anchor.href}
+              className="rounded-2xl bg-[#ADD8E6]/45 px-3.5 py-1.5 text-xs font-bold text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/80"
+            >
+              {anchor.label}
+            </a>
+          ))}
         </div>
 
         {syncError && (
@@ -572,8 +674,32 @@ export function MiHogarView() {
         </div>
       </section>
 
-      {/* 3. Mis Electrodomésticos Guardados + Crear personalizado */}
-      <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
+      {/* 3. Gráficas Visuales (Fase 3): Categorías + Proyección Mensual */}
+      <HomeAnalyticsCharts
+        periodSummary={summary}
+        monthlySummary={monthlySummary}
+      />
+
+      {/* 4. Simulador Interactivo "¿Y si...?" (Fase 3) */}
+      <WhatIfSimulator
+        appliances={homeState.appliances}
+        profile={homeState.profile}
+        baselineMonthly={monthlySummary}
+      />
+
+      {/* 5. Historial Real de Facturas Luz y Agua en Firestore (Fase 3) */}
+      <BillsHistorySection
+        uid={user?.uid ?? null}
+        bills={bills}
+        billsError={billsError}
+        monthlyEstimate={monthlySummary}
+      />
+
+      {/* 6. Mis Electrodomésticos Guardados + Crear personalizado */}
+      <section
+        id="mis-aparatos"
+        className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8"
+      >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-extrabold tracking-tight text-[#0A192F] sm:text-2xl">
