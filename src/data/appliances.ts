@@ -358,9 +358,8 @@ export const APPLIANCES: ReadonlyArray<Appliance> = [
     name: "Termo eléctrico (80 L)",
     category: "climatizacion",
     categoryLabel: "Climatización y agua",
-    imageUrl:
-      "https://images.unsplash.com/photo-1575299737366-39c143459bc5?auto=format&fit=crop&w=800&q=80",
-    imageAlt: "Termo eléctrico de agua caliente instalado en vivienda",
+    imageUrl: "",
+    imageAlt: "Ilustración de termo eléctrico de agua caliente de 80 litros",
     avgWatts: 1500,
     standbyWatts: 0,
     recommendedDailyHours: 2.5,
@@ -386,9 +385,8 @@ export const APPLIANCES: ReadonlyArray<Appliance> = [
     name: "Deshumidificador",
     category: "climatizacion",
     categoryLabel: "Climatización y agua",
-    imageUrl:
-      "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=800&q=80",
-    imageAlt: "Deshumidificador y purificador de aire doméstico",
+    imageUrl: "",
+    imageAlt: "Ilustración de deshumidificador doméstico",
     avgWatts: 300,
     standbyWatts: 1,
     recommendedDailyHours: 2.5,

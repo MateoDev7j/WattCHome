@@ -2,84 +2,73 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { motion } from "motion/react";
+import { useEffect, useMemo, useState } from "react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
-import { SunRaysEffect } from "@/components/catalog/SunRaysEffect";
 import { useAuth } from "@/context/AuthContext";
 import { useSimulateTransition } from "@/context/SimulateTransitionContext";
 import {
   APPLIANCES,
+  APPLIANCE_CATEGORIES,
   type Appliance,
   type ApplianceCategory,
   type ApplianceIconId,
 } from "@/data/appliances";
+import { DEFAULT_PRICE_PER_KWH } from "@/lib/calculator";
 
-type SortOption = "default" | "watts-desc" | "watts-asc" | "name";
-type LaneId = "cocina" | "climatizacion" | "lavado" | "entretenimiento";
+type SortOption = "default" | "cost-desc" | "cost-asc";
 
-interface CatalogLaneConfig {
-  id: LaneId;
-  title: string;
-  subtitle: string;
-  categories: ReadonlyArray<ApplianceCategory>;
-  reverse?: boolean;
-  baseDuration: number;
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
-const CATALOG_LANES: ReadonlyArray<CatalogLaneConfig> = [
-  {
-    id: "cocina",
-    title: "Cocina",
-    subtitle: "Frío, cocción y pequeños electrodomésticos diarios",
-    categories: ["cocina"],
-    reverse: false,
-    baseDuration: 52,
-  },
-  {
-    id: "climatizacion",
-    title: "Climatización y agua",
-    subtitle: "Confort térmico, calefacción y agua caliente sanitaria",
-    categories: ["climatizacion"],
-    reverse: true,
-    baseDuration: 36,
-  },
-  {
-    id: "lavado",
-    title: "Lavado y limpieza",
-    subtitle: "Cuidado de la ropa y mantenimiento del hogar",
-    categories: ["lavado"],
-    reverse: false,
-    baseDuration: 32,
-  },
-  {
-    id: "entretenimiento",
-    title: "Ocio, tecnología e iluminación",
-    subtitle: "Entretenimiento, teletrabajo, iluminación y cuidado personal",
-    categories: ["tecnologia", "iluminacion"],
-    reverse: true,
-    baseDuration: 38,
-  },
-];
+function estimateMonthlyCostEur(item: Appliance, pricePerKwh: number): number {
+  const activeHours = Math.max(0, Math.min(24, item.recommendedDailyHours));
+  const standbyHours = Math.max(0, 24 - activeHours);
+  const dailyKwh =
+    (item.avgWatts * activeHours + item.standbyWatts * standbyHours) / 1000;
+  return dailyKwh * 30 * pricePerKwh;
+}
+
+function formatMonthlyCost(amount: number): string {
+  return `${new Intl.NumberFormat("es-ES", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)} €/mes`;
+}
+
+interface CatalogEntry {
+  appliance: Appliance;
+  monthlyCost: number;
+  matchReason: string | null;
+}
 
 export function CatalogView() {
   const router = useRouter();
-  const { homeState, addCatalogAppliance } = useAuth();
+  const { user, homeState, addCatalogAppliance, openGuestPrompt } = useAuth();
   const { triggerSimulateTransition } = useSimulateTransition();
+
   const [query, setQuery] = useState("");
-  const [selectedLane, setSelectedLane] = useState<LaneId | "all">("all");
+  const [selectedCategory, setSelectedCategory] = useState<
+    ApplianceCategory | "all"
+  >("all");
   const [sortBy, setSortBy] = useState<SortOption>("default");
   const [justAddedId, setJustAddedId] = useState<ApplianceIconId | null>(null);
+  const [expandedTips, setExpandedTips] = useState<Set<ApplianceIconId>>(
+    () => new Set()
+  );
 
-  // Control de pausa por carril (hover en escritorio o toque en móvil) y tarjeta enfocada
-  const [pausedLaneId, setPausedLaneId] = useState<LaneId | null>(null);
-  const [activeCardKey, setActiveCardKey] = useState<string | null>(null);
-  const lanesContainerRef = useRef<HTMLDivElement | null>(null);
-
-  // Precargamos la ruta del simulador para que la View Transition sea instantánea
+  // Precargamos la ruta del simulador para que la transición sea instantánea
   useEffect(() => {
     router.prefetch("/primera-prueba");
   }, [router]);
+
+  const currentPricePerKwh =
+    homeState.profile.pricePerKwh > 0
+      ? homeState.profile.pricePerKwh
+      : DEFAULT_PRICE_PER_KWH;
 
   const savedIds = useMemo(
     () =>
@@ -87,23 +76,26 @@ export function CatalogView() {
     [homeState.appliances]
   );
 
-  // En móvil: si el usuario pulsa fuera de los carriles, reanuda el desplazamiento infinito
-  useEffect(() => {
-    function handleOutsidePointer(event: PointerEvent) {
-      if (
-        lanesContainerRef.current &&
-        !lanesContainerRef.current.contains(event.target as Node)
-      ) {
-        setPausedLaneId(null);
-        setActiveCardKey(null);
+  function toggleTip(id: ApplianceIconId) {
+    setExpandedTips((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
       }
-    }
-    document.addEventListener("pointerdown", handleOutsidePointer);
-    return () =>
-      document.removeEventListener("pointerdown", handleOutsidePointer);
-  }, []);
+      return next;
+    });
+  }
 
   function handleSaveToHome(appliance: Appliance) {
+    if (!user) {
+      openGuestPrompt(
+        `Para guardar «${appliance.name}» en Mi Hogar y conservar tus cálculos en la nube, crea una cuenta gratis o entra con Google.`
+      );
+      return;
+    }
+
     void addCatalogAppliance(appliance);
     setJustAddedId(appliance.id);
     window.setTimeout(() => {
@@ -111,87 +103,89 @@ export function CatalogView() {
     }, 1800);
   }
 
-  const lanesWithItems = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+  const catalogEntries = useMemo<CatalogEntry[]>(() => {
+    const normalizedQuery = normalizeSearchText(query.trim());
 
-    return CATALOG_LANES.filter(
-      (lane) => selectedLane === "all" || lane.id === selectedLane
-    )
-      .map((lane) => {
-        const matched = APPLIANCES.filter((item) => {
-          const inLane = lane.categories.includes(item.category);
-          const matchesQuery =
-            normalized.length === 0 ||
-            item.name.toLowerCase().includes(normalized) ||
-            item.categoryLabel.toLowerCase().includes(normalized) ||
-            item.savingTip.toLowerCase().includes(normalized);
-          return inLane && matchesQuery;
-        });
+    const filtered: CatalogEntry[] = [];
 
-        let sorted = matched;
-        if (sortBy === "watts-desc") {
-          sorted = [...matched].sort((a, b) => b.avgWatts - a.avgWatts);
-        } else if (sortBy === "watts-asc") {
-          sorted = [...matched].sort((a, b) => a.avgWatts - b.avgWatts);
-        } else if (sortBy === "name") {
-          sorted = [...matched].sort((a, b) =>
-            a.name.localeCompare(b.name, "es")
-          );
+    for (const appliance of APPLIANCES) {
+      if (
+        selectedCategory !== "all" &&
+        appliance.category !== selectedCategory
+      ) {
+        continue;
+      }
+
+      let matchReason: string | null = null;
+
+      if (normalizedQuery.length > 0) {
+        const nameNorm = normalizeSearchText(appliance.name);
+        const categoryNorm = normalizeSearchText(appliance.categoryLabel);
+        const tipNorm = normalizeSearchText(appliance.savingTip);
+
+        const matchesName = nameNorm.includes(normalizedQuery);
+        const matchesCategory = categoryNorm.includes(normalizedQuery);
+        const matchesTip = tipNorm.includes(normalizedQuery);
+
+        if (!matchesName && !matchesCategory && !matchesTip) {
+          continue;
         }
 
-        // Asegura longitud suficiente para un bucle infinito fluido incluso tras filtrar
-        let trackItems = sorted;
-        if (sorted.length > 0 && sorted.length < 4) {
-          trackItems = [...sorted, ...sorted, ...sorted];
+        if (!matchesName) {
+          if (matchesCategory) {
+            matchReason = `Coincide por categoría: ${appliance.categoryLabel}`;
+          } else if (matchesTip) {
+            matchReason = `Coincide en consejo: «${query.trim()}»`;
+          }
         }
+      }
 
-        return {
-          ...lane,
-          items: sorted,
-          trackItems,
-          duration: Math.max(
-            22,
-            Math.round(lane.baseDuration * (trackItems.length / Math.max(4, lane.categories.length * 5)))
-          ),
-        };
-      })
-      .filter((lane) => lane.items.length > 0);
-  }, [query, selectedLane, sortBy]);
+      filtered.push({
+        appliance,
+        monthlyCost: estimateMonthlyCostEur(appliance, currentPricePerKwh),
+        matchReason,
+      });
+    }
 
-  const totalMatched = useMemo(
-    () => lanesWithItems.reduce((sum, lane) => sum + lane.items.length, 0),
-    [lanesWithItems]
-  );
+    if (sortBy === "cost-desc") {
+      return [...filtered].sort((a, b) => b.monthlyCost - a.monthlyCost);
+    }
+    if (sortBy === "cost-asc") {
+      return [...filtered].sort((a, b) => a.monthlyCost - b.monthlyCost);
+    }
+    return filtered;
+  }, [query, selectedCategory, sortBy, currentPricePerKwh]);
 
   return (
     <div className="space-y-8">
-      {/* Cabecera y buscador inteligente */}
+      {/* Cabecera, buscador y controles de ordenación */}
       <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/55 px-3.5 py-1 text-xs font-bold text-[#0A192F]">
-              Catálogo en 4 carriles infinitos · España
+              Catálogo de electrodomésticos · Tarifa actual{" "}
+              {currentPricePerKwh.toFixed(2).replace(".", ",")} €/kWh
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl">
               Electrodomésticos del hogar
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
-              Pasa el ratón o pulsa sobre cualquier tarjeta para pausar su
-              carril, encender su resplandor solar y simularlo o guardarlo en{" "}
+              Consulta el coste mensual aproximado de cada aparato, simúlalo al
+              instante o añádelo directamente a{" "}
               <strong className="text-[#0A192F]">Mi Hogar</strong>.
             </p>
           </div>
 
           <Link
             href="/primera-prueba"
-            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-2xl bg-[#FFD700] px-5 py-3 text-sm font-extrabold text-[#0A192F] shadow-xs transition-transform duration-300 hover:scale-[1.02] hover:brightness-95 sm:self-auto"
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-2xl bg-[#FFD700] px-5 py-3 text-sm font-extrabold text-[#0A192F] shadow-xs transition-transform duration-200 hover:scale-[1.02] hover:brightness-95 sm:self-auto"
           >
             <span>Abrir simulador</span>
             <span aria-hidden="true">→</span>
           </Link>
         </div>
 
-        {/* Buscador inteligente + Ordenación */}
+        {/* Buscador y selector de ordenación */}
         <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-8">
             <label htmlFor="catalog-search" className="sr-only">
@@ -202,7 +196,7 @@ export function CatalogView() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Busca por nombre, categoría o consejo (ej. lavadora, horno, stand-by)..."
+              placeholder="Busca por aparato, categoría o palabra clave (ej. horno, lavado, stand-by)..."
               className="w-full rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0]/80 py-3.5 pl-11 pr-4 text-sm font-medium text-[#0A192F] placeholder:text-[#475569]/75 outline-none transition-colors focus:border-[#0000CD] focus:bg-white"
             />
             <svg
@@ -235,52 +229,51 @@ export function CatalogView() {
               id="catalog-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="w-full rounded-2xl border border-[#ADD8E6] bg-[#ADD8E6]/25 px-4 py-3.5 text-sm font-semibold text-[#0A192F] outline-none transition-colors focus:border-[#0000CD] focus:bg-[#ADD8E6]/40"
+              className="min-h-[44px] w-full rounded-2xl border border-[#ADD8E6] bg-[#ADD8E6]/25 px-4 py-3 text-sm font-semibold text-[#0A192F] outline-none transition-colors focus:border-[#0000CD] focus:bg-[#ADD8E6]/40"
             >
-              <option value="default">Orden: Recomendado</option>
-              <option value="watts-desc">Mayor potencia (W)</option>
-              <option value="watts-asc">Menor potencia (W)</option>
-              <option value="name">Alfabético (A–Z)</option>
+              <option value="default">Ordenar: Por defecto</option>
+              <option value="cost-desc">Mayor gasto (€/mes)</option>
+              <option value="cost-asc">Menor gasto (€/mes)</option>
             </select>
           </div>
         </div>
 
-        {/* Píldoras de los 4 carriles */}
+        {/* Filtros de categoría (área táctil >= 44px en móvil) */}
         <div
           className="mt-5 flex flex-wrap items-center gap-2"
           role="tablist"
-          aria-label="Filtrar por carril de categoría"
+          aria-label="Filtrar por categoría"
         >
           <button
             type="button"
             role="tab"
-            aria-selected={selectedLane === "all"}
-            onClick={() => setSelectedLane("all")}
-            className={`cursor-pointer rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:text-sm ${
-              selectedLane === "all"
+            aria-selected={selectedCategory === "all"}
+            onClick={() => setSelectedCategory("all")}
+            className={`min-h-[44px] cursor-pointer rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:min-h-[38px] sm:text-sm ${
+              selectedCategory === "all"
                 ? "bg-[#0000CD] text-white shadow-xs"
                 : "bg-[#ADD8E6]/45 text-[#0A192F] hover:bg-[#ADD8E6]/75"
             }`}
           >
-            Todos los carriles ({APPLIANCES.length})
+            Todos ({APPLIANCES.length})
           </button>
 
-          {CATALOG_LANES.map((lane) => {
-            const isActive = selectedLane === lane.id;
+          {APPLIANCE_CATEGORIES.map((category) => {
+            const isActive = selectedCategory === category.id;
             return (
               <button
-                key={lane.id}
+                key={category.id}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => setSelectedLane(lane.id)}
-                className={`cursor-pointer rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:text-sm ${
+                onClick={() => setSelectedCategory(category.id)}
+                className={`min-h-[44px] cursor-pointer rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:min-h-[38px] sm:text-sm ${
                   isActive
                     ? "bg-[#0000CD] text-white shadow-xs"
                     : "bg-[#ADD8E6]/45 text-[#0A192F] hover:bg-[#ADD8E6]/75"
                 }`}
               >
-                {lane.title}
+                {category.label}
               </button>
             );
           })}
@@ -288,225 +281,163 @@ export function CatalogView() {
 
         <p className="mt-4 text-xs font-medium text-[#475569]">
           Mostrando{" "}
-          <strong className="font-bold text-[#0A192F]">{totalMatched}</strong>{" "}
-          de {APPLIANCES.length} dispositivos en {lanesWithItems.length}{" "}
-          {lanesWithItems.length === 1 ? "carril" : "carriles"}
+          <strong className="font-bold text-[#0A192F]">
+            {catalogEntries.length}
+          </strong>{" "}
+          de {APPLIANCES.length} electrodomésticos
         </p>
       </section>
 
-      {/* 4 carriles horizontales en bucle infinito */}
-      {lanesWithItems.length > 0 ? (
-        <div ref={lanesContainerRef} className="space-y-8">
-          {lanesWithItems.map((lane) => {
-            const isLanePaused = pausedLaneId === lane.id;
-            const trackAnimClass = lane.reverse
-              ? "catalog-lane-track-reverse"
-              : "catalog-lane-track";
+      {/* Rejilla estática responsive sin duplicados */}
+      {catalogEntries.length > 0 ? (
+        <section
+          aria-label="Listado de electrodomésticos"
+          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
+          {catalogEntries.map(({ appliance: item, monthlyCost, matchReason }) => {
+            const isTipExpanded = expandedTips.has(item.id);
+            const hasLongTip = item.savingTip.length > 78;
+            const isSaved = savedIds.has(item.id);
+            const isJustAdded = justAddedId === item.id;
+            const isHighConsumption = monthlyCost >= 12;
 
             return (
-              <section
-                key={lane.id}
-                aria-label={`Carril de ${lane.title}`}
-                className="overflow-hidden rounded-3xl border border-[#0A192F]/8 bg-white/85 py-6 shadow-[var(--shadow-apple)] backdrop-blur-xs"
+              <article
+                key={item.id}
+                data-catalog-card={item.id}
+                className="group flex flex-col justify-between rounded-2xl border border-[#0A192F]/10 bg-white p-4 shadow-[var(--shadow-apple)] transition-all duration-200 hover:scale-[1.02] hover:border-[#FFD700] hover:shadow-lg"
               >
-                {/* Cabecera del carril */}
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-5 sm:px-7">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <h2 className="text-xl font-extrabold tracking-tight text-[#0A192F]">
-                        {lane.title}
-                      </h2>
-                      <span className="rounded-xl bg-[#ADD8E6]/60 px-2.5 py-0.5 text-xs font-bold text-[#0A192F]">
-                        {lane.items.length} aparatos
+                <div>
+                  {/* Imagen o ilustración uniforme */}
+                  <div className="relative">
+                    <AppliancePhoto
+                      id={item.id}
+                      imageUrl={item.imageUrl}
+                      alt={item.imageAlt}
+                      variant="card"
+                    />
+                    <span className="absolute left-2.5 top-2.5 rounded-xl bg-[#ADD8E6]/92 px-2.5 py-1 text-[11px] font-bold text-[#0A192F] backdrop-blur-sm">
+                      {item.categoryLabel}
+                    </span>
+                    {isHighConsumption && (
+                      <span className="absolute right-2.5 top-2.5 rounded-xl bg-[#FF2D20] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs">
+                        Alto consumo
+                      </span>
+                    )}
+                    <span className="absolute bottom-2.5 right-2.5 rounded-xl bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-[#0000CD] shadow-xs">
+                      {item.avgWatts} W
+                    </span>
+                  </div>
+
+                  {/* Información principal */}
+                  <div className="px-0.5 pt-3.5">
+                    {matchReason && (
+                      <span className="mb-2 inline-flex items-center rounded-xl bg-[#FFD700]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0A192F]">
+                        {matchReason}
+                      </span>
+                    )}
+
+                    <h2 className="text-base font-extrabold tracking-tight text-[#0A192F]">
+                      {item.name}
+                    </h2>
+
+                    {/* Coste estimado mensual destacado */}
+                    <div className="mt-2.5 flex items-baseline justify-between gap-2 rounded-2xl bg-[#FFFAF0] px-3 py-2 ring-1 ring-[#0A192F]/8">
+                      <span className="text-[11px] font-semibold text-[#475569]">
+                        Coste estimado
+                      </span>
+                      <span className="text-sm font-extrabold text-[#0000CD]">
+                        ≈ {formatMonthlyCost(monthlyCost)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#475569]">
-                      {lane.subtitle}
-                    </p>
-                  </div>
 
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-1 text-[11px] font-bold transition-colors ${
-                      isLanePaused
-                        ? "bg-[#FFD700]/45 text-[#0A192F]"
-                        : "bg-[#FFFAF0] text-[#475569] ring-1 ring-[#0A192F]/8"
+                    {/* Uso recomendado y stand-by */}
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#475569]">
+                      <span className="rounded-xl bg-[#F8FAFC] px-2.5 py-1 ring-1 ring-[#0A192F]/6">
+                        Uso: {item.recommendedDailyHours.toString().replace(".", ",")} h/día
+                      </span>
+                      <span className="rounded-xl bg-[#F8FAFC] px-2.5 py-1 ring-1 ring-[#0A192F]/6">
+                        Stand-by: {item.standbyWatts.toString().replace(".", ",")} W
+                      </span>
+                    </div>
+
+                    {/* Consejo de ahorro expandible */}
+                    <div className="mt-3">
+                      <p
+                        className={`text-xs leading-relaxed text-[#475569] ${
+                          isTipExpanded ? "" : "line-clamp-2"
+                        }`}
+                      >
+                        {item.savingTip}
+                      </p>
+                      {hasLongTip && (
+                        <button
+                          type="button"
+                          onClick={() => toggleTip(item.id)}
+                          aria-expanded={isTipExpanded}
+                          className="mt-1 inline-flex min-h-[36px] cursor-pointer items-center text-xs font-bold text-[#0000CD] hover:underline sm:min-h-0 sm:text-[11px]"
+                        >
+                          {isTipExpanded ? "Ocultar consejo" : "Ver consejo"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Botones directos: Añadir a Mi Hogar + Simular (área táctil >= 44px en móvil) */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#0A192F]/8 pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSaveToHome(item)}
+                    className={`inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl px-3 py-2 text-xs font-extrabold transition-all sm:min-h-[38px] ${
+                      isJustAdded
+                        ? "bg-[#0000CD] text-white"
+                        : isSaved
+                          ? "bg-[#ADD8E6]/65 text-[#0A192F] hover:bg-[#FFD700]"
+                          : "bg-[#FFD700] text-[#0A192F] hover:brightness-95"
                     }`}
                   >
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        isLanePaused ? "bg-[#0000CD]" : "bg-emerald-500"
-                      }`}
-                    />
-                    {isLanePaused ? "Carril en pausa" : "Flujo continuo"}
-                  </span>
-                </div>
+                    {isJustAdded
+                      ? "Añadido ✓"
+                      : isSaved
+                        ? "+ Otra unidad"
+                        : "+ Añadir a Mi Hogar"}
+                  </button>
 
-                {/* Cinta infinita con espacio generoso para los rayos solares radiales */}
-                <div className="relative overflow-x-clip py-12">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 bg-gradient-to-r from-white/95 to-transparent sm:w-14" />
-                  <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 bg-gradient-to-l from-white/95 to-transparent sm:w-14" />
-
-                  <div
-                    className={`flex w-max ${trackAnimClass}`}
-                    style={
-                      {
-                        "--lane-duration": `${lane.duration}s`,
-                        animationPlayState: isLanePaused ? "paused" : "running",
-                      } as CSSProperties
-                    }
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      const cardEl = e.currentTarget.closest("article");
+                      triggerSimulateTransition(item.id, cardEl);
+                    }}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-xl border border-[#0000CD]/20 bg-white px-3.5 py-2 text-xs font-extrabold text-[#0000CD] transition-colors hover:border-[#0000CD] hover:bg-[#0000CD] hover:text-white sm:min-h-[38px]"
                   >
-                    {[0, 1].map((trackIndex) => (
-                      <div
-                        key={trackIndex}
-                        aria-hidden={trackIndex === 1}
-                        className="flex shrink-0 items-stretch gap-5 pr-5"
-                      >
-                        {lane.trackItems.map((item, idx) => {
-                          const cardKey = `${lane.id}-${trackIndex}-${item.id}-${idx}`;
-                          const isCardActive = activeCardKey === cardKey;
-                          const isSiblingDimmed = isLanePaused && !isCardActive;
-
-                          return (
-                            <article
-                              key={cardKey}
-                              onMouseEnter={() => {
-                                setPausedLaneId(lane.id);
-                                setActiveCardKey(cardKey);
-                              }}
-                              onMouseLeave={() => {
-                                setPausedLaneId((current) =>
-                                  current === lane.id ? null : current
-                                );
-                                setActiveCardKey((current) =>
-                                  current === cardKey ? null : current
-                                );
-                              }}
-                              onClick={() => {
-                                setPausedLaneId(lane.id);
-                                setActiveCardKey(cardKey);
-                              }}
-                              className={`group relative flex w-[272px] shrink-0 flex-col rounded-3xl transition-all duration-300 ease-out sm:w-[292px] ${
-                                isCardActive
-                                  ? "z-30 -translate-y-1 scale-[1.045]"
-                                  : isSiblingDimmed
-                                    ? "z-10 scale-[0.985] opacity-80"
-                                    : "z-10"
-                              }`}
-                            >
-                              {/* Rayos del sol radiales emergiendo desde detrás del perímetro */}
-                              <SunRaysEffect active={isCardActive} />
-
-                              {/* Superficie de tarjeta por encima de los rayos */}
-                              <div
-                                className={`relative z-10 flex h-full flex-col justify-between rounded-3xl border bg-white p-4 transition-all duration-300 ${
-                                  isCardActive
-                                    ? "border-[#FFD700] ring-2 ring-[#FFD700]/45 shadow-[0_22px_50px_-10px_rgba(245,158,11,0.42),0_12px_28px_-10px_rgba(10,25,47,0.22)]"
-                                    : "border-[#0A192F]/8 shadow-[var(--shadow-apple)]"
-                                }`}
-                              >
-                                <div>
-                                  <div className="relative">
-                                    <AppliancePhoto
-                                      id={item.id}
-                                      imageUrl={item.imageUrl}
-                                      alt={item.imageAlt}
-                                      variant="card"
-                                    />
-                                    <span className="absolute left-3 top-3 rounded-xl bg-[#ADD8E6]/92 px-3 py-1 text-xs font-bold text-[#0A192F] backdrop-blur-sm">
-                                      {item.categoryLabel}
-                                    </span>
-                                    <span className="absolute bottom-3 right-3 rounded-xl bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0000CD] shadow-xs">
-                                      {item.avgWatts} W
-                                    </span>
-                                  </div>
-
-                                  <div className="px-1 pt-3.5">
-                                    <h3 className="truncate text-base font-extrabold tracking-tight text-[#0A192F]">
-                                      {item.name}
-                                    </h3>
-
-                                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                      <span className="rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
-                                        Uso: {item.recommendedDailyHours} h/día
-                                      </span>
-                                      <span className="rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
-                                        Stand-by: {item.standbyWatts} W
-                                      </span>
-                                    </div>
-
-                                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#475569]">
-                                      {item.savingTip}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#0A192F]/6 px-1 pt-3">
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleSaveToHome(item);
-                                    }}
-                                    className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all ${
-                                      justAddedId === item.id
-                                        ? "bg-[#0000CD] text-white"
-                                        : savedIds.has(item.id)
-                                          ? "bg-[#ADD8E6]/65 text-[#0A192F] hover:bg-[#FFD700]"
-                                          : "bg-[#FFD700] text-[#0A192F] hover:brightness-95"
-                                    }`}
-                                  >
-                                    {justAddedId === item.id
-                                      ? "Guardado ✓"
-                                      : savedIds.has(item.id)
-                                        ? "+ Otra unidad"
-                                        : "+ Mi Hogar"}
-                                  </button>
-                                  <motion.button
-                                    type="button"
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.96 }}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      triggerSimulateTransition(
-                                        item.id,
-                                        e.currentTarget
-                                      );
-                                    }}
-                                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold text-[#0000CD] transition-colors hover:bg-[#FFD700] hover:text-[#0A192F]"
-                                  >
-                                    <span>Simular</span>
-                                    <span aria-hidden="true">→</span>
-                                  </motion.button>
-                                </div>
-                              </div>
-                            </article>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
+                    <span>Simular</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-              </section>
+              </article>
             );
           })}
-        </div>
+        </section>
       ) : (
         <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-10 text-center shadow-[var(--shadow-apple)]">
           <p className="text-base font-bold text-[#0A192F]">
             No hay electrodomésticos que coincidan con “{query}”.
           </p>
           <p className="mt-1.5 text-sm text-[#475569]">
-            Prueba con otra palabra o restablece el filtro de carriles.
+            Prueba con otra palabra o muestra todas las categorías.
           </p>
           <button
             type="button"
             onClick={() => {
               setQuery("");
-              setSelectedLane("all");
+              setSelectedCategory("all");
+              setSortBy("default");
             }}
             className="mt-5 inline-flex cursor-pointer items-center rounded-2xl bg-[#FFD700] px-5 py-2.5 text-sm font-extrabold text-[#0A192F]"
           >
-            Mostrar todos los carriles
+            Mostrar todo el catálogo
           </button>
         </section>
       )}

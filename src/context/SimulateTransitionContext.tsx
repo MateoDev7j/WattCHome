@@ -13,94 +13,32 @@ import {
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import type { ApplianceIconId } from "@/data/appliances";
+import { getApplianceById, type ApplianceIconId } from "@/data/appliances";
 
-interface FallbackBubbleState {
+interface FallbackCardState {
+  applianceId: ApplianceIconId;
+  name: string;
+  imageUrl: string;
   from: { left: number; top: number; width: number; height: number };
   to: { left: number; top: number; width: number; height: number };
-  labelFrom: string;
-  labelTo: string;
-}
-
-interface WaveOrigin {
-  x: number;
-  y: number;
-  maxRadius: number;
 }
 
 interface SimulateTransitionContextValue {
   isSimulating: boolean;
-  targetTrialVtActive: boolean;
-  isDesktopViewport: boolean;
+  sharedCardVtActive: boolean;
   instantTrialApplianceId: ApplianceIconId | null;
-  fallbackWaveOrigin: WaveOrigin | null;
+  fallbackFadeIn: boolean;
   highlightedApplianceId: ApplianceIconId | null;
+  highlightToken: number;
   clearInstantTrial: () => void;
   triggerSimulateTransition: (
     applianceId: ApplianceIconId,
-    sourceEl: HTMLElement | null
+    sourceCardEl: HTMLElement | null
   ) => void;
 }
 
 const SimulateTransitionContext =
   createContext<SimulateTransitionContextValue | null>(null);
-
-function measureTrialTarget(): {
-  rect: { left: number; top: number; width: number; height: number };
-  originX: number;
-  originY: number;
-  maxRadius: number;
-  isDesktop: boolean;
-} {
-  const isDesktop =
-    typeof window !== "undefined" &&
-    window.matchMedia("(min-width: 768px)").matches;
-
-  const desktopEl = document.querySelector<HTMLElement>(
-    '[data-nav-trial="desktop"]'
-  );
-  const mobileEl = document.querySelector<HTMLElement>(
-    '[data-nav-trial="mobile"]'
-  );
-
-  const candidate =
-    isDesktop && desktopEl && desktopEl.getBoundingClientRect().width > 0
-      ? desktopEl
-      : mobileEl && mobileEl.getBoundingClientRect().width > 0
-        ? mobileEl
-        : null;
-
-  if (candidate) {
-    const r = candidate.getBoundingClientRect();
-    const originX = r.left + r.width / 2;
-    const originY = r.top + r.height / 2;
-    const maxRadius = Math.hypot(
-      Math.max(originX, window.innerWidth - originX),
-      Math.max(originY, window.innerHeight - originY)
-    );
-    return {
-      rect: { left: r.left, top: r.top, width: r.width, height: r.height },
-      originX,
-      originY,
-      maxRadius,
-      isDesktop,
-    };
-  }
-
-  const originX = window.innerWidth / 2;
-  const originY = 36;
-  const maxRadius = Math.hypot(
-    Math.max(originX, window.innerWidth - originX),
-    Math.max(originY, window.innerHeight - originY)
-  );
-  return {
-    rect: { left: originX - 88, top: 18, width: 176, height: 36 },
-    originX,
-    originY,
-    maxRadius,
-    isDesktop,
-  };
-}
 
 export function SimulateTransitionProvider({
   children,
@@ -111,30 +49,22 @@ export function SimulateTransitionProvider({
   const pathname = usePathname();
 
   const [isSimulating, setIsSimulating] = useState(false);
-  const [targetTrialVtActive, setTargetTrialVtActive] = useState(false);
-  const [isDesktopViewport, setIsDesktopViewport] = useState(true);
+  const [sharedCardVtActive, setSharedCardVtActive] = useState(false);
   const [instantTrialApplianceId, setInstantTrialApplianceId] =
     useState<ApplianceIconId | null>(null);
-  const [fallbackBubble, setFallbackBubble] =
-    useState<FallbackBubbleState | null>(null);
-  const [fallbackWaveOrigin, setFallbackWaveOrigin] =
-    useState<WaveOrigin | null>(null);
+  const [fallbackCard, setFallbackCard] = useState<FallbackCardState | null>(
+    null
+  );
+  const [fallbackFadeIn, setFallbackFadeIn] = useState(false);
   const [highlightedApplianceId, setHighlightedApplianceId] =
     useState<ApplianceIconId | null>(null);
+  const [highlightToken, setHighlightToken] = useState(0);
 
   const activeTransitionRef = useRef<ViewTransition | null>(null);
   const activeSourceElRef = useRef<HTMLElement | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setIsDesktopViewport(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  // Una vez Next.js completa la navegación real a /primera-prueba, soltamos el render instantáneo
+  // Al completarse la navegación real a /primera-prueba soltamos el render instantáneo
   useEffect(() => {
     if (pathname === "/primera-prueba" && instantTrialApplianceId !== null) {
       setInstantTrialApplianceId(null);
@@ -147,7 +77,6 @@ export function SimulateTransitionProvider({
         window.clearTimeout(highlightTimerRef.current);
       }
       if (activeSourceElRef.current) {
-        activeSourceElRef.current.classList.remove("vt-simulate-source-bubble");
         activeSourceElRef.current.style.viewTransitionName = "";
         activeSourceElRef.current = null;
       }
@@ -157,32 +86,27 @@ export function SimulateTransitionProvider({
 
   const clearInstantTrial = useCallback(() => {
     setInstantTrialApplianceId(null);
-    setTargetTrialVtActive(false);
+    setSharedCardVtActive(false);
     setIsSimulating(false);
   }, []);
 
   const triggerSimulateTransition = useCallback(
-    (applianceId: ApplianceIconId, sourceEl: HTMLElement | null) => {
+    (applianceId: ApplianceIconId, sourceCardEl: HTMLElement | null) => {
       const targetUrl = `/primera-prueba?aparato=${encodeURIComponent(applianceId)}`;
 
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
       }
-      setHighlightedApplianceId(applianceId);
-      highlightTimerRef.current = window.setTimeout(() => {
-        setHighlightedApplianceId(null);
-      }, 2200);
 
       const prefersReducedMotion =
         typeof window !== "undefined" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      if (prefersReducedMotion || typeof document === "undefined") {
-        router.push(targetUrl);
-        return;
-      }
+      const supportsNativeVT =
+        typeof document !== "undefined" &&
+        typeof document.startViewTransition === "function";
 
-      // Cancelar de forma segura cualquier transición previa en vuelo para evitar colisiones
+      // Cancelar de forma segura cualquier transición previa en vuelo
       if (activeTransitionRef.current) {
         try {
           activeTransitionRef.current.skipTransition();
@@ -192,60 +116,82 @@ export function SimulateTransitionProvider({
         activeTransitionRef.current = null;
       }
       if (activeSourceElRef.current) {
-        activeSourceElRef.current.classList.remove("vt-simulate-source-bubble");
         activeSourceElRef.current.style.viewTransitionName = "";
         activeSourceElRef.current = null;
       }
 
-      const target = measureTrialTarget();
+      // Modo reducido: fundido simple de 150ms
+      if (prefersReducedMotion) {
+        setHighlightedApplianceId(applianceId);
+        setHighlightToken((t) => t + 1);
+        highlightTimerRef.current = window.setTimeout(() => {
+          setHighlightedApplianceId(null);
+        }, 1200);
 
-      // Garantizamos que el Header NO tenga view-transition-name antes de capturar el snapshot antiguo
-      flushSync(() => {
-        setIsDesktopViewport(target.isDesktop);
-        setTargetTrialVtActive(false);
-      });
+        if (supportsNativeVT) {
+          const root = document.documentElement;
+          root.setAttribute("data-vt-mode", "reduced-fade");
+          try {
+            const transition = document.startViewTransition(() => {
+              flushSync(() => {
+                setInstantTrialApplianceId(applianceId);
+              });
+              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+            });
+            activeTransitionRef.current = transition;
+            router.push(targetUrl);
+            transition.ready.catch(() => {});
+            transition.updateCallbackDone.catch(() => {});
+            transition.finished
+              .catch(() => {})
+              .finally(() => {
+                if (activeTransitionRef.current === transition) {
+                  activeTransitionRef.current = null;
+                  root.removeAttribute("data-vt-mode");
+                }
+              });
+            return;
+          } catch {
+            root.removeAttribute("data-vt-mode");
+          }
+        }
 
-      const supportsNativeVT = typeof document.startViewTransition === "function";
+        router.push(targetUrl);
+        return;
+      }
 
       if (supportsNativeVT) {
         const root = document.documentElement;
-        root.style.setProperty("--vt-origin-x", `${target.originX}px`);
-        root.style.setProperty("--vt-origin-y", `${target.originY}px`);
-        root.style.setProperty("--vt-max-radius", `${target.maxRadius}px`);
         root.setAttribute("data-vt-mode", "simulate-to-trial");
 
-        // Asignamos view-transition-name únicamente al botón "Simular" pulsado justo antes de iniciar
-        if (sourceEl) {
-          activeSourceElRef.current = sourceEl;
-          sourceEl.classList.add("vt-simulate-source-bubble");
-          sourceEl.style.viewTransitionName = "simulate-bubble";
-          void sourceEl.offsetWidth;
+        // Asignamos view-transition-name a la tarjeta/imagen del electrodoméstico pulsado
+        if (sourceCardEl) {
+          activeSourceElRef.current = sourceCardEl;
+          sourceCardEl.style.viewTransitionName = "simulate-appliance-card";
+          void sourceCardEl.offsetWidth;
         }
 
         try {
-          // Actualización 100 % síncrona con flushSync: evita cualquier TimeoutError en React 19 / Next.js
           const transition = document.startViewTransition(() => {
-            if (sourceEl) {
-              sourceEl.style.viewTransitionName = "";
-              sourceEl.classList.remove("vt-simulate-source-bubble");
+            if (sourceCardEl) {
+              sourceCardEl.style.viewTransitionName = "";
             }
             activeSourceElRef.current = null;
 
             flushSync(() => {
               setIsSimulating(true);
-              setTargetTrialVtActive(true);
+              setSharedCardVtActive(true);
               setInstantTrialApplianceId(applianceId);
+              setHighlightedApplianceId(applianceId);
+              setHighlightToken((t) => t + 1);
             });
 
             window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
           });
 
           activeTransitionRef.current = transition;
-
-          // Sincronizamos la URL real de Next.js fuera del callback bloqueante de View Transition
           router.push(targetUrl);
 
-          // Capturamos silenciosamente ready, updateCallbackDone y finished para no generar errores en el overlay
           transition.ready.catch(() => {});
           transition.updateCallbackDone.catch(() => {});
           transition.finished
@@ -254,18 +200,21 @@ export function SimulateTransitionProvider({
               if (activeTransitionRef.current === transition) {
                 activeTransitionRef.current = null;
                 root.removeAttribute("data-vt-mode");
-                setTargetTrialVtActive(false);
+                setSharedCardVtActive(false);
                 setIsSimulating(false);
               }
             });
+
+          highlightTimerRef.current = window.setTimeout(() => {
+            setHighlightedApplianceId(null);
+          }, 1600);
         } catch {
           root.removeAttribute("data-vt-mode");
-          if (sourceEl) {
-            sourceEl.classList.remove("vt-simulate-source-bubble");
-            sourceEl.style.viewTransitionName = "";
+          if (sourceCardEl) {
+            sourceCardEl.style.viewTransitionName = "";
           }
           activeSourceElRef.current = null;
-          setTargetTrialVtActive(false);
+          setSharedCardVtActive(false);
           setIsSimulating(false);
           setInstantTrialApplianceId(null);
           router.push(targetUrl);
@@ -273,46 +222,64 @@ export function SimulateTransitionProvider({
         return;
       }
 
-      // Fallback elegante con motion/react para navegadores sin View Transitions API
-      const fromRect = sourceEl
-        ? sourceEl.getBoundingClientRect()
+      // Fallback con motion/react (650ms cubic-bezier) si el navegador no soporta View Transitions
+      const appliance = getApplianceById(applianceId);
+      const fromRect = sourceCardEl
+        ? sourceCardEl.getBoundingClientRect()
         : {
-            left: window.innerWidth / 2 - 48,
-            top: window.innerHeight / 2 - 18,
-            width: 96,
-            height: 36,
+            left: window.innerWidth / 2 - 120,
+            top: window.innerHeight / 2 - 90,
+            width: 240,
+            height: 180,
           };
 
+      const targetWidth = Math.min(window.innerWidth - 32, 540);
+      const targetLeft =
+        window.innerWidth >= 1024
+          ? Math.max(24, (window.innerWidth - 1152) / 2 + 32)
+          : 16;
+
       setIsSimulating(true);
+      setFallbackFadeIn(true);
       setInstantTrialApplianceId(applianceId);
-      setFallbackBubble({
-        from: {
-          left: fromRect.left,
-          top: fromRect.top,
-          width: Math.max(88, fromRect.width),
-          height: Math.max(32, fromRect.height),
-        },
-        to: target.rect,
-        labelFrom: "Simular",
-        labelTo: "Haz tu primera prueba",
-      });
-      setFallbackWaveOrigin({
-        x: target.originX,
-        y: target.originY,
-        maxRadius: target.maxRadius,
-      });
+      setHighlightedApplianceId(applianceId);
+      setHighlightToken((t) => t + 1);
+
+      if (appliance) {
+        setFallbackCard({
+          applianceId,
+          name: appliance.name,
+          imageUrl: appliance.imageUrl,
+          from: {
+            left: fromRect.left,
+            top: fromRect.top,
+            width: fromRect.width,
+            height: fromRect.height,
+          },
+          to: {
+            left: targetLeft,
+            top: 260,
+            width: targetWidth,
+            height: 150,
+          },
+        });
+      }
 
       router.push(targetUrl);
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 
       window.setTimeout(() => {
-        setFallbackBubble(null);
+        setFallbackCard(null);
         setIsSimulating(false);
-      }, 680);
+      }, 650);
 
       window.setTimeout(() => {
-        setFallbackWaveOrigin(null);
-      }, 820);
+        setFallbackFadeIn(false);
+      }, 450);
+
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightedApplianceId(null);
+      }, 1600);
     },
     [router]
   );
@@ -320,21 +287,21 @@ export function SimulateTransitionProvider({
   const value = useMemo<SimulateTransitionContextValue>(
     () => ({
       isSimulating,
-      targetTrialVtActive,
-      isDesktopViewport,
+      sharedCardVtActive,
       instantTrialApplianceId,
-      fallbackWaveOrigin,
+      fallbackFadeIn,
       highlightedApplianceId,
+      highlightToken,
       clearInstantTrial,
       triggerSimulateTransition,
     }),
     [
       isSimulating,
-      targetTrialVtActive,
-      isDesktopViewport,
+      sharedCardVtActive,
       instantTrialApplianceId,
-      fallbackWaveOrigin,
+      fallbackFadeIn,
       highlightedApplianceId,
+      highlightToken,
       clearInstantTrial,
       triggerSimulateTransition,
     ]
@@ -344,56 +311,44 @@ export function SimulateTransitionProvider({
     <SimulateTransitionContext.Provider value={value}>
       {children}
 
-      {/* Burbuja dorada flotante (fallback cuando el navegador no soporta View Transitions) */}
+      {/* Tarjeta flotante de continuidad espacial (fallback sin View Transitions API) */}
       <AnimatePresence>
-        {fallbackBubble && (
+        {fallbackCard && (
           <motion.div
-            key="simulate-fallback-bubble"
+            key="simulate-fallback-card"
             aria-hidden="true"
             initial={{
-              left: fallbackBubble.from.left,
-              top: fallbackBubble.from.top,
-              width: fallbackBubble.from.width,
-              height: fallbackBubble.from.height,
-              scale: 1.08,
-              borderRadius: 999,
-              backgroundColor: "#FFD700",
-              boxShadow: "0 12px 30px -4px rgba(255, 215, 0, 0.78)",
+              left: fallbackCard.from.left,
+              top: fallbackCard.from.top,
+              width: fallbackCard.from.width,
+              height: fallbackCard.from.height,
+              opacity: 0.96,
+              borderRadius: 16,
             }}
             animate={{
-              left: fallbackBubble.to.left,
-              top: fallbackBubble.to.top,
-              width: fallbackBubble.to.width,
-              height: fallbackBubble.to.height,
-              scale: [1.08, 1.16, 1],
+              left: fallbackCard.to.left,
+              top: fallbackCard.to.top,
+              width: fallbackCard.to.width,
+              height: fallbackCard.to.height,
+              opacity: [0.96, 1, 0],
               borderRadius: 16,
-              backgroundColor: ["#FFD700", "#FFE45E", "rgba(173,216,230,0.85)"],
-              boxShadow: [
-                "0 12px 30px -4px rgba(255, 215, 0, 0.78)",
-                "0 16px 34px -6px rgba(255, 215, 0, 0.55)",
-                "0 4px 12px -2px rgba(0, 0, 205, 0.25)",
-              ],
             }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none fixed z-[100] flex items-center justify-center overflow-hidden px-3"
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed z-[100] overflow-hidden border-2 border-[#FFD700] bg-white shadow-xl"
           >
-            <motion.span
-              initial={{ opacity: 1 }}
-              animate={{ opacity: 0 }}
-              transition={{ duration: 0.24 }}
-              className="absolute whitespace-nowrap text-xs font-extrabold text-[#0A192F]"
-            >
-              {fallbackBubble.labelFrom}
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.34, delay: 0.2 }}
-              className="whitespace-nowrap text-xs font-bold text-[#0000CD] sm:text-sm"
-            >
-              {fallbackBubble.labelTo}
-            </motion.span>
+            <div className="flex h-full items-center gap-3 p-3">
+              {fallbackCard.imageUrl && (
+                <img
+                  src={fallbackCard.imageUrl}
+                  alt=""
+                  className="h-full w-24 shrink-0 rounded-xl object-cover"
+                />
+              )}
+              <span className="truncate text-sm font-extrabold text-[#0A192F]">
+                {fallbackCard.name}
+              </span>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

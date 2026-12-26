@@ -17,74 +17,22 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const ctaRef = useRef<HTMLAnchorElement | null>(null);
 
-  const countAppliancesRef = useRef<HTMLSpanElement | null>(null);
-  const countCostRef = useRef<HTMLSpanElement | null>(null);
-  const countIndependentRef = useRef<HTMLSpanElement | null>(null);
-
-  // GSAP: entrada del Hero, count-up en métricas clave y botón magnético sutil
+  // GSAP: entrada sutil del texto (sin count-up falso y sin ocultar el CTA dorado) + efecto magnético en puntero fino
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-        tl.from(".hero-stagger", {
-          y: 22,
+        gsap.from(".hero-copy-reveal", {
+          y: 16,
           opacity: 0,
-          duration: 0.65,
-          stagger: 0.09,
-          clearProps: "transform",
-        });
-
-        const appliancesCounter = { value: 0 };
-        const costCounter = { value: 24 };
-        const independentCounter = { value: 0 };
-
-        gsap.to(appliancesCounter, {
-          value: applianceCount,
-          duration: 1.15,
-          delay: 0.25,
-          ease: "power2.out",
-          onUpdate: () => {
-            if (countAppliancesRef.current) {
-              countAppliancesRef.current.textContent = String(
-                Math.round(appliancesCounter.value)
-              );
-            }
-          },
-        });
-
-        gsap.to(costCounter, {
-          value: 0,
-          duration: 1.05,
-          delay: 0.32,
+          duration: 0.55,
+          stagger: 0.08,
           ease: "power3.out",
-          onUpdate: () => {
-            if (countCostRef.current) {
-              countCostRef.current.textContent = `${Math.round(
-                costCounter.value
-              )} €`;
-            }
-          },
-        });
-
-        gsap.to(independentCounter, {
-          value: 100,
-          duration: 1.2,
-          delay: 0.36,
-          ease: "power2.out",
-          onUpdate: () => {
-            if (countIndependentRef.current) {
-              countIndependentRef.current.textContent = `${Math.round(
-                independentCounter.value
-              )} %`;
-            }
-          },
+          clearProps: "transform,opacity",
         });
       });
 
-      // Efecto magnético sutil en el CTA dorado solo para puntero fino y sin reduced-motion
       mm.add(
         "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
         () => {
@@ -130,13 +78,13 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
 
       return () => mm.revert();
     },
-    { scope: heroRef, dependencies: [applianceCount] }
+    { scope: heroRef }
   );
 
   return (
     <div
       ref={heroRef}
-      className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#040714] via-[#07113A] to-[#0A192F] px-6 py-10 text-white shadow-[var(--shadow-apple-lg)] ring-1 ring-white/10 sm:px-10 sm:py-14 lg:col-span-7 xl:col-span-8"
+      className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#040714] via-[#07113A] to-[#0A192F] px-6 py-9 text-white shadow-[var(--shadow-apple-lg)] ring-1 ring-white/10 sm:px-10 sm:py-12 lg:col-span-7 xl:col-span-8"
     >
       {/* Nebulosas sutiles de espacio profundo */}
       <div
@@ -156,28 +104,30 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
       <GalaxySparksCanvas containerRef={heroRef} />
 
       <div className="relative z-10">
-        <div className="hero-stagger inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#FFFAF0] backdrop-blur-sm">
+        <div className="hero-copy-reveal inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#FFFAF0] backdrop-blur-sm">
           <span className="h-2 w-2 rounded-full bg-[#FFD700] shadow-[0_0_8px_#FFD700]" />
           <span>
-            <BrandMark variant="dark" className="text-xs" /> · Watt Calc Home
+            <BrandMark variant="dark" className="text-xs" /> · Gratis y sin
+            sensores
           </span>
         </div>
 
-        <h1 className="hero-stagger mt-6 text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
+        <h1 className="hero-copy-reveal mt-5 text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
           Entiende lo que gasta tu hogar, aparato a aparato.
         </h1>
 
-        <p className="hero-stagger mt-5 max-w-xl text-base leading-relaxed text-[#FFFAF0]/85 sm:text-lg">
+        <p className="hero-copy-reveal mt-4 max-w-xl text-[15px] leading-relaxed text-[#E2E8F0] sm:text-base">
           Simula en segundos el consumo real y el gasto oculto en stand-by de
           tus electrodomésticos en España. Sin hardware adicional, sin letra
-          pequeña y diseñado para tomar mejores decisiones cada mes.
+          pequeña y pensado para tomar mejores decisiones cada mes.
         </p>
 
-        <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3.5">
+        {/* Botón principal siempre visible y clicable al instante (sin opacidad animada) */}
+        <div className="mt-7 flex flex-wrap items-center gap-3.5">
           <Link
             ref={ctaRef}
             href="/primera-prueba"
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#FFD700] px-6 py-3.5 text-sm font-extrabold text-[#0A192F] shadow-[0_10px_28px_-8px_rgba(255,215,0,0.65)] transition-colors hover:brightness-95 sm:text-base"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#FFD700] px-6 py-3.5 text-sm font-extrabold text-[#0A192F] shadow-[0_10px_28px_-8px_rgba(255,215,0,0.65)] transition-colors hover:brightness-95 sm:text-base"
           >
             <span>Haz tu primera prueba</span>
             <svg
@@ -198,43 +148,56 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
 
           <Link
             href="/catalogo"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15 sm:text-base"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15 sm:text-base"
           >
             Ver catálogo ({applianceCount})
           </Link>
         </div>
 
-        <div className="hero-stagger mt-9 grid grid-cols-3 gap-3 border-t border-white/15 pt-6">
-          <div>
-            <span
-              ref={countAppliancesRef}
-              className="block text-xl font-extrabold tabular-nums text-[#FFD700] sm:text-2xl"
-            >
-              {applianceCount}
+        {/* Ejemplo real y tangible (sustituye métricas genéricas de relleno) */}
+        <div className="hero-copy-reveal mt-8 rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-sm sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#FFD700]">
+              Ejemplo real en un hogar medio
             </span>
-            <span className="text-xs text-[#ADD8E6]">
-              Electrodomésticos base
+            <span className="text-xs font-semibold text-[#CBD5E1]">
+              Referencia sin sensores
             </span>
           </div>
-          <div>
-            <span
-              ref={countCostRef}
-              className="block text-xl font-extrabold tabular-nums text-white sm:text-2xl"
-            >
-              0 €
-            </span>
-            <span className="text-xs text-[#ADD8E6]">
-              Sin sensores ni cuotas
-            </span>
-          </div>
-          <div>
-            <span
-              ref={countIndependentRef}
-              className="block text-xl font-extrabold tabular-nums text-white sm:text-2xl"
-            >
-              100 %
-            </span>
-            <span className="text-xs text-[#ADD8E6]">Independiente</span>
+
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#040714]/45 px-4 py-3">
+              <div>
+                <p className="text-sm font-extrabold text-white">
+                  Horno eléctrico
+                </p>
+                <p className="text-xs font-medium text-[#CBD5E1]">
+                  4 usos/sem
+                </p>
+              </div>
+              <span className="shrink-0 text-base font-extrabold text-[#FFD700]">
+                ≈ 9,00 €/mes
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#040714]/45 px-4 py-3">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm font-extrabold text-white">
+                    Termo eléctrico
+                  </p>
+                  <span className="rounded-lg bg-[#FF2D20] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                    Alto consumo
+                  </span>
+                </div>
+                <p className="text-xs font-medium text-[#CBD5E1]">
+                  Uso diario (80 L)
+                </p>
+              </div>
+              <span className="shrink-0 text-base font-extrabold text-[#FFD700]">
+                ≈ 24,50 €/mes
+              </span>
+            </div>
           </div>
         </div>
       </div>

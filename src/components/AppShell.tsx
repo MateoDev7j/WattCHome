@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { AuthScreen } from "@/components/auth/AuthScreen";
+import { GuestPromptModal } from "@/components/auth/GuestPromptModal";
 import { FirstTrialView } from "@/components/trial/FirstTrialView";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -30,7 +31,8 @@ function ShellMainContent({ children }: { children: ReactNode }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, isGuest, loading } = useAuth();
+  const canAccessApp = Boolean(user) || isGuest;
 
   return (
     <AnimatePresence mode="wait">
@@ -63,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             Verificando sesión...
           </p>
         </motion.div>
-      ) : !user ? (
+      ) : !canAccessApp ? (
         <motion.div
           key="auth-screen"
           initial={{ opacity: 0, y: 12 }}
@@ -80,12 +82,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 flex min-h-screen flex-col"
+          className="relative z-10 flex min-h-screen flex-col overflow-x-clip"
         >
           <SimulateTransitionProvider>
             <Header />
             <ShellMainContent>{children}</ShellMainContent>
             <Footer />
+            <GuestPromptModal />
           </SimulateTransitionProvider>
         </motion.div>
       )}

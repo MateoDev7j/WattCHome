@@ -86,62 +86,43 @@ body {
 }
 
 /* ==========================================================================
-   View Transitions API: Burbuja dorada "Simular" -> "Haz tu primera prueba"
-   + Onda expansiva circular desde el destino en el Header
+   View Transitions API: Transición compartida de tarjeta/imagen (650ms)
+   Catálogo -> Haz tu primera prueba + fundido destino (250ms, delay 150ms)
    ========================================================================== */
-.vt-simulate-source-bubble {
-  background-color: #FFD700 !important;
-  color: #0A192F !important;
-  border-radius: 9999px !important;
-  padding-left: 0.9rem !important;
-  padding-right: 0.9rem !important;
-  box-shadow: 0 10px 26px -4px rgba(255, 215, 0, 0.85), 0 0 0 3px rgba(255, 215, 0, 0.4) !important;
-  transform: scale(1.1) !important;
-}
-
-@keyframes vt-circular-wave-reveal {
+@keyframes vt-dest-fade-in {
   0% {
-    clip-path: circle(0px at var(--vt-origin-x, 50%) var(--vt-origin-y, 36px));
+    opacity: 0;
   }
   100% {
-    clip-path: circle(var(--vt-max-radius, 150vmax) at var(--vt-origin-x, 50%) var(--vt-origin-y, 36px));
+    opacity: 1;
   }
 }
 
-@keyframes vt-bubble-takeoff {
+@keyframes vt-origin-fade-out {
   0% {
     opacity: 1;
-    transform: scale(1);
-    filter: drop-shadow(0 8px 20px rgba(255, 215, 0, 0.78));
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes gold-focus-ring-fade {
+  0% {
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.95), 0 12px 30px -8px rgba(255, 215, 0, 0.45);
+    border-color: #FFD700;
   }
   45% {
-    opacity: 0.72;
-    transform: scale(1.14);
-    filter: drop-shadow(0 14px 28px rgba(255, 215, 0, 0.9));
+    box-shadow: 0 0 0 5px rgba(255, 215, 0, 0.55), 0 8px 22px -8px rgba(255, 215, 0, 0.25);
+    border-color: #FFD700;
   }
   100% {
-    opacity: 0;
-    transform: scale(1.04);
-    filter: drop-shadow(0 4px 12px rgba(255, 215, 0, 0.2));
+    box-shadow: 0 0 0 0px rgba(255, 215, 0, 0);
   }
 }
 
-@keyframes vt-pill-land {
-  0% {
-    opacity: 0;
-    transform: scale(0.9);
-    filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.95));
-  }
-  48% {
-    opacity: 0.9;
-    transform: scale(1.05);
-    filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.65));
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    filter: drop-shadow(0 0 0 rgba(255, 215, 0, 0));
-  }
+.animate-gold-focus-ring {
+  animation: gold-focus-ring-fade 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 html[data-vt-mode="simulate-to-trial"] header {
@@ -150,35 +131,41 @@ html[data-vt-mode="simulate-to-trial"] header {
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-group(vt-header) {
   z-index: 25;
-  animation-duration: 0.25s;
+  animation-duration: 250ms;
 }
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-old(root) {
   z-index: 5;
-  animation: none;
-  mix-blend-mode: normal;
+  animation: vt-origin-fade-out 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-new(root) {
   z-index: 15;
-  mix-blend-mode: normal;
-  animation: vt-circular-wave-reveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-dest-fade-in 250ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
 }
 
-html[data-vt-mode="simulate-to-trial"]::view-transition-group(simulate-bubble) {
+html[data-vt-mode="simulate-to-trial"]::view-transition-group(simulate-appliance-card) {
   z-index: 50;
-  animation-duration: 0.62s;
+  animation-duration: 650ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-vt-mode="simulate-to-trial"]::view-transition-old(simulate-bubble) {
-  animation: vt-bubble-takeoff 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  object-fit: contain;
+html[data-vt-mode="simulate-to-trial"]::view-transition-old(simulate-appliance-card),
+html[data-vt-mode="simulate-to-trial"]::view-transition-new(simulate-appliance-card) {
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 1rem;
+  overflow: hidden;
+  object-fit: cover;
 }
 
-html[data-vt-mode="simulate-to-trial"]::view-transition-new(simulate-bubble) {
-  animation: vt-pill-land 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
-  object-fit: contain;
+/* Modo reducido: fundido simple de 150ms */
+html[data-vt-mode="reduced-fade"]::view-transition-old(root) {
+  animation: vt-origin-fade-out 150ms ease-out both;
+}
+
+html[data-vt-mode="reduced-fade"]::view-transition-new(root) {
+  animation: vt-dest-fade-in 150ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -189,9 +176,19 @@ html[data-vt-mode="simulate-to-trial"]::view-transition-new(simulate-bubble) {
     animation: none !important;
   }
 
-  ::view-transition-group(*),
-  ::view-transition-old(*),
+  .animate-gold-focus-ring {
+    animation-duration: 150ms !important;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 150ms !important;
+  }
+
+  ::view-transition-old(*) {
+    animation: vt-origin-fade-out 150ms ease-out both !important;
+  }
+
   ::view-transition-new(*) {
-    animation: none !important;
+    animation: vt-dest-fade-in 150ms ease-out both !important;
   }
 }

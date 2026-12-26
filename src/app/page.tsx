@@ -5,7 +5,7 @@ import { APPLIANCES } from "@/data/appliances";
 
 export default function HomePage() {
   return (
-    <div className="space-y-8 sm:space-y-12">
+    <div className="space-y-6 sm:space-y-8">
       {/* Zona superior asimétrica: Hero galaxia interactivo + Tarjetas calibrables */}
       <section
         aria-label="Portada y perfiles de uso"

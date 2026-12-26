@@ -3,8 +3,6 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
-  orderBy,
-  query,
   setDoc,
   type Unsubscribe,
 } from "firebase/firestore";
@@ -40,27 +38,28 @@ export function subscribeUserBills(
   onError?: (error: Error) => void
 ): Unsubscribe {
   const billsRef = collection(db, "users", uid, "facturas");
-  const q = query(billsRef, orderBy("mes", "desc"));
 
   return onSnapshot(
-    q,
+    billsRef,
     (snapshot) => {
-      const list: MonthlyBill[] = snapshot.docs.map((docSnap) => {
-        const data = docSnap.data() as Partial<MonthlyBill>;
-        return {
-          id: docSnap.id,
-          mes: typeof data.mes === "string" ? data.mes : docSnap.id,
-          luzKwh: Number(data.luzKwh) || 0,
-          luzImporte: Number(data.luzImporte) || 0,
-          aguaM3: Number(data.aguaM3) || 0,
-          aguaImporte: Number(data.aguaImporte) || 0,
-          notas: typeof data.notas === "string" ? data.notas : undefined,
-          updatedAt:
-            typeof data.updatedAt === "string"
-              ? data.updatedAt
-              : new Date().toISOString(),
-        };
-      });
+      const list: MonthlyBill[] = snapshot.docs
+        .map((docSnap) => {
+          const data = docSnap.data() as Partial<MonthlyBill>;
+          return {
+            id: docSnap.id,
+            mes: typeof data.mes === "string" ? data.mes : docSnap.id,
+            luzKwh: Number(data.luzKwh) || 0,
+            luzImporte: Number(data.luzImporte) || 0,
+            aguaM3: Number(data.aguaM3) || 0,
+            aguaImporte: Number(data.aguaImporte) || 0,
+            notas: typeof data.notas === "string" ? data.notas : undefined,
+            updatedAt:
+              typeof data.updatedAt === "string"
+                ? data.updatedAt
+                : new Date().toISOString(),
+          };
+        })
+        .sort((a, b) => b.mes.localeCompare(a.mes));
       onData(list);
     },
     (error) => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/context/AuthContext";
 import { useSimulateTransition } from "@/context/SimulateTransitionContext";
@@ -15,13 +15,9 @@ const NAV_VIEWS = [
 ] as const;
 
 export function Header() {
-  const { logout } = useAuth();
-  const {
-    targetTrialVtActive,
-    isDesktopViewport,
-    instantTrialApplianceId,
-    clearInstantTrial,
-  } = useSimulateTransition();
+  const { isGuest, exitGuestMode, logout } = useAuth();
+  const { instantTrialApplianceId, clearInstantTrial } =
+    useSimulateTransition();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoHovered, setLogoHovered] = useState(false);
@@ -66,7 +62,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#0A192F]/8 bg-[#FFFAF0]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         {/* Logo WattCHome con píldora de carga dorada y chispa al 100 % */}
         <Link
           href="/"
@@ -75,7 +71,7 @@ export function Header() {
           onMouseLeave={handleLogoLeave}
           onFocus={handleLogoEnter}
           onBlur={handleLogoLeave}
-          className="group relative inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 transition-colors"
+          className="group relative inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 transition-colors sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4"
           aria-label="WattCHome Inicio"
         >
           {/* Contorno SVG animado como barra de carga dorada en ~0.8s */}
@@ -127,7 +123,7 @@ export function Header() {
             </span>
           )}
 
-          <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#0000CD] text-white shadow-sm transition-transform duration-300 group-hover:scale-[1.04]">
+          <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#0000CD] text-white shadow-sm transition-transform duration-300 group-hover:scale-[1.04] sm:h-10 sm:w-10">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -154,7 +150,7 @@ export function Header() {
               />
             </svg>
           </span>
-          <BrandMark className="relative z-10 text-lg sm:text-xl" />
+          <BrandMark className="relative z-10 text-base sm:text-xl" />
         </Link>
 
         {/* Navegación de 4 vistas con superfocus activo (escritorio) */}
@@ -165,21 +161,14 @@ export function Header() {
           {NAV_VIEWS.map((item) => {
             const active = isViewActive(item.href);
             const isProfile = item.href === "/mi-hogar";
-            const isTrialLink = item.href === "/primera-prueba";
-            const trialVtStyle: CSSProperties | undefined =
-              isTrialLink && targetTrialVtActive && isDesktopViewport
-                ? { viewTransitionName: "simulate-bubble" }
-                : undefined;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={clearInstantTrial}
-                data-nav-trial={isTrialLink ? "desktop" : undefined}
-                style={trialVtStyle}
                 aria-current={active ? "page" : undefined}
-                className={`relative inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm transition-all duration-200 ${
+                className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-4 py-2 text-sm transition-all duration-200 ${
                   active
                     ? "bg-[#ADD8E6]/75 font-bold text-[#0000CD] ring-2 ring-[#0000CD]/35 shadow-xs"
                     : "font-medium text-[#0A192F]/80 hover:bg-[#ADD8E6]/35 hover:text-[#0A192F]"
@@ -218,46 +207,51 @@ export function Header() {
             );
           })}
 
-          <button
-            type="button"
-            onClick={() => void logout()}
-            title="Cerrar sesión"
-            className="ml-1 inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[#0A192F]/10 bg-white/80 px-3 py-2 text-xs font-semibold text-[#475569] transition-colors hover:border-[#FF2D20]/30 hover:bg-[#FF2D20]/8 hover:text-[#FF2D20]"
-          >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              className="h-3.5 w-3.5"
-              aria-hidden="true"
+          {isGuest ? (
+            <button
+              type="button"
+              onClick={exitGuestMode}
+              title="Crear cuenta o iniciar sesión"
+              className="ml-1 inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-[#FFD700] px-3.5 py-2 text-xs font-extrabold text-[#0A192F] shadow-2xs transition-all hover:brightness-95"
             >
-              <path
-                d="M12.5 5.5v-1A1.5 1.5 0 0 0 11 3H5.5A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17H11a1.5 1.5 0 0 0 1.5-1.5v-1M8.5 10h8m0 0-2.5-2.5M16.5 10 14 12.5"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Salir</span>
-          </button>
+              <span>Iniciar sesión</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void logout()}
+              title="Cerrar sesión"
+              className="ml-1 inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[#0A192F]/10 bg-white/80 px-3 py-2 text-xs font-semibold text-[#475569] transition-colors hover:border-[#FF2D20]/30 hover:bg-[#FF2D20]/8 hover:text-[#FF2D20]"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                className="h-3.5 w-3.5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12.5 5.5v-1A1.5 1.5 0 0 0 11 3H5.5A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17H11a1.5 1.5 0 0 0 1.5-1.5v-1M8.5 10h8m0 0-2.5-2.5M16.5 10 14 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>Salir</span>
+            </button>
+          )}
         </nav>
 
-        {/* Acceso rápido Simulador/Perfil + menú hamburguesa en móvil */}
-        <div className="flex items-center gap-1.5 md:hidden">
+        {/* Acceso rápido Simulador/Perfil + menú hamburguesa en móvil (optimizado para 390px, >=44px táctil) */}
+        <div className="flex shrink-0 items-center gap-1.5 md:hidden">
           <Link
             href="/primera-prueba"
             onClick={clearInstantTrial}
-            data-nav-trial="mobile"
-            style={
-              targetTrialVtActive && !isDesktopViewport
-                ? { viewTransitionName: "simulate-bubble" }
-                : undefined
-            }
             aria-current={isViewActive("/primera-prueba") ? "page" : undefined}
-            className={`inline-flex items-center gap-1 rounded-2xl px-2.5 py-2 text-xs transition-all duration-200 ${
+            className={`inline-flex min-h-[44px] items-center rounded-2xl px-2.5 text-xs transition-all duration-200 ${
               isViewActive("/primera-prueba")
                 ? "bg-[#ADD8E6]/80 font-bold text-[#0000CD] ring-2 ring-[#0000CD]/35"
-                : "bg-[#FFD700]/45 font-bold text-[#0A192F]"
+                : "bg-[#FFD700]/65 font-bold text-[#0A192F]"
             }`}
           >
             <span>Prueba</span>
@@ -267,10 +261,10 @@ export function Header() {
             href="/mi-hogar"
             onClick={clearInstantTrial}
             aria-current={isViewActive("/mi-hogar") ? "page" : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs transition-all duration-200 ${
+            className={`inline-flex min-h-[44px] items-center gap-1 rounded-2xl px-2.5 text-xs transition-all duration-200 ${
               isViewActive("/mi-hogar")
                 ? "bg-[#ADD8E6]/80 font-bold text-[#0000CD] ring-2 ring-[#0000CD]/35"
-                : "bg-[#ADD8E6]/40 font-semibold text-[#0A192F]"
+                : "bg-[#ADD8E6]/45 font-semibold text-[#0A192F]"
             }`}
           >
             <svg
@@ -293,13 +287,13 @@ export function Header() {
                 strokeLinecap="round"
               />
             </svg>
-            <span>Mi Hogar</span>
+            <span>Hogar</span>
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[#0A192F]/10 bg-white/90 text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/30"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#0A192F]/10 bg-white/90 text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/30"
             aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={mobileMenuOpen}
           >
@@ -358,30 +352,44 @@ export function Header() {
               );
             })}
 
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                void logout();
-              }}
-              className="mt-1 flex cursor-pointer items-center justify-between rounded-2xl border border-[#0A192F]/10 bg-white/85 px-4 py-3 text-sm font-semibold text-[#475569] transition-colors hover:border-[#FF2D20]/30 hover:text-[#FF2D20]"
-            >
-              <span>Cerrar sesión</span>
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                className="h-4 w-4"
-                aria-hidden="true"
+            {isGuest ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  exitGuestMode();
+                }}
+                className="mt-1 flex cursor-pointer items-center justify-between rounded-2xl bg-[#FFD700] px-4 py-3 text-sm font-extrabold text-[#0A192F]"
               >
-                <path
-                  d="M12.5 5.5v-1A1.5 1.5 0 0 0 11 3H5.5A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17H11a1.5 1.5 0 0 0 1.5-1.5v-1M8.5 10h8m0 0-2.5-2.5M16.5 10 14 12.5"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+                <span>Crear cuenta o iniciar sesión</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void logout();
+                }}
+                className="mt-1 flex cursor-pointer items-center justify-between rounded-2xl border border-[#0A192F]/10 bg-white/85 px-4 py-3 text-sm font-semibold text-[#475569] transition-colors hover:border-[#FF2D20]/30 hover:text-[#FF2D20]"
+              >
+                <span>Cerrar sesión</span>
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12.5 5.5v-1A1.5 1.5 0 0 0 11 3H5.5A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17H11a1.5 1.5 0 0 0 1.5-1.5v-1M8.5 10h8m0 0-2.5-2.5M16.5 10 14 12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            )}
           </nav>
         </div>
       )}

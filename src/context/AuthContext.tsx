@@ -12,9 +12,12 @@ import {
 import { FirebaseError } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   type User,
@@ -119,6 +122,7 @@ export function formatFirebaseAuthError(error: unknown): AuthErrorDetails {
         isPopupBlocked: false,
       };
     case "auth/invalid-email":
+    case "auth/missing-email":
       return {
         code,
         message: "El formato del correo electrónico no es válido.",
@@ -154,18 +158,27 @@ export function formatFirebaseAuthError(error: unknown): AuthErrorDetails {
   }
 }
 
+const GUEST_STORAGE_KEY = "wattchome_guest_mode";
+
 interface AuthContextValue {
   user: User | null;
+  isGuest: boolean;
   loading: boolean;
   homeState: HomeState;
   homeLoading: boolean;
   syncError: string | null;
+  guestPromptReason: string | null;
+  enterAsGuest: () => void;
+  exitGuestMode: () => void;
+  openGuestPrompt: (reason?: string) => void;
+  closeGuestPrompt: () => void;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   registerWithEmail: (
     email: string,
     password: string,
     displayName?: string
   ) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
   persistHomeState: (nextState: HomeState) => Promise<void>;
@@ -192,6 +205,10 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const [guestPromptReason, setGuestPromptReason] = useState<string | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [homeState, setHomeState] = useState<HomeState>(() =>
     createDefaultHomeState()
@@ -199,11 +216,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [homeLoading, setHomeLoading] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
 
+  // Recuperar modo invitado de la sesión del navegador al cargar
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(GUEST_STORAGE_KEY) === "1") {
+        setIsGuest(true);
+      }
+    } catch {
+      // Ignorar si sessionStorage no está disponible
+    }
+  }, []);
+
+  // Completar inicio de sesión si regresamos de signInWithRedirect
+  useEffect(() => {
+    void getRedirectResult(auth)
+      .then(async (credential) => {
+        if (!credential?.user) return;
+        const displayName =
+          credential.user.displayName?.trim() ||
+          credential.user.email?.split("@")[0] ||
+          null;
+        try {
+          const loadedState = await ensureUserHomeDocument(
+            credential.user.uid,
+            displayName
+          );
+          setHomeState(loadedState);
+        } catch {
+          // La suscripción en tiempo real volverá a intentarlo
+        }
+      })
+      .catch(() => {
+        // Sin redirección pendiente o cancelada por el usuario
+      });
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
-      if (!firebaseUser) {
+      if (firebaseUser) {
+        setIsGuest(false);
+        setGuestPromptReason(null);
+        try {
+          window.sessionStorage.removeItem(GUEST_STORAGE_KEY);
+        } catch {
+          // Ignorar
+        }
+      } else {
         setHomeState(createDefaultHomeState());
         setHomeLoading(false);
         setSyncError(null);
@@ -212,7 +272,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  // Sincronización en tiempo real con Cloud Firestore (users/{uid})
+  // Sincronización en tiempo real de los datos del hogar en la nube
   useEffect(() => {
     if (!user) return;
 
@@ -230,13 +290,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       () => {
         setHomeLoading(false);
         setSyncError(
-          "No se pudo sincronizar con Cloud Firestore. Comprueba tu conexión o las reglas de seguridad."
+          "No se pudieron sincronizar tus datos ahora mismo. Comprueba tu conexión e inténtalo de nuevo."
         );
       }
     );
 
     return () => unsubscribe();
   }, [user]);
+
+  const enterAsGuest = useCallback(() => {
+    setIsGuest(true);
+    setGuestPromptReason(null);
+    setSyncError(null);
+    try {
+      window.sessionStorage.setItem(GUEST_STORAGE_KEY, "1");
+    } catch {
+      // Ignorar
+    }
+  }, []);
+
+  const exitGuestMode = useCallback(() => {
+    setIsGuest(false);
+    setGuestPromptReason(null);
+    try {
+      window.sessionStorage.removeItem(GUEST_STORAGE_KEY);
+    } catch {
+      // Ignorar
+    }
+  }, []);
+
+  const openGuestPrompt = useCallback((reason?: string) => {
+    setGuestPromptReason(
+      reason ??
+        "Crea una cuenta gratuita o entra con Google para guardar tus electrodomésticos y facturas en la nube."
+    );
+  }, []);
+
+  const closeGuestPrompt = useCallback(() => {
+    setGuestPromptReason(null);
+  }, []);
 
   const loginWithEmail = useCallback(async (email: string, password: string) => {
     const credential = await signInWithEmailAndPassword(
@@ -269,36 +361,70 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const resetPassword = useCallback(async (email: string) => {
+    await sendPasswordResetEmail(auth, email.trim());
+  }, []);
+
   const loginWithGoogle = useCallback(() => {
-    // Llamada directa y síncrona en el stack del evento onClick para evitar bloqueos de popup
+    // Llamada directa y síncrona en el stack del evento onClick; fallback automático a redirect si el popup se bloquea
     const popupPromise = signInWithPopup(auth, googleProvider);
-    return popupPromise.then(async (credential) => {
-      const displayName =
-        credential.user.displayName?.trim() ||
-        credential.user.email?.split("@")[0] ||
-        null;
-      try {
-        const loadedState = await ensureUserHomeDocument(
-          credential.user.uid,
-          displayName
-        );
-        setHomeState(loadedState);
-      } catch {
-        setSyncError(
-          "Sesión iniciada con Google, pero no se pudo sincronizar el perfil inicial en Cloud Firestore."
-        );
-      }
-    });
+    return popupPromise
+      .then(async (credential) => {
+        const displayName =
+          credential.user.displayName?.trim() ||
+          credential.user.email?.split("@")[0] ||
+          null;
+        try {
+          const loadedState = await ensureUserHomeDocument(
+            credential.user.uid,
+            displayName
+          );
+          setHomeState(loadedState);
+        } catch {
+          setSyncError(
+            "Sesión iniciada con Google, pero no se pudo cargar el perfil inicial. Reintenta en unos segundos."
+          );
+        }
+      })
+      .catch(async (error: unknown) => {
+        const code =
+          error instanceof FirebaseError
+            ? error.code
+            : typeof error === "object" &&
+                error !== null &&
+                "code" in error &&
+                typeof (error as { code?: unknown }).code === "string"
+              ? (error as { code: string }).code
+              : null;
+
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        throw error;
+      });
   }, []);
 
   const logout = useCallback(async () => {
-    await signOut(auth);
+    setIsGuest(false);
+    setGuestPromptReason(null);
+    try {
+      window.sessionStorage.removeItem(GUEST_STORAGE_KEY);
+    } catch {
+      // Ignorar
+    }
+    if (auth.currentUser) {
+      await signOut(auth);
+    }
   }, []);
 
   const persistHomeState = useCallback(
     async (nextState: HomeState) => {
-      setHomeState(nextState);
       if (!user) return;
+      setHomeState(nextState);
       try {
         await saveUserHomeState(user.uid, nextState);
         setSyncError(null);
@@ -319,6 +445,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         includeStandby?: boolean;
       }
     ): Promise<HomeState> => {
+      if (!user) {
+        return homeState;
+      }
       const nextState = mergeCatalogApplianceIntoState(
         homeState,
         appliance,
@@ -327,7 +456,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await persistHomeState(nextState);
       return nextState;
     },
-    [homeState, persistHomeState]
+    [homeState, persistHomeState, user]
   );
 
   const addTrialBatch = useCallback(
@@ -339,6 +468,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }>,
       pricePerKwh?: number
     ): Promise<HomeState> => {
+      if (!user) {
+        return homeState;
+      }
       const nextState = mergeTrialBatchIntoState(
         homeState,
         entries,
@@ -347,18 +479,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await persistHomeState(nextState);
       return nextState;
     },
-    [homeState, persistHomeState]
+    [homeState, persistHomeState, user]
   );
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      isGuest,
       loading,
       homeState,
       homeLoading,
       syncError,
+      guestPromptReason,
+      enterAsGuest,
+      exitGuestMode,
+      openGuestPrompt,
+      closeGuestPrompt,
       loginWithEmail,
       registerWithEmail,
+      resetPassword,
       loginWithGoogle,
       logout,
       persistHomeState,
@@ -367,12 +506,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       user,
+      isGuest,
       loading,
       homeState,
       homeLoading,
       syncError,
+      guestPromptReason,
+      enterAsGuest,
+      exitGuestMode,
+      openGuestPrompt,
+      closeGuestPrompt,
       loginWithEmail,
       registerWithEmail,
+      resetPassword,
       loginWithGoogle,
       logout,
       persistHomeState,

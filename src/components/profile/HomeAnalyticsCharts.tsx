@@ -21,6 +21,8 @@ export interface CategoryBreakdownSlice {
   cost: number;
   kwh: number;
   percent: number;
+  /** Porcentaje redondeado entero garantizando suma exacta del 100 %. */
+  displayPercent: number;
   color: string;
 }
 
@@ -85,15 +87,36 @@ export function buildCategoryDistribution(
     { id: "standby", label: "Stand-by", color: "#FFD700" },
   ];
 
-  return meta.map((item) => {
+  const rawSlices = meta.map((item) => {
     const entry = buckets[item.id];
+    const exactPercent = totalCost > 0 ? (entry.cost / totalCost) * 100 : 0;
     return {
       ...item,
       cost: entry.cost,
       kwh: entry.kwh,
-      percent: totalCost > 0 ? (entry.cost / totalCost) * 100 : 0,
+      percent: exactPercent,
+      displayPercent: Math.round(exactPercent),
     };
   });
+
+  if (totalCost > 0) {
+    const roundedSum = rawSlices.reduce((acc, s) => acc + s.displayPercent, 0);
+    const diff = 100 - roundedSum;
+    if (diff !== 0) {
+      let maxIdx = 0;
+      for (let i = 1; i < rawSlices.length; i++) {
+        if (rawSlices[i].percent > rawSlices[maxIdx].percent) {
+          maxIdx = i;
+        }
+      }
+      rawSlices[maxIdx] = {
+        ...rawSlices[maxIdx],
+        displayPercent: Math.max(0, rawSlices[maxIdx].displayPercent + diff),
+      };
+    }
+  }
+
+  return rawSlices;
 }
 
 export function HomeAnalyticsCharts({
@@ -224,7 +247,7 @@ export function HomeAnalyticsCharts({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3 py-1 text-xs font-bold text-[#0A192F]">
-            Analítica visual · Fase 3
+            Resumen visual del consumo
           </span>
           <h2
             id="analytics-heading"
@@ -324,7 +347,7 @@ export function HomeAnalyticsCharts({
                   </span>
                   <span className="text-[11px] font-bold text-[#0000CD]">
                     {activeSlice
-                      ? `${Math.round(activeSlice.percent)} %`
+                      ? `${activeSlice.displayPercent} %`
                       : formatKwh(periodSummary.totalKwh)}
                   </span>
                 </div>
@@ -361,7 +384,7 @@ export function HomeAnalyticsCharts({
                         <strong className="font-extrabold text-[#0A192F]">
                           {formatEuro(slice.cost)}
                         </strong>{" "}
-                        ({Math.round(slice.percent)} %)
+                        ({slice.displayPercent} %)
                       </span>
                     </li>
                   );

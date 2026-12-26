@@ -12,15 +12,15 @@ import { formatEuro, formatKwh, type HomePeriodSummary } from "@/lib/calculator"
 interface BillsHistorySectionProps {
   uid: string | null;
   bills: ReadonlyArray<MonthlyBill>;
-  billsError: string | null;
   monthlyEstimate: HomePeriodSummary;
+  onGuestAttempt?: () => void;
 }
 
 export function BillsHistorySection({
   uid,
   bills,
-  billsError,
   monthlyEstimate,
+  onGuestAttempt,
 }: BillsHistorySectionProps) {
   const [mes, setMes] = useState(() => new Date().toISOString().slice(0, 7));
   const [luzKwh, setLuzKwh] = useState("");
@@ -40,7 +40,10 @@ export function BillsHistorySection({
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!uid) return;
+    if (!uid) {
+      onGuestAttempt?.();
+      return;
+    }
     setFormError(null);
     setFeedback(null);
 
@@ -71,7 +74,7 @@ export function BillsHistorySection({
         aguaImporte: parsedAguaEur,
         notas,
       });
-      setFeedback(`Factura de ${formatBillMonthLabel(mes)} guardada en Firestore.`);
+      setFeedback(`Factura de ${formatBillMonthLabel(mes)} guardada correctamente.`);
       setLuzKwh("");
       setLuzImporte("");
       setAguaM3("");
@@ -79,7 +82,7 @@ export function BillsHistorySection({
       setNotas("");
     } catch {
       setFormError(
-        "No se pudo guardar la factura en Firestore. Revisa tu conexión o permisos."
+        "No se pudo guardar la factura en este momento. Comprueba tu conexión e inténtalo de nuevo."
       );
     } finally {
       setSaving(false);
@@ -106,7 +109,7 @@ export function BillsHistorySection({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3 py-1 text-xs font-bold text-[#0A192F]">
-            Cloud Firestore · users/&#123;uid&#125;/facturas
+            Seguimiento mensual · Luz y Agua
           </span>
           <h2
             id="bills-heading"
@@ -275,7 +278,7 @@ export function BillsHistorySection({
           <div className="flex items-end lg:col-span-2">
             <button
               type="submit"
-              disabled={saving || !uid}
+              disabled={saving}
               className="w-full cursor-pointer rounded-2xl bg-[#FFD700] px-4 py-2.5 text-xs font-extrabold text-[#0A192F] shadow-xs transition-transform hover:scale-[1.02] hover:brightness-95 disabled:opacity-50 sm:text-sm"
             >
               {saving ? "Guardando..." : "Guardar mes"}
@@ -302,9 +305,6 @@ export function BillsHistorySection({
         )}
         {feedback && (
           <p className="mt-3 text-xs font-bold text-[#0000CD]">✓ {feedback}</p>
-        )}
-        {billsError && (
-          <p className="mt-3 text-xs font-bold text-[#FF2D20]">{billsError}</p>
         )}
       </form>
 
@@ -375,10 +375,15 @@ export function BillsHistorySection({
           </table>
         </div>
       ) : (
-        <p className="mt-5 text-center text-xs font-medium text-[#475569]">
-          Todavía no hay facturas guardadas en tu historial. Registra tu primer
-          mes arriba para activar la comparativa real.
-        </p>
+        <div className="mt-6 rounded-2xl border border-dashed border-[#0A192F]/15 bg-[#FFFAF0]/80 p-8 text-center">
+          <p className="text-sm font-bold text-[#0A192F]">
+            Aún no has registrado facturas.
+          </p>
+          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#475569]">
+            Añade tu primera lectura de luz o agua para compararla con tus
+            electrodomésticos.
+          </p>
+        </div>
       )}
     </section>
   );
