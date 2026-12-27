@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "motion/react";
 import {
+  formatDecimalEs,
   formatEuro,
   formatKwh,
   type HomePeriodSummary,
@@ -80,11 +80,11 @@ export function buildCategoryDistribution(
     label: string;
     color: string;
   }> = [
-    { id: "cocina", label: "Cocina", color: "#0000CD" },
-    { id: "climatizacion", label: "Climatización", color: "#0284C7" },
-    { id: "lavado", label: "Lavado", color: "#0D9488" },
-    { id: "entretenimiento", label: "Entretenimiento", color: "#4F46E5" },
-    { id: "standby", label: "Stand-by", color: "#FFD700" },
+    { id: "cocina", label: "Cocina", color: "#1D4ED8" },
+    { id: "climatizacion", label: "Climatización", color: "#4E5563" },
+    { id: "lavado", label: "Lavado", color: "#636A78" },
+    { id: "entretenimiento", label: "Entretenimiento", color: "#9CA3AF" },
+    { id: "standby", label: "Stand-by", color: "#E08E0B" },
   ];
 
   const rawSlices = meta.map((item) => {
@@ -123,47 +123,31 @@ export function HomeAnalyticsCharts({
   periodSummary,
   monthlySummary,
 }: HomeAnalyticsChartsProps) {
-  const [hoveredSliceId, setHoveredSliceId] = useState<
-    CategoryBreakdownSlice["id"] | null
-  >(null);
   const [selectedDay, setSelectedDay] = useState<number>(30);
 
   const slices = useMemo(
-    () => buildCategoryDistribution(periodSummary),
+    () =>
+      [...buildCategoryDistribution(periodSummary)].sort(
+        (a, b) => b.cost - a.cost
+      ),
     [periodSummary]
   );
 
-  const activeSlice =
-    slices.find((s) => s.id === hoveredSliceId) ?? null;
+  const topSliceId = slices[0]?.cost ? slices[0].id : null;
 
-  // Geometría del donut SVG
-  const radius = 64;
-  const circumference = 2 * Math.PI * radius;
-
-  const donutArcs = useMemo(() => {
-    let offset = 0;
-    return slices.map((slice) => {
-      const length = (slice.percent / 100) * circumference;
-      const arc = {
-        ...slice,
-        dashArray: `${Math.max(0, length)} ${circumference}`,
-        dashOffset: -offset,
-      };
-      offset += length;
-      return arc;
-    });
-  }, [slices, circumference]);
-
-  // Geometría de la curva de proyección mensual (días 1 a 30)
+  // Curva principal de proyección mensual (días 1 a 30)
   const chartData = useMemo(() => {
     const dailyCost = monthlySummary.dailyAvgCost;
     const dailyKwh = monthlySummary.dailyAvgKwh;
-    const accumulatedDay = Math.min(30, Math.max(1, monthlySummary.accumulatedDays));
+    const accumulatedDay = Math.min(
+      30,
+      Math.max(1, monthlySummary.accumulatedDays)
+    );
     const maxCost = Math.max(1, dailyCost * 30);
 
-    const w = 440;
-    const h = 190;
-    const padL = 46;
+    const w = 560;
+    const h = 230;
+    const padL = 52;
     const padR = 16;
     const padT = 18;
     const padB = 30;
@@ -171,23 +155,27 @@ export function HomeAnalyticsCharts({
     const innerH = h - padT - padB;
 
     const xForDay = (day: number) => padL + ((day - 1) / 29) * innerW;
-    const yForCost = (cost: number) => padT + innerH - (cost / maxCost) * innerH;
+    const yForCost = (cost: number) =>
+      padT + innerH - (cost / maxCost) * innerH;
 
     const points = Array.from({ length: 30 }, (_, idx) => {
       const day = idx + 1;
-      // Curva muy suave (ligera variación orgánica realista sobre la tendencia acumulada)
       const smoothFactor =
         day === 1 || day === 30
           ? 1
-          : 1 + Math.sin((day / 30) * Math.PI * 2) * 0.025;
-      const cost = Math.min(maxCost, dailyCost * day * smoothFactor);
-      const kwh = dailyKwh * day * smoothFactor;
+          : 1 + Math.sin((day / 30) * Math.PI * 2) * 0.02;
+      const cost =
+        day === 30
+          ? monthlySummary.totalCost
+          : Math.min(maxCost, dailyCost * day * smoothFactor);
+      const kwh =
+        day === 30 ? monthlySummary.totalKwh : dailyKwh * day * smoothFactor;
       return {
         day,
-        cost: day === 30 ? monthlySummary.totalCost : cost,
-        kwh: day === 30 ? monthlySummary.totalKwh : kwh,
+        cost,
+        kwh,
         x: xForDay(day),
-        y: yForCost(day === 30 ? monthlySummary.totalCost : cost),
+        y: yForCost(cost),
       };
     });
 
@@ -196,7 +184,10 @@ export function HomeAnalyticsCharts({
 
     const toLinePath = (pts: typeof points) =>
       pts
-        .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+        .map(
+          (p, idx) =>
+            `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+        )
         .join(" ");
 
     const actualLine = toLinePath(actualPoints);
@@ -220,10 +211,8 @@ export function HomeAnalyticsCharts({
       padL,
       padT,
       innerH,
-      innerW,
       maxCost,
       accumulatedDay,
-      points,
       actualLine,
       projectedLine,
       actualArea,
@@ -232,7 +221,6 @@ export function HomeAnalyticsCharts({
       endPoint,
       inspectedPoint,
       xForDay,
-      yForCost,
     };
   }, [monthlySummary, selectedDay]);
 
@@ -242,177 +230,55 @@ export function HomeAnalyticsCharts({
     <section
       id="graficas"
       aria-labelledby="analytics-heading"
-      className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8"
+      className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
     >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3 py-1 text-xs font-bold text-[#0A192F]">
-            Resumen visual del consumo
-          </span>
           <h2
             id="analytics-heading"
-            className="mt-2.5 text-xl font-extrabold tracking-tight text-[#0A192F] sm:text-2xl"
+            className="text-xl font-medium tracking-[-0.015em] text-[#14181F]"
           >
-            Distribución por categorías y proyección a 30 días
+            Proyección a 30 días y reparto por categorías
           </h2>
+          <p className="mt-1 text-sm text-[#4E5563]">
+            Evolución acumulada frente a la estimación mensual y peso de cada
+            bloque
+          </p>
         </div>
-        <p className="text-xs font-medium text-[#475569]">
-          Interactúa con las categorías o los días para ver el detalle exacto.
-        </p>
       </div>
 
       {!hasDevices ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-[#0A192F]/15 bg-[#FFFAF0] p-8 text-center">
-          <p className="text-sm font-bold text-[#0A192F]">
-            Añade electrodomésticos a Mi Hogar para activar las gráficas
-            interactivas.
+        <div className="mt-6 rounded-xl border border-dashed border-[#14181F]/16 bg-[#F7F6F2] p-8 text-center">
+          <p className="text-sm font-medium text-[#14181F]">
+            Añade electrodomésticos para activar las gráficas de consumo
           </p>
-          <p className="mt-1 text-xs text-[#475569]">
-            En cuanto guardes al menos un aparato verás el reparto por
-            categorías y la curva de proyección mensual.
+          <p className="mt-1 text-xs text-[#636A78]">
+            En cuanto guardes al menos un aparato verás la curva mensual y el
+            reparto por categorías
           </p>
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* 1. Gráfica de Distribución por Categorías */}
-          <div className="rounded-3xl border border-[#0A192F]/8 bg-[#FFFAF0]/85 p-5 lg:col-span-6">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-[#0A192F] sm:text-base">
-                Gasto por categoría ({periodSummary.period})
-              </h3>
-              <span className="rounded-xl bg-white px-2.5 py-1 text-[11px] font-bold text-[#0000CD] ring-1 ring-[#0A192F]/8">
-                {formatEuro(periodSummary.totalCost)}
-              </span>
-            </div>
-
-            <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row">
-              {/* Donut SVG interactivo */}
-              <div className="relative h-44 w-44 shrink-0">
-                <svg
-                  viewBox="0 0 160 160"
-                  className="h-full w-full -rotate-90"
-                  role="img"
-                  aria-label="Gráfica circular de distribución por categorías"
-                >
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r={radius}
-                    fill="none"
-                    stroke="#E2E8F0"
-                    strokeWidth="22"
-                  />
-                  {donutArcs.map((arc) => {
-                    if (arc.percent <= 0) return null;
-                    const isFocused = hoveredSliceId === arc.id;
-                    return (
-                      <motion.circle
-                        key={arc.id}
-                        cx="80"
-                        cy="80"
-                        r={radius}
-                        fill="none"
-                        stroke={arc.color}
-                        strokeWidth={isFocused ? 26 : 22}
-                        strokeDasharray={arc.dashArray}
-                        strokeDashoffset={arc.dashOffset}
-                        initial={{ opacity: 0 }}
-                        animate={{
-                          opacity:
-                            hoveredSliceId === null || isFocused ? 1 : 0.35,
-                        }}
-                        transition={{ duration: 0.25 }}
-                        onMouseEnter={() => setHoveredSliceId(arc.id)}
-                        onMouseLeave={() => setHoveredSliceId(null)}
-                        onClick={() =>
-                          setHoveredSliceId((prev) =>
-                            prev === arc.id ? null : arc.id
-                          )
-                        }
-                        className="cursor-pointer transition-all"
-                      />
-                    );
-                  })}
-                </svg>
-
-                {/* Etiqueta central dinámica */}
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-[11px] font-bold text-[#475569]">
-                    {activeSlice ? activeSlice.label : "Total"}
-                  </span>
-                  <span className="text-lg font-extrabold text-[#0A192F]">
-                    {activeSlice
-                      ? formatEuro(activeSlice.cost)
-                      : formatEuro(periodSummary.totalCost)}
-                  </span>
-                  <span className="text-[11px] font-bold text-[#0000CD]">
-                    {activeSlice
-                      ? `${activeSlice.displayPercent} %`
-                      : formatKwh(periodSummary.totalKwh)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Leyenda interactiva */}
-              <ul className="w-full space-y-2.5">
-                {slices.map((slice) => {
-                  const isFocused = hoveredSliceId === slice.id;
-                  return (
-                    <li
-                      key={slice.id}
-                      onMouseEnter={() => setHoveredSliceId(slice.id)}
-                      onMouseLeave={() => setHoveredSliceId(null)}
-                      onClick={() =>
-                        setHoveredSliceId((prev) =>
-                          prev === slice.id ? null : slice.id
-                        )
-                      }
-                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-3 py-2 text-xs transition-colors ${
-                        isFocused
-                          ? "bg-white ring-1 ring-[#0000CD]/30 shadow-2xs"
-                          : "bg-white/60 hover:bg-white"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 font-bold text-[#0A192F]">
-                        <span
-                          className="h-3 w-3 shrink-0 rounded-full ring-1 ring-[#0A192F]/15"
-                          style={{ backgroundColor: slice.color }}
-                        />
-                        {slice.label}
-                      </span>
-                      <span className="font-semibold text-[#475569]">
-                        <strong className="font-extrabold text-[#0A192F]">
-                          {formatEuro(slice.cost)}
-                        </strong>{" "}
-                        ({slice.displayPercent} %)
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-
-          {/* 2. Gráfica de Proyección Mensual (Acumulado actual vs 30 días) */}
-          <div className="rounded-3xl border border-[#0A192F]/8 bg-[#FFFAF0]/85 p-5 lg:col-span-6">
+          {/* Gráfica principal (2/3): Curva de proyección mensual */}
+          <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-extrabold text-[#0A192F] sm:text-base">
-                  Proyección mensual acumulada
+                <h3 className="text-sm font-medium text-[#14181F]">
+                  Curva de gasto acumulado
                 </h3>
-                <p className="text-[11px] text-[#475569]">
-                  Acumulado actual (día {chartData.accumulatedDay}) frente a
-                  estimación a 30 días
+                <p className="mt-0.5 text-xs text-[#636A78]">
+                  Día {chartData.accumulatedDay} registrado frente a cierre a 30
+                  días
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-[11px] font-bold">
-                <span className="flex items-center gap-1.5 text-[#0000CD]">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#0000CD]" />
+              <div className="flex items-center gap-4 text-xs text-[#4E5563]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#1D4ED8]" />
                   Acumulado
                 </span>
-                <span className="flex items-center gap-1.5 text-[#0A192F]">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#FFD700] ring-1 ring-[#0A192F]/30" />
-                  Proyección 30 d
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#E08E0B]" />
+                  Proyección
                 </span>
               </div>
             </div>
@@ -420,25 +286,29 @@ export function HomeAnalyticsCharts({
             <div className="mt-4">
               <svg
                 viewBox={`0 0 ${chartData.w} ${chartData.h}`}
-                className="h-48 w-full overflow-visible"
+                className="h-56 w-full overflow-visible sm:h-64"
                 role="img"
                 aria-label="Curva de gasto acumulado actual frente a proyección a 30 días"
               >
                 <defs>
-                  <linearGradient id="wattActualGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0000CD" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#0000CD" stopOpacity="0.02" />
+                  <linearGradient
+                    id="wattActualGrad"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="0%" stopColor="#1D4ED8" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0" />
                   </linearGradient>
                   <linearGradient id="wattProjGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFD700" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#FFD700" stopOpacity="0.02" />
+                    <stop offset="0%" stopColor="#E08E0B" stopOpacity="0.12" />
+                    <stop offset="100%" stopColor="#E08E0B" stopOpacity="0" />
                   </linearGradient>
                 </defs>
 
-                {/* Líneas horizontales guía */}
                 {[0, 0.5, 1].map((ratio) => {
-                  const y =
-                    chartData.padT + chartData.innerH * (1 - ratio);
+                  const y = chartData.padT + chartData.innerH * (1 - ratio);
                   const val = chartData.maxCost * ratio;
                   return (
                     <g key={ratio}>
@@ -447,100 +317,94 @@ export function HomeAnalyticsCharts({
                         y1={y}
                         x2={chartData.w - 16}
                         y2={y}
-                        stroke="#0A192F"
+                        stroke="#14181F"
                         strokeOpacity="0.08"
                         strokeDasharray="3 3"
                       />
                       <text
-                        x={chartData.padL - 8}
+                        x={chartData.padL - 10}
                         y={y + 4}
                         textAnchor="end"
-                        className="fill-[#475569] text-[10px] font-semibold"
+                        style={{ fontFamily: "var(--font-mono)" }}
+                        className="fill-[#636A78] text-[11px]"
                       >
-                        {val.toFixed(0)}€
+                        {formatDecimalEs(val, 0)} €
                       </text>
                     </g>
                   );
                 })}
 
-                {/* Área proyectada completa */}
                 <path d={chartData.fullArea} fill="url(#wattProjGrad)" />
-                {/* Área acumulada real */}
                 {chartData.actualArea && (
                   <path d={chartData.actualArea} fill="url(#wattActualGrad)" />
                 )}
 
-                {/* Curva de proyección (discontinua dorada/oscura) */}
                 {chartData.projectedLine && (
                   <path
                     d={chartData.projectedLine}
                     fill="none"
-                    stroke="#D9A400"
-                    strokeWidth="2.8"
-                    strokeDasharray="6 5"
+                    stroke="#E08E0B"
+                    strokeWidth="2.2"
+                    strokeDasharray="5 5"
                     strokeLinecap="round"
                   />
                 )}
 
-                {/* Curva acumulada actual (sólida azul) */}
                 {chartData.actualLine && (
                   <path
                     d={chartData.actualLine}
                     fill="none"
-                    stroke="#0000CD"
-                    strokeWidth="3.2"
+                    stroke="#1D4ED8"
+                    strokeWidth="2.5"
                     strokeLinecap="round"
                   />
                 )}
 
-                {/* Marcador del día actual */}
                 <line
                   x1={chartData.todayPoint.x}
                   y1={chartData.padT}
                   x2={chartData.todayPoint.x}
                   y2={chartData.padT + chartData.innerH}
-                  stroke="#0000CD"
-                  strokeOpacity="0.35"
+                  stroke="#1D4ED8"
+                  strokeOpacity="0.28"
                   strokeDasharray="2 2"
                 />
                 <circle
                   cx={chartData.todayPoint.x}
                   cy={chartData.todayPoint.y}
-                  r="5"
-                  fill="#0000CD"
+                  r="4"
+                  fill="#1D4ED8"
                   stroke="#FFFFFF"
                   strokeWidth="2"
                 />
 
-                {/* Marcador de cierre de mes (Día 30) */}
                 <circle
                   cx={chartData.endPoint.x}
                   cy={chartData.endPoint.y}
-                  r="5.5"
-                  fill="#FFD700"
-                  stroke="#0A192F"
+                  r="4.5"
+                  fill="#E08E0B"
+                  stroke="#FFFFFF"
                   strokeWidth="2"
                 />
 
-                {/* Punto inspeccionado interactivamente */}
                 <circle
                   cx={chartData.inspectedPoint.x}
                   cy={chartData.inspectedPoint.y}
                   r="7"
                   fill="none"
-                  stroke="#0000CD"
-                  strokeOpacity="0.4"
-                  strokeWidth="2"
+                  stroke="#1D4ED8"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.5"
                 />
 
-                {/* Etiquetas del eje X */}
                 {[1, 7, 15, 22, 30].map((day) => (
                   <text
                     key={day}
                     x={chartData.xForDay(day)}
-                    y={chartData.h - 8}
+                    y={chartData.h - 6}
                     textAnchor="middle"
-                    className="fill-[#475569] text-[10px] font-bold"
+                    style={{ fontFamily: "var(--font-mono)" }}
+                    className="fill-[#636A78] text-[11px]"
                   >
                     Día {day}
                   </text>
@@ -548,16 +412,17 @@ export function HomeAnalyticsCharts({
               </svg>
             </div>
 
-            {/* Selector rápido de día para inspeccionar la curva */}
-            <div className="mt-3 flex flex-col gap-2 rounded-2xl bg-white p-3 ring-1 ring-[#0A192F]/8 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="rounded-lg bg-[#ADD8E6]/60 px-2 py-0.5 font-extrabold text-[#0A192F]">
+            {/* Inspector interactivo por día */}
+            <div className="mt-4 flex flex-col gap-3 rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-[#14181F]/8 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
+                <span className="font-medium text-[#14181F]">
                   Día {chartData.inspectedPoint.day}
                 </span>
-                <span className="font-bold text-[#0000CD]">
+                <span className="text-[#14181F]/20">|</span>
+                <span className="font-medium text-[#1D4ED8]">
                   {formatEuro(chartData.inspectedPoint.cost)}
                 </span>
-                <span className="text-[#475569]">
+                <span className="text-[#636A78]">
                   ({formatKwh(chartData.inspectedPoint.kwh)})
                 </span>
               </div>
@@ -568,8 +433,68 @@ export function HomeAnalyticsCharts({
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(Number(e.target.value))}
                 aria-label="Inspeccionar día de la proyección mensual"
-                className="w-full accent-[#0000CD] sm:w-36"
+                className="w-full accent-[#1D4ED8] sm:w-40"
               />
+            </div>
+          </div>
+
+          {/* Bloque secundario (1/3): Lista clasificada con barras finas */}
+          <div className="flex flex-col justify-between rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5 lg:col-span-4">
+            <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-sm font-medium text-[#14181F]">
+                  Reparto por categoría
+                </h3>
+                <span className="font-mono text-xs font-medium tabular-nums text-[#14181F]">
+                  {formatEuro(periodSummary.totalCost)}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[#636A78]">
+                Periodo {periodSummary.period}
+              </p>
+
+              <ul className="mt-5 space-y-4">
+                {slices.map((slice) => {
+                  const barColor =
+                    slice.id === "standby"
+                      ? "bg-[#E08E0B]"
+                      : slice.id === topSliceId
+                        ? "bg-[#1D4ED8]"
+                        : "bg-[#9CA3AF]";
+
+                  return (
+                    <li key={slice.id} className="space-y-1.5">
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span className="font-medium text-[#14181F]">
+                          {slice.label}
+                        </span>
+                        <span className="whitespace-nowrap font-mono tabular-nums text-[#4E5563]">
+                          {formatEuro(slice.cost)}{" "}
+                          <span className="text-[#636A78]">
+                            ({slice.displayPercent} %)
+                          </span>
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E2D9]">
+                        <div
+                          className={`h-full rounded-full transition-[width] duration-300 ${barColor}`}
+                          style={{
+                            width: `${
+                              slice.displayPercent > 0
+                                ? Math.max(3, slice.displayPercent)
+                                : 0
+                            }%`,
+                          }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div className="mt-5 border-t border-[#14181F]/8 pt-3.5 font-mono text-xs tabular-nums text-[#636A78]">
+              Total periodo: {formatKwh(periodSummary.totalKwh)}
             </div>
           </div>
         </div>

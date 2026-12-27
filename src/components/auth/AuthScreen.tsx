@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { AlertCircle, ArrowRight, Check } from "lucide-react";
 import { ApplianceIcon } from "@/components/ApplianceIcon";
-import { BrandMark } from "@/components/BrandMark";
+import { BrandGlyph, BrandMark } from "@/components/BrandMark";
 import { InteractiveBulb } from "@/components/auth/InteractiveBulb";
 import { formatFirebaseAuthError, useAuth } from "@/context/AuthContext";
 
@@ -24,7 +25,6 @@ export function AuthScreen() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Recuperación de contraseña inline
   const [resetPanelOpen, setResetPanelOpen] = useState(false);
   const [resetSending, setResetSending] = useState(false);
   const [resetSuccessMessage, setResetSuccessMessage] = useState<string | null>(
@@ -36,7 +36,6 @@ export function AuthScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
 
-  // Control de encendido progresivo y apagado suave de la bombilla pixel-art
   const [bulbIntensity, setBulbIntensity] = useState(0);
   const [shortCircuitKey, setShortCircuitKey] = useState(0);
   const idleTimerRef = useRef<number | null>(null);
@@ -69,7 +68,7 @@ export function AuthScreen() {
       return;
     }
 
-    const progressive = Math.min(1, 0.22 + totalLength / 16);
+    const progressive = Math.min(1, 0.24 + totalLength / 16);
     setBulbIntensity(progressive);
 
     idleTimerRef.current = window.setTimeout(() => {
@@ -105,9 +104,7 @@ export function AuthScreen() {
     }
 
     if (password.length < 6) {
-      triggerShortCircuit(
-        "La contraseña debe contener al menos 6 caracteres."
-      );
+      triggerShortCircuit("La contraseña debe tener al menos 6 caracteres.");
       return;
     }
 
@@ -134,7 +131,7 @@ export function AuthScreen() {
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       triggerShortCircuit(
-        "Escribe primero tu correo electrónico arriba para enviarte el enlace de recuperación."
+        "Escribe primero tu correo arriba para enviarte el enlace de recuperación."
       );
       return;
     }
@@ -143,7 +140,7 @@ export function AuthScreen() {
     try {
       await resetPassword(trimmedEmail);
       setResetSuccessMessage(
-        `Hemos enviado un enlace de recuperación a ${trimmedEmail}. Revisa tu bandeja de entrada o la carpeta de spam.`
+        `Hemos enviado un enlace de recuperación a ${trimmedEmail}. Revisa tu bandeja de entrada o correo no deseado.`
       );
     } catch (error) {
       const details = formatFirebaseAuthError(error);
@@ -174,175 +171,135 @@ export function AuthScreen() {
   const busy = submitting || googleSubmitting || resetSending;
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#FFFAF0] via-[#FFFDF7] to-[#ADD8E6]/28 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Resplandor ambiental muy sutil y calmado */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ADD8E6]/30 blur-3xl" />
-        <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#FFD700]/18 blur-3xl" />
-      </div>
-
-      {/* Contenedor en pantalla partida: 2 columnas en escritorio, apiladas en móvil */}
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#F7F6F2] px-4 py-10 sm:px-6 lg:px-8">
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        className="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12"
       >
-        {/* COLUMNA IZQUIERDA: Propuesta de valor clara + ejemplo real + Modo Invitado */}
+        {/* Columna izquierda: Propuesta de valor + ejemplo real + acceso invitado */}
         <section
           aria-label="Qué es WattCHome"
-          className="flex flex-col justify-between space-y-6 lg:col-span-6"
+          className="flex flex-col space-y-8 lg:col-span-6"
         >
           <div>
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0000CD] text-white shadow-sm">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-5 w-5"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3.5 11.2 12 4l8.5 7.2"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M6.5 10.5V19a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-8.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12.6 9.5 10.2 13.4h2.6l-1.4 3.6 3.4-4.6h-2.5l1.3-2.9Z"
-                    fill="#FFD700"
-                  />
-                </svg>
-              </span>
-              <BrandMark className="text-2xl sm:text-3xl" />
+            <div className="inline-flex items-center gap-2.5">
+              <BrandGlyph className="h-6 w-6 shrink-0" />
+              <BrandMark className="text-2xl" />
             </div>
 
-            <span className="mt-5 inline-flex items-center rounded-2xl bg-[#ADD8E6]/55 px-3.5 py-1 text-xs font-bold text-[#0A192F]">
-              100 % gratis · Sin sensores ni instalaciones
-            </span>
-
-            <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[#0A192F] sm:text-4xl">
-              Descubre qué aparatos disparan tu factura de luz, gratis y sin
-              sensores
+            <h1 className="mt-6 text-3xl font-medium leading-[1.12] tracking-[-0.025em] text-[#14181F] sm:text-[40px]">
+              Descubre qué aparatos disparan tu factura de luz
             </h1>
 
-            <p className="mt-3 text-sm leading-relaxed text-[#475569] sm:text-base">
-              Calcula en segundos cuánto consume cada electrodoméstico de tu
-              casa, detecta el gasto invisible en stand-by y compara tu
-              estimación con tus recibos reales.
+            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-[#4E5563] sm:text-base">
+              Calcula en segundos cuánto consume cada electrodoméstico en España,
+              detecta el gasto en stand-by y compáralo con tus recibos reales sin
+              sensores ni instalaciones.
             </p>
           </div>
 
-          {/* Tarjeta de ejemplo real */}
-          <div className="rounded-2xl border border-[#0A192F]/10 bg-white/95 p-5 shadow-[var(--shadow-apple)]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-bold text-[#475569] ring-1 ring-[#0A192F]/8">
-                Ejemplo real · Tarifa 0,15 €/kWh
+          {/* Tarjeta de ejemplo real con lectura de contador (Signature detail) */}
+          <div className="rounded-2xl border border-[#14181F]/8 bg-white p-5 shadow-[var(--shadow-card)]">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#636A78]">
+              <span className="font-mono tabular-nums">
+                Ejemplo real · 0,15 €/kWh
               </span>
-              <span className="rounded-xl bg-[#ADD8E6]/55 px-2.5 py-1 text-[11px] font-bold text-[#0A192F]">
-                Cocina
-              </span>
+              <span>Cocina</span>
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F5F5F7] ring-1 ring-[#0A192F]/6">
-                  <ApplianceIcon id="horno" className="h-10 w-10" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F0EEE8]">
+                  <ApplianceIcon id="horno" className="h-8 w-8" />
                 </div>
                 <div>
-                  <p className="text-base font-extrabold text-[#0A192F]">
+                  <p className="text-base font-medium text-[#14181F]">
                     Horno eléctrico
                   </p>
-                  <p className="mt-0.5 text-xs font-semibold text-[#475569]">
-                    4 usos/sem · 2.000 W medios
+                  <p className="mt-0.5 font-mono text-xs tabular-nums text-[#636A78]">
+                    4 usos/sem · 2.000 W
                   </p>
                 </div>
               </div>
 
-              <div className="text-right">
-                <span className="block text-xl font-extrabold tracking-tight text-[#0000CD] sm:text-2xl">
-                  ≈ 9,00 €
+              <div className="shrink-0 text-right">
+                <span className="block font-mono text-xl font-medium tabular-nums text-[#1D4ED8] sm:text-2xl">
+                  9,00 €
                 </span>
-                <span className="block text-xs font-semibold text-[#475569]">
-                  al mes
-                </span>
+                <span className="block text-xs text-[#636A78]">al mes</span>
               </div>
+            </div>
+
+            <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-[#F0EEE8]">
+              <div className="h-full w-2/5 rounded-full bg-[#E08E0B]" />
             </div>
           </div>
 
-          {/* Beneficios breves + Botón destacado Modo Invitado */}
-          <div className="space-y-4">
-            <ul className="grid grid-cols-1 gap-2 text-xs font-semibold text-[#0A192F] sm:grid-cols-3">
-              <li className="flex items-center gap-2 rounded-2xl bg-white/80 px-3 py-2.5 ring-1 ring-[#0A192F]/8">
-                <span className="text-[#0000CD]" aria-hidden="true">
-                  ✓
-                </span>
-                30 aparatos listos
-              </li>
-              <li className="flex items-center gap-2 rounded-2xl bg-white/80 px-3 py-2.5 ring-1 ring-[#0A192F]/8">
-                <span className="text-[#0000CD]" aria-hidden="true">
-                  ✓
-                </span>
-                Simulador en vivo
-              </li>
-              <li className="flex items-center gap-2 rounded-2xl bg-white/80 px-3 py-2.5 ring-1 ring-[#0A192F]/8">
-                <span className="text-[#0000CD]" aria-hidden="true">
-                  ✓
-                </span>
-                Consejos de ahorro
-              </li>
+          {/* Lista limpia de valor + botón secundario Modo Invitado */}
+          <div className="space-y-6">
+            <ul className="grid grid-cols-1 gap-2.5 text-sm text-[#4E5563] sm:grid-cols-3">
+              {[
+                "30 aparatos listos",
+                "Simulador en vivo",
+                "Historial de facturas",
+              ].map((benefit) => (
+                <li key={benefit} className="flex items-center gap-2">
+                  <Check
+                    className="h-4 w-4 shrink-0 text-[#636A78]"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span>{benefit}</span>
+                </li>
+              ))}
             </ul>
 
-            <button
-              type="button"
-              onClick={enterAsGuest}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#0000CD]/25 bg-white px-5 py-3.5 text-sm font-extrabold text-[#0000CD] shadow-xs transition-all duration-200 hover:border-[#0000CD] hover:bg-[#0000CD] hover:text-white"
-            >
-              <span>Probar sin registrarme (Modo Invitado)</span>
-              <span aria-hidden="true">→</span>
-            </button>
+            <div>
+              <button
+                type="button"
+                onClick={enterAsGuest}
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#14181F]/14 bg-white px-4 py-2.5 text-sm font-medium text-[#14181F] shadow-[var(--shadow-card)] transition-[background-color,border-color,transform] duration-150 hover:border-[#14181F]/24 hover:bg-[#F0EEE8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] sm:w-auto sm:px-5"
+              >
+                <span>Probar sin registrarme (Modo Invitado)</span>
+                <ArrowRight
+                  className="h-4 w-4 text-[#636A78]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* COLUMNA DERECHA: Formulario limpio con bombilla pixel-art interactiva */}
+        {/* Columna derecha: Formulario sereno con la bombilla pixel-art */}
         <section
           aria-label="Acceso a WattCHome"
-          className="w-full overflow-hidden rounded-3xl border border-[#0A192F]/12 bg-white px-6 py-7 shadow-[0_24px_60px_-15px_rgba(10,25,47,0.16)] sm:px-8 sm:py-8 lg:col-span-6"
+          className="w-full rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-float)] sm:p-8 lg:col-span-6"
         >
-          {/* Cabecera con bombilla pixel-art interactiva */}
           <div className="text-center">
             <InteractiveBulb
               intensity={bulbIntensity}
               shortCircuitKey={shortCircuitKey}
             />
-            <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#0A192F]">
+            <h2 className="mt-2 text-xl font-medium tracking-[-0.015em] text-[#14181F]">
               {mode === "login"
                 ? "Accede a tu hogar"
                 : "Crea tu cuenta gratuita"}
             </h2>
-            <p className="mt-1 text-xs font-medium text-[#475569] sm:text-sm">
+            <p className="mt-1 text-sm text-[#4E5563]">
               {mode === "login"
-                ? "Guarda tus aparatos y consulta tu consumo desde cualquier dispositivo"
-                : "Empieza en menos de un minuto y conserva tu historial en la nube"}
+                ? "Consulta tus aparatos y facturas desde cualquier dispositivo"
+                : "Guarda tus estimaciones y seguimiento mensual en la nube"}
             </p>
           </div>
 
-          {/* Selector Login / Registro */}
+          {/* Selector Iniciar sesión / Crear cuenta */}
           <div
             role="tablist"
             aria-label="Modo de acceso"
-            className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#FFFAF0] p-1.5 ring-1 ring-[#0A192F]/10"
+            className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-[#F0EEE8] p-1"
           >
             {(
               [
@@ -358,31 +315,19 @@ export function AuthScreen() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => switchMode(tab.id)}
-                  className={`relative cursor-pointer rounded-xl py-2.5 text-xs font-bold transition-colors sm:text-sm ${
+                  className={`min-h-[40px] cursor-pointer rounded-lg px-3 py-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
                     active
-                      ? "text-white"
-                      : "text-[#0A192F]/75 hover:text-[#0A192F]"
+                      ? "bg-white font-medium text-[#14181F] shadow-[var(--shadow-card)]"
+                      : "font-normal text-[#4E5563] hover:text-[#14181F]"
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="auth-mode-pill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 rounded-xl bg-[#0000CD] shadow-xs"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
           </div>
 
-          {/* Formulario */}
-          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             <AnimatePresence initial={false}>
               {mode === "register" && (
                 <motion.div
@@ -390,12 +335,12 @@ export function AuthScreen() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.24 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
                   <label
                     htmlFor="auth-name"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                    className="mb-1.5 block text-sm font-medium text-[#14181F]"
                   >
                     Nombre del hogar o usuario
                   </label>
@@ -409,8 +354,8 @@ export function AuthScreen() {
                       setName(val);
                       updateBulbActivity(email, password, val);
                     }}
-                    placeholder="Ej. Casa de Laura"
-                    className="w-full rounded-2xl border border-[#0A192F]/15 bg-white px-4 py-3 text-sm font-medium text-[#0A192F] placeholder:text-[#475569]/70 outline-none transition-colors focus:border-[#0000CD]"
+                    placeholder="Casa de Laura"
+                    className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-white px-3.5 text-sm text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
                   />
                 </motion.div>
               )}
@@ -419,7 +364,7 @@ export function AuthScreen() {
             <div>
               <label
                 htmlFor="auth-email"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                className="mb-1.5 block text-sm font-medium text-[#14181F]"
               >
                 Correo electrónico
               </label>
@@ -435,7 +380,7 @@ export function AuthScreen() {
                   updateBulbActivity(val, password, name);
                 }}
                 placeholder="tu@correo.com"
-                className="w-full rounded-2xl border border-[#0A192F]/15 bg-white px-4 py-3 text-sm font-medium text-[#0A192F] placeholder:text-[#475569]/70 outline-none transition-colors focus:border-[#0000CD]"
+                className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-white px-3.5 text-sm text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
               />
             </div>
 
@@ -443,7 +388,7 @@ export function AuthScreen() {
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor="auth-password"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                  className="block text-sm font-medium text-[#14181F]"
                 >
                   Contraseña
                 </label>
@@ -455,13 +400,13 @@ export function AuthScreen() {
                       setErrorMessage(null);
                       setResetSuccessMessage(null);
                     }}
-                    className="cursor-pointer text-xs font-bold text-[#0000CD] hover:underline"
+                    className="cursor-pointer text-xs font-medium text-[#1D4ED8] underline-offset-4 transition-colors duration-150 hover:text-[#1E40AF] hover:underline"
                   >
                     ¿Olvidaste tu contraseña?
                   </button>
                 ) : (
-                  <span className="text-[11px] font-semibold text-[#475569]">
-                    Mín. 6 caracteres
+                  <span className="text-xs text-[#636A78]">
+                    Mínimo 6 caracteres
                   </span>
                 )}
               </div>
@@ -481,19 +426,19 @@ export function AuthScreen() {
                     updateBulbActivity(email, val, name);
                   }}
                   placeholder="••••••••"
-                  className="w-full rounded-2xl border border-[#0A192F]/15 bg-white py-3 pl-4 pr-16 text-sm font-medium text-[#0A192F] placeholder:text-[#475569]/70 outline-none transition-colors focus:border-[#0000CD]"
+                  className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-white pl-3.5 pr-16 text-sm text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-xl px-2 py-1 text-xs font-bold text-[#0000CD] hover:bg-[#ADD8E6]/35"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-[#4E5563] transition-colors duration-150 hover:bg-[#F0EEE8] hover:text-[#14181F]"
                 >
                   {showPassword ? "Ocultar" : "Ver"}
                 </button>
               </div>
             </div>
 
-            {/* Panel inline para recuperar contraseña */}
+            {/* Recuperación inline */}
             <AnimatePresence initial={false}>
               {mode === "login" && resetPanelOpen && (
                 <motion.div
@@ -501,29 +446,27 @@ export function AuthScreen() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="rounded-2xl border border-[#ADD8E6] bg-[#FFFAF0] p-3.5 text-xs">
-                    <p className="font-semibold text-[#0A192F]">
-                      Te enviaremos un enlace seguro a tu correo para crear una
+                  <div className="rounded-xl border border-[#14181F]/10 bg-[#F7F6F2] p-4 text-xs">
+                    <p className="text-[#4E5563]">
+                      Te enviaremos un enlace seguro a tu correo para definir una
                       nueva contraseña.
                     </p>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void handlePasswordReset()}
-                        className="cursor-pointer rounded-xl bg-[#0000CD] px-3.5 py-2 text-xs font-bold text-white transition-opacity hover:opacity-95 disabled:opacity-60"
+                        className="h-9 cursor-pointer rounded-lg bg-[#14181F] px-3.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#14181F]/90 disabled:opacity-50"
                       >
-                        {resetSending
-                          ? "Enviando enlace..."
-                          : "Enviar enlace de recuperación"}
+                        {resetSending ? "Enviando enlace" : "Enviar enlace"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setResetPanelOpen(false)}
-                        className="cursor-pointer rounded-xl px-2.5 py-2 text-xs font-semibold text-[#475569] hover:text-[#0A192F]"
+                        className="h-9 cursor-pointer rounded-lg px-3 text-xs font-medium text-[#4E5563] hover:text-[#14181F]"
                       >
                         Cancelar
                       </button>
@@ -533,86 +476,79 @@ export function AuthScreen() {
               )}
             </AnimatePresence>
 
-            {/* Mensaje de confirmación de recuperación de contraseña */}
             {resetSuccessMessage && (
               <div
                 role="status"
-                className="rounded-2xl border border-emerald-500/30 bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-900"
+                className="flex items-start gap-2 rounded-xl border border-[#15803D]/20 bg-[#15803D]/6 px-3.5 py-3 text-xs text-[#15803D]"
               >
-                ✓ {resetSuccessMessage}
+                <Check
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                <span>{resetSuccessMessage}</span>
               </div>
             )}
 
-            {/* Banner de error con sacudida en cortocircuito */}
             <AnimatePresence mode="wait">
               {errorMessage && (
                 <motion.div
                   key={`err-${shortCircuitKey}`}
                   role="alert"
-                  initial={{ opacity: 0, y: -6, x: 0 }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    x: [0, -7, 7, -5, 5, -2, 0],
-                  }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.42 }}
-                  className="flex items-start gap-2 rounded-2xl border border-[#FF2D20]/30 bg-[#FF2D20]/10 px-3.5 py-3 text-xs font-bold text-[#B91C1C]"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-start gap-2.5 rounded-xl border border-[#CE2C24]/25 bg-[#CE2C24]/6 px-3.5 py-3 text-xs text-[#CE2C24]"
                 >
-                  <span
-                    className="mt-0.5 shrink-0 text-[#FF2D20]"
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    strokeWidth={1.5}
                     aria-hidden="true"
-                  >
-                    ⚡
-                  </span>
+                  />
                   <div className="space-y-1">
                     {errorCode && (
-                      <span className="inline-block rounded-lg bg-[#FF2D20]/15 px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#991B1B]">
+                      <span className="inline-block font-mono text-[11px] text-[#991B1B]">
                         {errorCode}
                       </span>
                     )}
-                    <p className="leading-relaxed">{errorMessage}</p>
+                    <p className="leading-relaxed text-[#14181F]">
+                      {errorMessage}
+                    </p>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            <motion.button
+            <button
               type="submit"
               disabled={busy}
-              whileTap={{ scale: 0.985 }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#FFD700] px-5 py-3.5 text-sm font-extrabold text-[#0A192F] shadow-sm transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-[#1D4ED8] px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1E40AF] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F0EEE8] disabled:text-[#636A78]"
             >
-              {submitting ? (
-                <span>Conectando...</span>
-              ) : mode === "login" ? (
-                <span>Entrar en WattCHome</span>
-              ) : (
-                <span>Crear cuenta gratis</span>
-              )}
-            </motion.button>
+              {submitting
+                ? "Conectando..."
+                : mode === "login"
+                  ? "Entrar en WattCHome"
+                  : "Crear cuenta gratis"}
+            </button>
           </form>
 
           {/* Separador */}
           <div className="my-5 flex items-center gap-3">
-            <span className="h-px flex-1 bg-[#0A192F]/10" />
-            <span className="text-xs font-semibold text-[#475569]">
-              o continúa con
-            </span>
-            <span className="h-px flex-1 bg-[#0A192F]/10" />
+            <span className="h-px flex-1 bg-[#14181F]/8" />
+            <span className="text-xs text-[#636A78]">o continúa con</span>
+            <span className="h-px flex-1 bg-[#14181F]/8" />
           </div>
 
-          {/* Botón Google Sign-In */}
-          <motion.button
+          <button
             type="button"
             disabled={busy}
-            whileTap={{ scale: 0.985 }}
             onClick={handleGoogleAuth}
-            className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#0A192F]/14 bg-white px-4 py-3 text-sm font-bold text-[#0A192F] shadow-2xs transition-colors hover:bg-[#FFFAF0] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[#14181F]/14 bg-white px-4 text-sm font-medium text-[#14181F] transition-[background-color,transform] duration-150 hover:bg-[#F7F6F2] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-4.5 w-4.5 shrink-0"
+              className="h-4 w-4 shrink-0"
               aria-hidden="true"
             >
               <path
@@ -633,11 +569,9 @@ export function AuthScreen() {
               />
             </svg>
             <span>
-              {googleSubmitting
-                ? "Abriendo Google..."
-                : "Continuar con Google"}
+              {googleSubmitting ? "Abriendo Google..." : "Continuar con Google"}
             </span>
-          </motion.button>
+          </button>
         </section>
       </motion.div>
     </div>

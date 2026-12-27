@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { BrandMark } from "@/components/BrandMark";
+import { X } from "lucide-react";
+import { BrandGlyph, BrandMark } from "@/components/BrandMark";
 import { formatFirebaseAuthError, useAuth } from "@/context/AuthContext";
 
 /**
- * Modal limpio mostrado a usuarios en Modo Invitado cuando intentan guardar
- * electrodomésticos en Mi Hogar o registrar facturas en la nube.
+ * Modal limpio mostrado en Modo Invitado al intentar guardar datos en la nube.
  */
 export function GuestPromptModal() {
   const {
@@ -63,68 +63,73 @@ export function GuestPromptModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           onClick={closeGuestPrompt}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0A192F]/45 px-4 py-6 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#14181F]/40 px-4 py-6 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="guest-modal-title"
         >
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-3xl border border-[#0A192F]/12 bg-white p-6 shadow-2xl sm:p-7"
+            className="relative w-full max-w-md rounded-2xl border border-[#14181F]/10 bg-white p-6 shadow-[var(--shadow-float)] sm:p-8"
           >
             <button
               type="button"
               onClick={closeGuestPrompt}
               aria-label="Cerrar aviso"
-              className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-[#475569] transition-colors hover:bg-[#ADD8E6]/40 hover:text-[#0A192F]"
+              className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#636A78] transition-colors duration-150 hover:bg-[#F0EEE8] hover:text-[#14181F]"
             >
-              ✕
+              <X className="h-4 w-4" strokeWidth={1.5} />
             </button>
 
-            <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3 py-1 text-xs font-bold text-[#0A192F]">
-              Modo Invitado
-            </span>
-
-            <div className="mt-3">
-              <BrandMark className="text-xl" />
+            <div className="inline-flex items-center gap-2">
+              <BrandGlyph className="h-5 w-5" />
+              <BrandMark className="text-base" />
             </div>
 
             <h2
               id="guest-modal-title"
-              className="mt-2 text-xl font-extrabold tracking-tight text-[#0A192F]"
+              className="mt-4 text-xl font-medium tracking-[-0.015em] text-[#14181F]"
             >
-              Guarda tu hogar gratis en la nube
+              Guarda tu hogar en la nube
             </h2>
 
-            <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+            <p className="mt-2 text-sm leading-relaxed text-[#4E5563]">
               {guestPromptReason}
             </p>
 
             {errorMsg && (
               <p
                 role="alert"
-                className="mt-3 rounded-2xl border border-[#FF2D20]/25 bg-[#FF2D20]/10 px-3.5 py-2.5 text-xs font-bold text-[#B91C1C]"
+                className="mt-4 rounded-xl border border-[#CE2C24]/25 bg-[#CE2C24]/6 px-3.5 py-2.5 text-xs text-[#CE2C24]"
               >
                 {errorMsg}
               </p>
             )}
 
-            <div className="mt-5 flex flex-col gap-2.5">
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={exitGuestMode}
+                className="h-11 w-full cursor-pointer rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1E40AF] active:scale-[0.98]"
+              >
+                Crear cuenta o iniciar sesión
+              </button>
+
               <button
                 type="button"
                 disabled={googleBusy}
                 onClick={handleGoogleContinue}
-                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#0A192F]/14 bg-white px-4 py-3 text-sm font-bold text-[#0A192F] shadow-2xs transition-colors hover:bg-[#FFFAF0] disabled:opacity-60"
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[#14181F]/14 bg-white px-4 text-sm font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F7F6F2] disabled:opacity-50"
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-4.5 w-4.5 shrink-0"
+                  className="h-4 w-4 shrink-0"
                   aria-hidden="true"
                 >
                   <path
@@ -151,16 +156,8 @@ export function GuestPromptModal() {
 
               <button
                 type="button"
-                onClick={exitGuestMode}
-                className="w-full cursor-pointer rounded-2xl bg-[#FFD700] px-4 py-3 text-sm font-extrabold text-[#0A192F] shadow-xs transition-all hover:brightness-95"
-              >
-                Crear cuenta gratis o iniciar sesión
-              </button>
-
-              <button
-                type="button"
                 onClick={closeGuestPrompt}
-                className="w-full cursor-pointer rounded-2xl bg-[#FFFAF0] px-4 py-2.5 text-xs font-bold text-[#475569] transition-colors hover:bg-[#ADD8E6]/35 hover:text-[#0A192F]"
+                className="h-10 w-full cursor-pointer rounded-lg px-4 text-xs font-medium text-[#4E5563] transition-colors duration-150 hover:bg-[#F0EEE8] hover:text-[#14181F]"
               >
                 Seguir explorando como invitado
               </button>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { ArrowRight, Check, Minus, Plus, Search, X } from "lucide-react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
 import { useAuth } from "@/context/AuthContext";
 import { useSimulateTransition } from "@/context/SimulateTransitionContext";
@@ -14,16 +15,13 @@ import {
   type ApplianceCategory,
   type ApplianceIconId,
 } from "@/data/appliances";
-import { DEFAULT_PRICE_PER_KWH } from "@/lib/calculator";
+import { DEFAULT_PRICE_PER_KWH, formatWatts } from "@/lib/calculator";
 
 interface CycleConfig {
   defaultUsesPerWeek: number;
   cycleHours: number;
 }
 
-/**
- * Electrodomésticos que se usan por ciclos o usos semanales en lugar de horas continuas diarias.
- */
 const CYCLE_APPLIANCE_CONFIG: Partial<Record<ApplianceIconId, CycleConfig>> = {
   lavadora: { defaultUsesPerWeek: 4, cycleHours: 1.4 },
   lavavajillas: { defaultUsesPerWeek: 5, cycleHours: 1.4 },
@@ -39,11 +37,8 @@ const CYCLE_APPLIANCE_CONFIG: Partial<Record<ApplianceIconId, CycleConfig>> = {
 interface TrialItem {
   appliance: Appliance;
   mode: "cycle" | "continuous";
-  /** Usos/ciclos a la semana (si mode === "cycle"). */
   usesPerWeek: number;
-  /** Duración media de cada ciclo en horas (si mode === "cycle"). */
   cycleHours: number;
-  /** Horas al día (si mode === "continuous"). */
   dailyHours: number;
   quantity: number;
   isExample?: boolean;
@@ -138,7 +133,6 @@ export function FirstTrialView({
   const initialApplianceParam =
     preloadedApplianceId ?? searchParams.get("aparato");
 
-  // Inicio limpio: si no viene aparato seleccionado desde Catálogo, empieza vacío sin inflar el total
   const [items, setItems] = useState<TrialItem[]>(() => {
     if (!initialApplianceParam) return [];
     const requested = APPLIANCES.find((a) => a.id === initialApplianceParam);
@@ -151,14 +145,12 @@ export function FirstTrialView({
   const [query, setQuery] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  // Tarifa con edición rápida inline
   const [pricePerKwh, setPricePerKwh] = useState<number>(DEFAULT_PRICE_PER_KWH);
   const [editingTariff, setEditingTariff] = useState(false);
   const [tariffDraft, setTariffDraft] = useState<string>(
     formatNumberEs(DEFAULT_PRICE_PER_KWH, 2)
   );
 
-  // Control de guardado sin duplicados accidentales
   const [isSavedSnapshot, setIsSavedSnapshot] = useState(false);
   const [savedCount, setSavedCount] = useState<number>(0);
 
@@ -175,7 +167,6 @@ export function FirstTrialView({
     }
   }, [homeState.profile.pricePerKwh]);
 
-  // Cargar aparato entrante desde ?aparato= o preloadedApplianceId
   useEffect(() => {
     if (!initialApplianceParam) return;
     const requested = APPLIANCES.find((a) => a.id === initialApplianceParam);
@@ -189,7 +180,6 @@ export function FirstTrialView({
     });
   }, [initialApplianceParam]);
 
-  // Mover el foco de teclado a la tarjeta seleccionada tras aterrizar desde "Simular"
   useEffect(() => {
     if (!highlightedApplianceId) return;
     const raf = window.requestAnimationFrame(() => {
@@ -357,7 +347,7 @@ export function FirstTrialView({
           : totalKwhDay * pricePerKwh;
 
       const costPerUseLabel =
-        entry.mode === "cycle" ? "por uso/ciclo" : "al día";
+        entry.mode === "cycle" ? "por ciclo" : "al día";
 
       return {
         ...entry,
@@ -407,127 +397,118 @@ export function FirstTrialView({
         delay: fallbackFadeIn ? 0.15 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="space-y-6 sm:space-y-8"
+      className="space-y-6"
     >
-      {/* Cabecera de la vista interactiva + tarifa editable inline */}
-      <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-5 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      {/* Cabecera limpia con tarifa inline y fila dedicada de packs rápidos */}
+      <section className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/55 px-3.5 py-1 text-xs font-bold text-[#0A192F]">
-                Simulador interactivo rápido
-              </span>
-
-              {/* Edición en línea de la tarifa */}
-              {!editingTariff ? (
-                <div className="inline-flex items-center gap-2 rounded-2xl bg-[#FFFAF0] px-3 py-1 text-xs font-semibold text-[#0A192F] ring-1 ring-[#0A192F]/10">
-                  <span>
-                    Tu tarifa:{" "}
-                    <strong className="font-extrabold text-[#0000CD]">
-                      {formatNumberEs(pricePerKwh, 2)} €/kWh
-                    </strong>
-                  </span>
-                  <span className="text-[#475569]" aria-hidden="true">
-                    ·
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTariffDraft(formatNumberEs(pricePerKwh, 2));
-                      setEditingTariff(true);
-                    }}
-                    className="cursor-pointer font-extrabold text-[#0000CD] hover:underline"
-                  >
-                    Cambiar
-                  </button>
-                </div>
-              ) : (
-                <form
-                  onSubmit={applyInlineTariff}
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FFFAF0] px-2.5 py-1 ring-1 ring-[#0000CD]/35"
-                >
-                  <label
-                    htmlFor="inline-tariff-input"
-                    className="text-xs font-bold text-[#475569]"
-                  >
-                    Tarifa:
-                  </label>
-                  <input
-                    id="inline-tariff-input"
-                    type="text"
-                    inputMode="decimal"
-                    value={tariffDraft}
-                    onChange={(e) => setTariffDraft(e.target.value)}
-                    autoFocus
-                    className="w-16 rounded-xl bg-white px-2 py-1 text-center text-xs font-extrabold text-[#0000CD] outline-none ring-1 ring-[#0A192F]/12 focus:ring-[#0000CD]"
-                  />
-                  <span className="text-xs font-semibold text-[#475569]">
-                    €/kWh
-                  </span>
-                  <button
-                    type="submit"
-                    className="cursor-pointer rounded-xl bg-[#0000CD] px-2.5 py-1 text-xs font-bold text-white"
-                  >
-                    Aplicar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingTariff(false)}
-                    className="cursor-pointer rounded-xl px-1.5 py-1 text-xs font-semibold text-[#475569]"
-                  >
-                    ✕
-                  </button>
-                </form>
-              )}
-            </div>
-
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl">
+            <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#14181F] sm:text-3xl">
               Haz tu primera prueba
             </h1>
-            <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[#475569] sm:text-base">
-              Experimenta libremente añadiendo electrodomésticos: ajusta usos
-              semanales o horas diarias y comprueba su coste al mes, al año y
-              por ciclo.
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4E5563]">
+              Añade electrodomésticos, ajusta usos semanales o horas diarias y
+              comprueba su coste al mes, al año y por ciclo sin guardar nada
+              todavía
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[#475569]">
-              Packs rápidos:
-            </span>
-            {QUICK_STARTERS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => applyPreset(preset.ids)}
-                className="min-h-[44px] cursor-pointer rounded-2xl bg-[#ADD8E6]/45 px-3.5 py-2 text-xs font-bold text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/80 sm:min-h-[36px]"
+          {/* Tarifa editable inline */}
+          <div className="shrink-0">
+            {!editingTariff ? (
+              <div className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#14181F]/10 bg-[#F7F6F2] px-3 text-xs text-[#4E5563]">
+                <span>Tarifa</span>
+                <span className="font-mono font-medium tabular-nums text-[#14181F]">
+                  {formatNumberEs(pricePerKwh, 2)} €/kWh
+                </span>
+                <span className="text-[#14181F]/20" aria-hidden="true">
+                  |
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTariffDraft(formatNumberEs(pricePerKwh, 2));
+                    setEditingTariff(true);
+                  }}
+                  className="cursor-pointer font-medium text-[#1D4ED8] underline-offset-4 hover:text-[#1E40AF] hover:underline"
+                >
+                  Cambiar
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={applyInlineTariff}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#1D4ED8] bg-[#F7F6F2] px-2.5"
               >
-                {preset.label}
-              </button>
-            ))}
+                <label
+                  htmlFor="inline-tariff-input"
+                  className="text-xs text-[#4E5563]"
+                >
+                  Tarifa
+                </label>
+                <input
+                  id="inline-tariff-input"
+                  type="text"
+                  inputMode="decimal"
+                  value={tariffDraft}
+                  onChange={(e) => setTariffDraft(e.target.value)}
+                  autoFocus
+                  className="h-7 w-16 rounded-md border border-[#14181F]/14 bg-white px-2 text-center font-mono text-xs font-medium tabular-nums text-[#14181F] outline-none focus:border-[#1D4ED8]"
+                />
+                <span className="font-mono text-xs text-[#636A78]">€/kWh</span>
+                <button
+                  type="submit"
+                  className="h-7 cursor-pointer rounded-md bg-[#1D4ED8] px-2.5 text-xs font-medium text-white"
+                >
+                  Aplicar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingTariff(false)}
+                  aria-label="Cancelar edición de tarifa"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#636A78] hover:text-[#14181F]"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </button>
+              </form>
+            )}
           </div>
+        </div>
+
+        {/* Fila horizontal alineada de packs rápidos */}
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#14181F]/8 pt-4">
+          <span className="mr-1 text-xs text-[#636A78]">Packs rápidos</span>
+          {QUICK_STARTERS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => applyPreset(preset.ids)}
+              className="min-h-[40px] cursor-pointer whitespace-nowrap rounded-lg bg-[#F0EEE8] px-3.5 text-xs font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9] sm:min-h-[34px]"
+            >
+              {preset.label}
+            </button>
+          ))}
         </div>
       </section>
 
       {/* Zona interactiva en 2 columnas */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Columna izquierda: selector + aparatos activos */}
+        {/* Columna izquierda: selector + aparatos */}
         <div className="space-y-6 lg:col-span-7">
-          {/* Selector para añadir aparatos */}
           <section
-            className={`relative rounded-3xl border border-[#0A192F]/8 bg-white p-5 shadow-[var(--shadow-apple)] sm:p-6 ${
+            className={`relative rounded-2xl border border-[#14181F]/8 bg-white p-5 shadow-[var(--shadow-card)] sm:p-6 ${
               dropdownOpen ? "z-50" : "z-30"
             }`}
           >
-            <h2 className="text-lg font-extrabold tracking-tight text-[#0A192F]">
-              1. Añade electrodomésticos a tu prueba
+            <h2 className="text-base font-medium text-[#14181F]">
+              1. Añade electrodomésticos
             </h2>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
               <div className="sm:col-span-4">
                 <label
                   htmlFor="trial-category"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                  className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                 >
                   Categoría
                 </label>
@@ -539,7 +520,7 @@ export function FirstTrialView({
                       e.target.value as ApplianceCategory | "all"
                     )
                   }
-                  className="min-h-[44px] w-full rounded-2xl border border-[#ADD8E6] bg-[#ADD8E6]/25 px-3.5 py-2.5 text-sm font-semibold text-[#0A192F] outline-none focus:border-[#0000CD]"
+                  className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 text-sm text-[#14181F] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
                 >
                   <option value="all">Todas</option>
                   {APPLIANCE_CATEGORIES.map((category) => (
@@ -553,42 +534,51 @@ export function FirstTrialView({
               <div ref={pickerRef} className="relative sm:col-span-8">
                 <label
                   htmlFor="trial-search"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                  className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                 >
-                  Buscar y añadir aparato
+                  Buscar aparato
                 </label>
-                <input
-                  id="trial-search"
-                  type="text"
-                  autoComplete="off"
-                  value={query}
-                  onFocus={() => setDropdownOpen(true)}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setDropdownOpen(true);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setDropdownOpen(false);
-                  }}
-                  placeholder="Escribe ej. Lavadora, Horno, Aire acondicionado..."
-                  className="min-h-[44px] w-full rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0]/80 px-4 py-2.5 text-sm font-medium text-[#0A192F] placeholder:text-[#475569]/75 outline-none focus:border-[#0000CD] focus:bg-white"
-                />
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#636A78]"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="trial-search"
+                    type="text"
+                    autoComplete="off"
+                    value={query}
+                    onFocus={() => setDropdownOpen(true)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setDropdownOpen(true);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setDropdownOpen(false);
+                    }}
+                    placeholder="Lavadora, horno, aire acondicionado"
+                    className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-[#F7F6F2] pl-10 pr-4 text-sm text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:bg-white focus:ring-2 focus:ring-[#1D4ED8]/15"
+                  />
+                </div>
 
                 {dropdownOpen && (
                   <div
                     role="listbox"
                     aria-label="Electrodomésticos disponibles"
-                    className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-[#0A192F]/15 bg-white p-1.5 shadow-[0_24px_55px_-12px_rgba(10,25,47,0.28)]"
+                    className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-xl border border-[#14181F]/12 bg-white p-1.5 shadow-[var(--shadow-float)]"
                   >
                     {suggestions.length > 0 ? (
                       suggestions.map((item) => {
-                        const isCycle = Boolean(CYCLE_APPLIANCE_CONFIG[item.id]);
+                        const isCycle = Boolean(
+                          CYCLE_APPLIANCE_CONFIG[item.id]
+                        );
                         return (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => addAppliance(item)}
-                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#ADD8E6]/30"
+                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 hover:bg-[#F7F6F2]"
                           >
                             <span className="flex min-w-0 items-center gap-3">
                               <AppliancePhoto
@@ -598,27 +588,28 @@ export function FirstTrialView({
                                 variant="thumb"
                                 className="shrink-0"
                               />
-                              <span className="truncate">
-                                <span className="block truncate text-sm font-semibold text-[#0A192F]">
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-medium text-[#14181F]">
                                   {item.name}
                                 </span>
-                                <span className="block text-xs text-[#475569]">
-                                  {item.avgWatts} W ·{" "}
+                                <span className="block font-mono text-xs tabular-nums text-[#636A78]">
+                                  {formatWatts(item.avgWatts)} ·{" "}
                                   {isCycle
                                     ? `${CYCLE_APPLIANCE_CONFIG[item.id]!.defaultUsesPerWeek} usos/sem`
                                     : `${formatNumberEs(item.recommendedDailyHours, 1)} h/día`}
                                 </span>
                               </span>
                             </span>
-                            <span className="shrink-0 rounded-xl bg-[#FFD700] px-3 py-1.5 text-xs font-extrabold text-[#0A192F]">
-                              + Añadir
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#F0EEE8] px-2.5 py-1 text-xs font-medium text-[#14181F]">
+                              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                              <span>Añadir</span>
                             </span>
                           </button>
                         );
                       })
                     ) : (
-                      <p className="px-3 py-4 text-center text-sm text-[#475569]">
-                        Sin resultados para “{query}”.
+                      <p className="px-3 py-4 text-center text-sm text-[#636A78]">
+                        Sin resultados para “{query}”
                       </p>
                     )}
                   </div>
@@ -627,16 +618,19 @@ export function FirstTrialView({
             </div>
           </section>
 
-          {/* Lista de aparatos en la simulación */}
-          <section className="relative z-10 rounded-3xl border border-[#0A192F]/8 bg-white/95 p-5 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-6">
+          {/* Lista de aparatos en la prueba */}
+          <section className="relative z-10 rounded-2xl border border-[#14181F]/8 bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-extrabold tracking-tight text-[#0A192F]">
-                  2. Ajusta tu uso real ({items.length})
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-base font-medium text-[#14181F]">
+                  2. Ajusta tu uso real
                 </h2>
+                <span className="font-mono text-xs tabular-nums text-[#636A78]">
+                  ({items.length})
+                </span>
                 {hasExampleItems && (
-                  <span className="rounded-xl bg-[#FFD700]/35 px-2.5 py-1 text-[11px] font-bold text-[#0A192F]">
-                    Ejemplo precargado
+                  <span className="rounded-md bg-[#F0EEE8] px-2 py-0.5 text-xs text-[#4E5563]">
+                    Pack de ejemplo
                   </span>
                 )}
               </div>
@@ -645,7 +639,7 @@ export function FirstTrialView({
                 <button
                   type="button"
                   onClick={clearTrial}
-                  className="min-h-[44px] cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold text-[#475569] transition-colors hover:bg-[#FF2D20]/10 hover:text-[#FF2D20] sm:min-h-[34px]"
+                  className="min-h-[40px] cursor-pointer rounded-lg px-3 text-xs font-medium text-[#636A78] transition-colors duration-150 hover:bg-[#CE2C24]/8 hover:text-[#CE2C24] sm:min-h-[32px]"
                 >
                   Vaciar prueba
                 </button>
@@ -653,7 +647,7 @@ export function FirstTrialView({
             </div>
 
             {items.length > 0 ? (
-              <ul className="mt-4 space-y-3.5">
+              <ul className="mt-4 space-y-3">
                 {items.map((entry) => {
                   const isPreloadedHighlight =
                     highlightedApplianceId === entry.appliance.id;
@@ -682,14 +676,14 @@ export function FirstTrialView({
                           ? { viewTransitionName: "simulate-appliance-card" }
                           : undefined
                       }
-                      className={`rounded-2xl border p-4 outline-none focus-visible:ring-2 focus-visible:ring-[#0000CD] ${
+                      className={`rounded-xl border p-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
                         isPreloadedHighlight
-                          ? "animate-gold-focus-ring border-[#FFD700] bg-[#FFFAF0]"
-                          : "border-[#0A192F]/8 bg-[#FFFAF0]/85"
+                          ? "animate-cobalt-focus-ring border-[#1D4ED8] bg-[#F7F6F2]"
+                          : "border-[#14181F]/8 bg-[#F7F6F2]"
                       }`}
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-3.5">
+                        <div className="flex min-w-0 items-center gap-3.5">
                           <AppliancePhoto
                             id={entry.appliance.id}
                             imageUrl={entry.appliance.imageUrl}
@@ -698,38 +692,38 @@ export function FirstTrialView({
                             className="shrink-0"
                           />
                           <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <h3 className="text-sm font-extrabold text-[#0A192F] sm:text-base">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-sm font-medium text-[#14181F] sm:text-[15px]">
                                 {entry.appliance.name}
                               </h3>
-                              <span className="rounded-xl bg-[#ADD8E6]/60 px-2.5 py-0.5 text-[11px] font-bold text-[#0A192F]">
-                                {entry.appliance.avgWatts} W
+                              <span className="font-mono text-xs tabular-nums text-[#636A78]">
+                                {formatWatts(entry.appliance.avgWatts)}
                               </span>
                               {isHighConsumption && (
-                                <span className="rounded-xl bg-[#FF2D20] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                                <span className="whitespace-nowrap rounded-md bg-[#CE2C24]/10 px-1.5 py-0.5 text-[11px] font-medium text-[#CE2C24]">
                                   Alto consumo
                                 </span>
                               )}
                             </div>
-                            <p className="mt-1 text-xs text-[#475569]">
+                            <p className="mt-1 text-xs text-[#4E5563]">
                               {entry.mode === "cycle"
-                                ? `Duración media: ${formatNumberEs(entry.cycleHours, 1)} h/ciclo · `
+                                ? `${formatNumberEs(entry.cycleHours, 1)} h/ciclo · `
                                 : ""}
-                              Coste estimado:{" "}
-                              <strong className="text-[#0000CD]">
-                                {formatEuroEs(metrics?.costPerUse ?? 0)}{" "}
-                                {metrics?.costPerUseLabel}
-                              </strong>
+                              <span className="font-mono tabular-nums text-[#14181F]">
+                                {formatEuroEs(metrics?.costPerUse ?? 0)}
+                              </span>{" "}
+                              {metrics?.costPerUseLabel}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-3 sm:justify-end">
-                          <div className="text-left sm:text-right">
-                            <span className="block text-sm font-extrabold text-[#0000CD]">
+                        {/* Bloque derecho no comprimible: sin saltos de línea en precios */}
+                        <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                          <div className="whitespace-nowrap text-left sm:text-right">
+                            <span className="block font-mono text-sm font-medium tabular-nums text-[#1D4ED8]">
                               {formatEuroEs(metrics?.monthlyCost ?? 0)}/mes
                             </span>
-                            <span className="block text-[11px] font-semibold text-[#475569]">
+                            <span className="block font-mono text-xs tabular-nums text-[#636A78]">
                               {formatNumberEs(metrics?.monthlyKwh ?? 0, 1)}{" "}
                               kWh/mes
                             </span>
@@ -737,24 +731,24 @@ export function FirstTrialView({
                           <button
                             type="button"
                             onClick={() => removeItem(entry.appliance.id)}
-                            className="min-h-[44px] cursor-pointer rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#475569] ring-1 ring-[#0A192F]/10 transition-colors hover:bg-[#FF2D20]/10 hover:text-[#FF2D20] sm:min-h-[34px]"
+                            aria-label={`Quitar ${entry.appliance.name}`}
+                            className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#14181F]/10 bg-white px-2.5 text-xs font-medium text-[#4E5563] transition-colors duration-150 hover:border-[#CE2C24]/30 hover:text-[#CE2C24] sm:h-8"
                           >
                             Quitar
                           </button>
                         </div>
                       </div>
 
-                      <div className="mt-3.5 grid grid-cols-1 gap-3 border-t border-[#0A192F]/6 pt-3.5 sm:grid-cols-2">
-                        {/* Control lógico según tipo de aparato: Usos/sem vs Horas/día */}
+                      {/* Controles de uso y unidades */}
+                      <div className="mt-3.5 grid grid-cols-1 gap-3 border-t border-[#14181F]/8 pt-3.5 sm:grid-cols-2">
                         {entry.mode === "cycle" ? (
-                          <div className="flex items-center justify-between rounded-2xl bg-white px-3 py-2 ring-1 ring-[#0A192F]/8">
+                          <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 ring-1 ring-[#14181F]/8">
                             <div>
-                              <span className="block text-xs font-bold text-[#0A192F]">
+                              <span className="block text-xs font-medium text-[#14181F]">
                                 Usos / semana
                               </span>
-                              <span className="block text-[11px] text-[#475569]">
-                                ≈ {formatNumberEs(entry.cycleHours, 1)} h por
-                                ciclo
+                              <span className="block font-mono text-[11px] tabular-nums text-[#636A78]">
+                                ≈ {formatNumberEs(entry.cycleHours, 1)} h/ciclo
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5">
@@ -767,11 +761,11 @@ export function FirstTrialView({
                                   )
                                 }
                                 aria-label={`Reducir usos semanales de ${entry.appliance.name}`}
-                                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/45 sm:h-9 sm:w-9"
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                               >
-                                −
+                                <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
                               </button>
-                              <span className="min-w-9 text-center text-sm font-extrabold tabular-nums text-[#0A192F]">
+                              <span className="min-w-8 text-center font-mono text-sm font-medium tabular-nums text-[#14181F]">
                                 {entry.usesPerWeek}
                               </span>
                               <button
@@ -783,25 +777,20 @@ export function FirstTrialView({
                                   )
                                 }
                                 aria-label={`Aumentar usos semanales de ${entry.appliance.name}`}
-                                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/45 sm:h-9 sm:w-9"
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                               >
-                                +
+                                <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                               </button>
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-between rounded-2xl bg-white px-3 py-2 ring-1 ring-[#0A192F]/8">
+                          <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 ring-1 ring-[#14181F]/8">
                             <div>
-                              <span className="block text-xs font-bold text-[#0A192F]">
+                              <span className="block text-xs font-medium text-[#14181F]">
                                 Horas / día
                               </span>
-                              <span className="block text-[11px] text-[#475569]">
-                                Stand-by:{" "}
-                                {formatNumberEs(
-                                  entry.appliance.standbyWatts,
-                                  entry.appliance.standbyWatts % 1 === 0 ? 0 : 1
-                                )}{" "}
-                                W
+                              <span className="block font-mono text-[11px] tabular-nums text-[#636A78]">
+                                Stand-by {formatWatts(entry.appliance.standbyWatts)}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5">
@@ -814,13 +803,13 @@ export function FirstTrialView({
                                   )
                                 }
                                 aria-label={`Reducir horas de ${entry.appliance.name}`}
-                                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/45 sm:h-9 sm:w-9"
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                               >
-                                −
+                                <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
                               </button>
                               <span
                                 aria-label={`Horas diarias de ${entry.appliance.name}`}
-                                className="min-w-12 text-center text-sm font-extrabold tabular-nums text-[#0A192F]"
+                                className="min-w-12 text-center font-mono text-sm font-medium tabular-nums text-[#14181F]"
                               >
                                 {formatNumberEs(entry.dailyHours, 1)} h
                               </span>
@@ -833,31 +822,30 @@ export function FirstTrialView({
                                   )
                                 }
                                 aria-label={`Aumentar horas de ${entry.appliance.name}`}
-                                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/45 sm:h-9 sm:w-9"
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                               >
-                                +
+                                <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                               </button>
                             </div>
                           </div>
                         )}
 
-                        {/* Cantidad */}
-                        <div className="flex items-center justify-between rounded-2xl bg-white px-3 py-2 ring-1 ring-[#0A192F]/8">
-                          <span className="text-xs font-bold text-[#0A192F]">
+                        <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 ring-1 ring-[#14181F]/8">
+                          <span className="text-xs font-medium text-[#14181F]">
                             Unidades
                           </span>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() =>
                                 updateItemQuantity(entry.appliance.id, -1)
                               }
                               aria-label={`Reducir unidades de ${entry.appliance.name}`}
-                              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/45 sm:h-9 sm:w-9"
+                              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                             >
-                              −
+                              <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
                             </button>
-                            <span className="min-w-7 text-center text-sm font-extrabold tabular-nums text-[#0A192F]">
+                            <span className="min-w-7 text-center font-mono text-sm font-medium tabular-nums text-[#14181F]">
                               {entry.quantity}
                             </span>
                             <button
@@ -866,9 +854,9 @@ export function FirstTrialView({
                                 updateItemQuantity(entry.appliance.id, 1)
                               }
                               aria-label={`Aumentar unidades de ${entry.appliance.name}`}
-                              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/45 sm:h-9 sm:w-9"
+                              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                             >
-                              +
+                              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                             </button>
                           </div>
                         </div>
@@ -878,13 +866,13 @@ export function FirstTrialView({
                 })}
               </ul>
             ) : (
-              <div className="mt-4 rounded-2xl border border-dashed border-[#0A192F]/18 bg-[#FFFAF0]/80 p-7 text-center sm:p-9">
-                <p className="text-base font-extrabold text-[#0A192F]">
-                  Tu prueba está vacía y lista para empezar
+              <div className="mt-4 rounded-xl border border-dashed border-[#14181F]/16 bg-[#F7F6F2] p-7 text-center sm:p-8">
+                <p className="text-sm font-medium text-[#14181F]">
+                  Tu prueba está vacía
                 </p>
-                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#475569] sm:text-sm">
-                  Busca arriba cualquier aparato de tu casa o carga un pack
-                  rápido para ver en vivo cuánto gasta al mes y al año.
+                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#4E5563]">
+                  Busca arriba cualquier aparato de tu vivienda o carga uno de
+                  los packs para ver cuánto cuesta al mes y al año
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   {QUICK_STARTERS.map((preset) => (
@@ -892,7 +880,7 @@ export function FirstTrialView({
                       key={`empty-${preset.label}`}
                       type="button"
                       onClick={() => applyPreset(preset.ids)}
-                      className="min-h-[44px] cursor-pointer rounded-2xl bg-[#FFD700] px-4 py-2 text-xs font-extrabold text-[#0A192F] transition-transform hover:scale-[1.02]"
+                      className="min-h-[40px] cursor-pointer rounded-lg border border-[#14181F]/14 bg-white px-3.5 text-xs font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F0EEE8]"
                     >
                       Probar {preset.label}
                     </button>
@@ -903,80 +891,77 @@ export function FirstTrialView({
           </section>
         </div>
 
-        {/* Columna derecha fija: Resultados útiles (mes, año, por uso/ciclo y consejo) */}
-        <aside className="rounded-3xl border border-[#0A192F]/10 bg-white/95 p-5 shadow-[var(--shadow-apple-lg)] backdrop-blur-xs sm:p-6 lg:sticky lg:top-24 lg:col-span-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3 py-1 text-xs font-bold text-[#0A192F]">
+        {/* Columna derecha fija: visor de resultados */}
+        <aside className="rounded-2xl border border-[#14181F]/8 bg-white p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-24 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#636A78]">
+            <span className="font-medium text-[#14181F]">
               Simulación en vivo
             </span>
-            <span className="text-xs font-semibold text-[#475569]">
-              Tarifa:{" "}
-              <strong className="font-extrabold text-[#0000CD]">
-                {formatNumberEs(pricePerKwh, 2)} €/kWh
-              </strong>
+            <span className="font-mono tabular-nums">
+              {formatNumberEs(pricePerKwh, 2)} €/kWh
             </span>
           </div>
 
-          {/* Cifra protagonista mensual + proyección anual */}
-          <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#0000CD] to-[#0A192F] p-5 text-white">
-            <span className="text-xs font-semibold text-[#ADD8E6]">
+          {/* Visor de contador mate */}
+          <div className="mt-4 rounded-xl bg-[#14181F] p-5 text-[#F7F6F2]">
+            <span className="text-xs text-[#9CA3AF]">
               Coste mensual estimado (30 días)
             </span>
-            <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold tracking-tight tabular-nums text-[#FFD700]">
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-mono text-3xl font-medium tracking-[-0.02em] tabular-nums text-[#F7F6F2] sm:text-4xl">
                 {formatEuroEs(simulation.totalMonthlyCost)}
               </span>
-              <span className="text-sm font-semibold text-white/80">/ mes</span>
+              <span className="text-sm text-[#9CA3AF]">/ mes</span>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-2.5 text-xs">
-              <span className="text-[#ADD8E6]">
-                {formatNumberEs(simulation.totalMonthlyKwh, 1)} kWh/mes ·
-                Stand-by: {formatEuroEs(simulation.standbyMonthlyCost)}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 font-mono text-xs tabular-nums">
+              <span className="text-[#9CA3AF]">
+                {formatNumberEs(simulation.totalMonthlyKwh, 1)} kWh · Stand-by{" "}
+                {formatEuroEs(simulation.standbyMonthlyCost)}
               </span>
-              <span className="rounded-xl bg-white/15 px-2.5 py-1 font-extrabold text-white">
+              <span className="font-medium text-[#F59E0B]">
                 ≈ {formatEuroEs(simulation.totalYearlyCost)}/año
               </span>
             </div>
           </div>
 
-          {/* Métricas útiles: coste por uso/ciclo + consumo semanal */}
+          {/* Dos métricas compactas */}
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-[#FFFAF0] p-3.5 ring-1 ring-[#0A192F]/6">
-              <span className="block text-xs font-semibold text-[#475569]">
+            <div className="rounded-xl bg-[#F7F6F2] p-3.5 ring-1 ring-[#14181F]/6">
+              <span className="block text-xs text-[#636A78]">
                 {topConsumer
                   ? `Coste ${topConsumer.costPerUseLabel}`
-                  : "Coste por uso/ciclo"}
+                  : "Coste por ciclo"}
               </span>
-              <span className="mt-1 block text-lg font-extrabold tabular-nums text-[#0000CD]">
+              <span className="mt-1 block font-mono text-lg font-medium tabular-nums text-[#14181F]">
                 {topConsumer ? formatEuroEs(topConsumer.costPerUse) : "0,00 €"}
               </span>
               {topConsumer && (
-                <span className="block truncate text-[11px] font-medium text-[#475569]">
+                <span className="mt-0.5 block truncate text-xs text-[#636A78]">
                   {topConsumer.appliance.name}
                 </span>
               )}
             </div>
-            <div className="rounded-2xl bg-[#FFFAF0] p-3.5 ring-1 ring-[#0A192F]/6">
-              <span className="block text-xs font-semibold text-[#475569]">
+            <div className="rounded-xl bg-[#F7F6F2] p-3.5 ring-1 ring-[#14181F]/6">
+              <span className="block text-xs text-[#636A78]">
                 Consumo semanal
               </span>
-              <span className="mt-1 block text-lg font-extrabold tabular-nums text-[#0A192F]">
+              <span className="mt-1 block font-mono text-lg font-medium tabular-nums text-[#14181F]">
                 {formatNumberEs(simulation.totalWeeklyKwh, 1)} kWh
               </span>
-              <span className="block text-[11px] font-medium text-[#475569]">
+              <span className="mt-0.5 block font-mono text-xs tabular-nums text-[#636A78]">
                 {formatNumberEs(simulation.totalDailyKwh, 2)} kWh/día
               </span>
             </div>
           </div>
 
-          {/* Reparto por electrodoméstico */}
+          {/* Reparto por electrodoméstico: acento solo en el líder, neutro en el resto */}
           {simulation.breakdown.length > 0 && (
-            <div className="mt-5 border-t border-[#0A192F]/8 pt-4">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">
+            <div className="mt-5 border-t border-[#14181F]/8 pt-4">
+              <h3 className="text-xs font-medium text-[#4E5563]">
                 Peso por electrodoméstico
               </h3>
               <ul className="mt-3 space-y-2.5">
-                {simulation.breakdown.map((entry) => {
+                {simulation.breakdown.map((entry, idx) => {
                   const pct =
                     simulation.totalMonthlyKwh > 0
                       ? Math.round(
@@ -986,17 +971,19 @@ export function FirstTrialView({
                   return (
                     <li key={entry.appliance.id} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate font-bold text-[#0A192F]">
+                        <span className="truncate font-medium text-[#14181F]">
                           {entry.appliance.name}
                           {entry.quantity > 1 ? ` ×${entry.quantity}` : ""}
                         </span>
-                        <span className="shrink-0 font-semibold text-[#475569]">
+                        <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#4E5563]">
                           {formatEuroEs(entry.monthlyCost)} ({pct} %)
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#ADD8E6]/35">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F0EEE8]">
                         <div
-                          className="h-full rounded-full bg-[#0000CD] transition-all duration-300"
+                          className={`h-full rounded-full transition-[width] duration-300 ${
+                            idx === 0 ? "bg-[#1D4ED8]" : "bg-[#9CA3AF]"
+                          }`}
                           style={{ width: `${Math.max(4, pct)}%` }}
                         />
                       </div>
@@ -1007,25 +994,25 @@ export function FirstTrialView({
             </div>
           )}
 
-          {/* Consejo destacado ligado al aparato que más gasta */}
+          {/* Consejo del mayor impacto */}
           {topConsumer && (
-            <div className="mt-5 rounded-2xl border border-[#FF2D20]/20 bg-[#FFFAF0] p-4">
+            <div className="mt-5 rounded-xl border border-[#CE2C24]/20 bg-[#CE2C24]/[0.03] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-[#0A192F]">
+                <span className="text-xs font-medium text-[#14181F]">
                   Mayor impacto: {topConsumer.appliance.name}
                 </span>
-                <span className="rounded-xl bg-[#FF2D20] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                <span className="rounded-md bg-[#CE2C24]/10 px-1.5 py-0.5 text-[11px] font-medium text-[#CE2C24]">
                   Alto consumo
                 </span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#4E5563]">
                 {topConsumer.appliance.savingTip}
               </p>
             </div>
           )}
 
-          {/* Guardar en Mi Hogar (evita duplicados deshabilitándose hasta modificar algo) */}
-          <div className="mt-5 flex flex-col gap-2.5">
+          {/* Acciones inferiores con contraste correcto en estado deshabilitado */}
+          <div className="mt-5 flex flex-col gap-2">
             <button
               type="button"
               disabled={items.length === 0 || isSavedSnapshot}
@@ -1046,32 +1033,39 @@ export function FirstTrialView({
                 setSavedCount(items.length);
                 setIsSavedSnapshot(true);
               }}
-              className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold shadow-xs transition-all ${
+              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,transform] duration-150 ${
                 isSavedSnapshot
-                  ? "cursor-default bg-emerald-600 text-white"
-                  : "cursor-pointer bg-[#FFD700] text-[#0A192F] hover:scale-[1.01] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  ? "cursor-default bg-[#15803D] text-white"
+                  : items.length === 0
+                    ? "cursor-not-allowed bg-[#F0EEE8] text-[#636A78]"
+                    : "cursor-pointer bg-[#1D4ED8] text-white hover:bg-[#1E40AF] active:scale-[0.98]"
               }`}
             >
+              {isSavedSnapshot && (
+                <Check className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
               <span>
                 {isSavedSnapshot
-                  ? `Guardado en Mi Hogar ✓ (${savedCount})`
+                  ? `Guardado en Mi Hogar (${savedCount})`
                   : "Guardar en Mi Hogar"}
               </span>
             </button>
 
-            <Link
-              href="/mi-hogar"
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl bg-[#ADD8E6]/55 px-4 py-2.5 text-xs font-bold text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/85"
-            >
-              <span>Ir a Perfil / Mi Hogar</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-            <Link
-              href="/catalogo"
-              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-2xl bg-[#FFFAF0] px-4 py-2.5 text-xs font-bold text-[#0A192F] ring-1 ring-[#0A192F]/10 transition-colors hover:bg-[#ADD8E6]/30"
-            >
-              Explorar catálogo completo
-            </Link>
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/mi-hogar"
+                className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-[#14181F]/14 bg-white px-3 text-xs font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F0EEE8]"
+              >
+                <span>Ir a Mi Hogar</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#636A78]" strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+              <Link
+                href="/catalogo"
+                className="inline-flex h-10 items-center justify-center rounded-lg border border-[#14181F]/14 bg-white px-3 text-xs font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F0EEE8]"
+              >
+                Ver catálogo
+              </Link>
+            </div>
           </div>
         </aside>
       </div>

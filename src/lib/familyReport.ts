@@ -135,42 +135,42 @@ export function downloadFamilySummaryReport({
     body {
       margin: 0;
       padding: 32px 24px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #FFFAF0;
-      color: #0A192F;
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F7F6F2;
+      color: #14181F;
       line-height: 1.5;
     }
     .sheet {
       max-width: 860px;
       margin: 0 auto;
       background: #FFFFFF;
-      border-radius: 24px;
+      border-radius: 16px;
       padding: 32px;
-      border: 1px solid rgba(10, 25, 47, 0.1);
+      border: 1px solid rgba(20, 24, 31, 0.08);
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 16px;
-      border-bottom: 2px solid #FFFAF0;
+      border-bottom: 1px solid rgba(20, 24, 31, 0.08);
       padding-bottom: 20px;
     }
-    .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand .c { color: #FF2D20; }
-    .brand .h { color: #0000CD; }
+    .brand { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    .brand .c { color: #CE2C24; }
+    .brand .h { color: #1D4ED8; }
     .badge {
       display: inline-block;
-      background: #ADD8E6;
-      color: #0A192F;
+      background: #F0EEE8;
+      color: #4E5563;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 500;
       padding: 4px 10px;
-      border-radius: 999px;
+      border-radius: 6px;
     }
-    h1 { margin: 8px 0 4px; font-size: 22px; }
-    h2 { margin: 28px 0 12px; font-size: 16px; color: #0000CD; }
-    .muted { color: #475569; font-size: 12px; }
+    h1 { margin: 8px 0 4px; font-size: 22px; font-weight: 500; }
+    h2 { margin: 28px 0 12px; font-size: 15px; font-weight: 500; color: #14181F; }
+    .muted { color: #636A78; font-size: 12px; }
     .kpis {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -178,28 +178,28 @@ export function downloadFamilySummaryReport({
       margin-top: 20px;
     }
     .kpi {
-      background: #FFFAF0;
-      border: 1px solid rgba(10, 25, 47, 0.08);
-      border-radius: 16px;
+      background: #F7F6F2;
+      border: 1px solid rgba(20, 24, 31, 0.08);
+      border-radius: 12px;
       padding: 16px;
     }
     .kpi.primary {
-      background: #0A192F;
-      color: #FFFFFF;
+      background: #14181F;
+      color: #F7F6F2;
     }
-    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 6px; }
-    .kpi.primary .val { color: #FFD700; }
+    .kpi .val { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 500; margin-top: 6px; }
+    .kpi.primary .val { color: #F7F6F2; }
     .cat-row { margin-bottom: 10px; }
     .cat-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 8px; }
-    .bar-bg { height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 8px; }
+    .bar-bg { height: 6px; border-radius: 999px; background: #E5E2D9; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; }
-    th { font-size: 11px; text-transform: uppercase; color: #475569; background: #FFFAF0; }
-    .num { text-align: right; white-space: nowrap; }
-    .strong { font-weight: 800; color: #0000CD; }
-    ul.tips { padding-left: 18px; margin: 8px 0; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(20, 24, 31, 0.08); }
+    th { font-size: 11px; font-weight: 500; color: #4E5563; background: #F7F6F2; }
+    .num { text-align: right; white-space: nowrap; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .strong { font-weight: 500; color: #1D4ED8; }
+    ul.tips { padding-left: 18px; margin: 8px 0; font-size: 13px; color: #4E5563; }
     ul.tips li { margin-bottom: 8px; }
     .actions {
       display: flex;
@@ -208,20 +208,20 @@ export function downloadFamilySummaryReport({
       margin-bottom: 16px;
     }
     .btn {
-      background: #FFD700;
-      color: #0A192F;
+      background: #1D4ED8;
+      color: #FFFFFF;
       border: 0;
-      border-radius: 12px;
+      border-radius: 8px;
       padding: 10px 16px;
-      font-weight: 800;
+      font-weight: 500;
       cursor: pointer;
     }
     .footer {
       margin-top: 28px;
       padding-top: 14px;
-      border-top: 1px solid #E2E8F0;
+      border-top: 1px solid rgba(20, 24, 31, 0.08);
       font-size: 11px;
-      color: #475569;
+      color: #636A78;
       display: flex;
       justify-content: space-between;
     }
@@ -268,9 +268,9 @@ export function downloadFamilySummaryReport({
         <div class="muted">${escapeHtml(formatKwh(weeklySummary.totalKwh))} / sem</div>
       </div>
       <div class="kpi primary">
-        <div style="font-size:12px;color:#ADD8E6">Estimación mensual (30 días)</div>
+        <div style="font-size:12px;color:#9CA3AF">Estimación mensual (30 días)</div>
         <div class="val">${escapeHtml(formatEuro(monthlySummary.totalCost))}</div>
-        <div style="font-size:12px;color:#ADD8E6">${escapeHtml(formatKwh(monthlySummary.totalKwh))} · Stand-by: ${escapeHtml(formatEuro(monthlySummary.totalStandbyCost))}</div>
+        <div style="font-size:12px;color:#9CA3AF">${escapeHtml(formatKwh(monthlySummary.totalKwh))} · Stand-by: <span style="color:#F59E0B">${escapeHtml(formatEuro(monthlySummary.totalStandbyCost))}</span></div>
       </div>
     </div>
 

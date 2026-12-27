@@ -1,19 +1,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-canvas: #FFFAF0;
+  --color-canvas: #F7F6F2;
   --color-surface: #FFFFFF;
-  --color-primary: #0000CD;
-  --color-secondary: #ADD8E6;
-  --color-cta: #FFD700;
-  --color-brand-c: #FF2D20;
-  --color-ink: #0A192F;
-  --color-ink-muted: #475569;
+  --color-subtle: #F0EEE8;
+  --color-meter: #14181F;
+  --color-ink: #14181F;
+  --color-ink-secondary: #4E5563;
+  --color-ink-muted: #636A78;
+  --color-accent: #1D4ED8;
+  --color-accent-hover: #1E40AF;
+  --color-brand-c: #CE2C24;
+  --color-filament: #E08E0B;
+  --color-filament-ink: #B45309;
+  --color-positive: #15803D;
 
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --shadow-apple: 0 10px 30px -10px rgba(10, 25, 47, 0.08), 0 4px 12px -4px rgba(10, 25, 47, 0.04);
-  --shadow-apple-lg: 0 20px 45px -15px rgba(10, 25, 47, 0.12), 0 8px 20px -8px rgba(10, 25, 47, 0.06);
+  --shadow-card: 0 1px 2px rgba(20, 24, 31, 0.04);
+  --shadow-float: 0 8px 24px rgba(20, 24, 31, 0.07);
 }
 
 html {
@@ -28,66 +34,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes gold-sparkle-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) rotate(-35deg);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1.22) rotate(12deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-.animate-gold-sparkle {
-  animation: gold-sparkle-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes pixel-marquee-ltr {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0%, 0, 0);
-  }
-}
-
-@keyframes pixel-marquee-rtl {
-  0% {
-    transform: translate3d(0%, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-pixel-ltr {
-  animation: pixel-marquee-ltr var(--marquee-duration, 24s) linear infinite;
-  will-change: transform;
-}
-
-.animate-pixel-rtl {
-  animation: pixel-marquee-rtl var(--marquee-duration, 24s) linear infinite;
-  will-change: transform;
-}
-
-.catalog-lane-track {
-  animation: pixel-marquee-rtl var(--lane-duration, 38s) linear infinite;
-  will-change: transform;
-}
-
-.catalog-lane-track-reverse {
-  animation: pixel-marquee-ltr var(--lane-duration, 42s) linear infinite;
-  will-change: transform;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
    View Transitions API: Transición compartida de tarjeta/imagen (650ms)
-   Catálogo -> Haz tu primera prueba + fundido destino (250ms, delay 150ms)
+   Catálogo -> Simulador + fundido destino (250ms, delay 150ms)
    ========================================================================== */
 @keyframes vt-dest-fade-in {
   0% {
@@ -107,22 +60,23 @@ body {
   }
 }
 
-@keyframes gold-focus-ring-fade {
+@keyframes cobalt-focus-ring-fade {
   0% {
-    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.95), 0 12px 30px -8px rgba(255, 215, 0, 0.45);
-    border-color: #FFD700;
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.65);
+    border-color: #1D4ED8;
   }
-  45% {
-    box-shadow: 0 0 0 5px rgba(255, 215, 0, 0.55), 0 8px 22px -8px rgba(255, 215, 0, 0.25);
-    border-color: #FFD700;
+  50% {
+    box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.22);
+    border-color: #1D4ED8;
   }
   100% {
-    box-shadow: 0 0 0 0px rgba(255, 215, 0, 0);
+    box-shadow: 0 0 0 0px rgba(29, 78, 216, 0);
   }
 }
 
+.animate-cobalt-focus-ring,
 .animate-gold-focus-ring {
-  animation: gold-focus-ring-fade 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cobalt-focus-ring-fade 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 html[data-vt-mode="simulate-to-trial"] header {
@@ -161,21 +115,15 @@ html[data-vt-mode="simulate-to-trial"]::view-transition-new(simulate-appliance-c
 
 /* Modo reducido: fundido simple de 150ms */
 html[data-vt-mode="reduced-fade"]::view-transition-old(root) {
-  animation: vt-origin-fade-out 150ms ease-out both;
+  animation: vt-origin-fade-out 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html[data-vt-mode="reduced-fade"]::view-transition-new(root) {
-  animation: vt-dest-fade-in 150ms ease-out both;
+  animation: vt-dest-fade-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pixel-ltr,
-  .animate-pixel-rtl,
-  .catalog-lane-track,
-  .catalog-lane-track-reverse {
-    animation: none !important;
-  }
-
+  .animate-cobalt-focus-ring,
   .animate-gold-focus-ring {
     animation-duration: 150ms !important;
   }

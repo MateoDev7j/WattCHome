@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Check, Plus, Search } from "lucide-react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
 import { useAuth } from "@/context/AuthContext";
 import { useSimulateTransition } from "@/context/SimulateTransitionContext";
@@ -13,7 +14,12 @@ import {
   type ApplianceCategory,
   type ApplianceIconId,
 } from "@/data/appliances";
-import { DEFAULT_PRICE_PER_KWH } from "@/lib/calculator";
+import {
+  DEFAULT_PRICE_PER_KWH,
+  formatDecimalEs,
+  formatPricePerKwh,
+  formatWatts,
+} from "@/lib/calculator";
 
 type SortOption = "default" | "cost-desc" | "cost-asc";
 
@@ -60,7 +66,6 @@ export function CatalogView() {
     () => new Set()
   );
 
-  // Precargamos la ruta del simulador para que la transición sea instantánea
   useEffect(() => {
     router.prefetch("/primera-prueba");
   }, [router]);
@@ -105,7 +110,6 @@ export function CatalogView() {
 
   const catalogEntries = useMemo<CatalogEntry[]>(() => {
     const normalizedQuery = normalizeSearchText(query.trim());
-
     const filtered: CatalogEntry[] = [];
 
     for (const appliance of APPLIANCES) {
@@ -133,9 +137,9 @@ export function CatalogView() {
 
         if (!matchesName) {
           if (matchesCategory) {
-            matchReason = `Coincide por categoría: ${appliance.categoryLabel}`;
+            matchReason = `Categoría: ${appliance.categoryLabel}`;
           } else if (matchesTip) {
-            matchReason = `Coincide en consejo: «${query.trim()}»`;
+            matchReason = `En consejo: «${query.trim()}»`;
           }
         }
       }
@@ -158,67 +162,50 @@ export function CatalogView() {
 
   return (
     <div className="space-y-8">
-      {/* Cabecera, buscador y controles de ordenación */}
-      <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* Cabecera, buscador y filtros */}
+      <section className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/55 px-3.5 py-1 text-xs font-bold text-[#0A192F]">
-              Catálogo de electrodomésticos · Tarifa actual{" "}
-              {currentPricePerKwh.toFixed(2).replace(".", ",")} €/kWh
-            </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl">
-              Electrodomésticos del hogar
+            <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#14181F] sm:text-3xl">
+              Catálogo de electrodomésticos
             </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
-              Consulta el coste mensual aproximado de cada aparato, simúlalo al
-              instante o añádelo directamente a{" "}
-              <strong className="text-[#0A192F]">Mi Hogar</strong>.
+            <p className="mt-1.5 text-sm text-[#4E5563]">
+              Coste mensual estimado a{" "}
+              <span className="font-mono font-medium tabular-nums text-[#14181F]">
+                {formatPricePerKwh(currentPricePerKwh)}
+              </span>
+              . Simula cualquier aparato o añádelo a Mi Hogar
             </p>
           </div>
 
           <Link
             href="/primera-prueba"
-            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-2xl bg-[#FFD700] px-5 py-3 text-sm font-extrabold text-[#0A192F] shadow-xs transition-transform duration-200 hover:scale-[1.02] hover:brightness-95 sm:self-auto"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1E40AF] active:scale-[0.98] sm:self-auto"
           >
             <span>Abrir simulador</span>
-            <span aria-hidden="true">→</span>
+            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </Link>
         </div>
 
-        {/* Buscador y selector de ordenación */}
+        {/* Buscador y ordenación */}
         <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-8">
             <label htmlFor="catalog-search" className="sr-only">
               Buscar electrodoméstico
             </label>
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#636A78]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
             <input
               id="catalog-search"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Busca por aparato, categoría o palabra clave (ej. horno, lavado, stand-by)..."
-              className="w-full rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0]/80 py-3.5 pl-11 pr-4 text-sm font-medium text-[#0A192F] placeholder:text-[#475569]/75 outline-none transition-colors focus:border-[#0000CD] focus:bg-white"
+              placeholder="Buscar aparato o categoría"
+              className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-[#F7F6F2] pl-10 pr-4 text-sm text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:bg-white focus:ring-2 focus:ring-[#1D4ED8]/15"
             />
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0000CD]"
-              aria-hidden="true"
-            >
-              <circle
-                cx="9"
-                cy="9"
-                r="5.5"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <path
-                d="m13.5 13.5 3 3"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
           </div>
 
           <div className="md:col-span-4">
@@ -229,18 +216,18 @@ export function CatalogView() {
               id="catalog-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="min-h-[44px] w-full rounded-2xl border border-[#ADD8E6] bg-[#ADD8E6]/25 px-4 py-3 text-sm font-semibold text-[#0A192F] outline-none transition-colors focus:border-[#0000CD] focus:bg-[#ADD8E6]/40"
+              className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-white px-3.5 text-sm text-[#14181F] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
             >
-              <option value="default">Ordenar: Por defecto</option>
+              <option value="default">Orden: por defecto</option>
               <option value="cost-desc">Mayor gasto (€/mes)</option>
               <option value="cost-asc">Menor gasto (€/mes)</option>
             </select>
           </div>
         </div>
 
-        {/* Filtros de categoría (área táctil >= 44px en móvil) */}
+        {/* Filtros de categoría */}
         <div
-          className="mt-5 flex flex-wrap items-center gap-2"
+          className="mt-4 flex flex-wrap items-center gap-2"
           role="tablist"
           aria-label="Filtrar por categoría"
         >
@@ -249,10 +236,10 @@ export function CatalogView() {
             role="tab"
             aria-selected={selectedCategory === "all"}
             onClick={() => setSelectedCategory("all")}
-            className={`min-h-[44px] cursor-pointer rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:min-h-[38px] sm:text-sm ${
+            className={`min-h-[44px] cursor-pointer rounded-lg px-3.5 text-sm transition-colors duration-150 sm:min-h-[36px] ${
               selectedCategory === "all"
-                ? "bg-[#0000CD] text-white shadow-xs"
-                : "bg-[#ADD8E6]/45 text-[#0A192F] hover:bg-[#ADD8E6]/75"
+                ? "bg-[#14181F] font-medium text-white"
+                : "bg-[#F0EEE8] font-normal text-[#4E5563] hover:text-[#14181F]"
             }`}
           >
             Todos ({APPLIANCES.length})
@@ -267,10 +254,10 @@ export function CatalogView() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`min-h-[44px] cursor-pointer rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:min-h-[38px] sm:text-sm ${
+                className={`min-h-[44px] cursor-pointer rounded-lg px-3.5 text-sm transition-colors duration-150 sm:min-h-[36px] ${
                   isActive
-                    ? "bg-[#0000CD] text-white shadow-xs"
-                    : "bg-[#ADD8E6]/45 text-[#0A192F] hover:bg-[#ADD8E6]/75"
+                    ? "bg-[#14181F] font-medium text-white"
+                    : "bg-[#F0EEE8] font-normal text-[#4E5563] hover:text-[#14181F]"
                 }`}
               >
                 {category.label}
@@ -279,20 +266,16 @@ export function CatalogView() {
           })}
         </div>
 
-        <p className="mt-4 text-xs font-medium text-[#475569]">
-          Mostrando{" "}
-          <strong className="font-bold text-[#0A192F]">
-            {catalogEntries.length}
-          </strong>{" "}
-          de {APPLIANCES.length} electrodomésticos
+        <p className="mt-4 font-mono text-xs tabular-nums text-[#636A78]">
+          {catalogEntries.length} de {APPLIANCES.length} electrodomésticos
         </p>
       </section>
 
-      {/* Rejilla estática responsive sin duplicados */}
+      {/* Rejilla responsive de tarjetas */}
       {catalogEntries.length > 0 ? (
         <section
           aria-label="Listado de electrodomésticos"
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           {catalogEntries.map(({ appliance: item, monthlyCost, matchReason }) => {
             const isTipExpanded = expandedTips.has(item.id);
@@ -305,10 +288,10 @@ export function CatalogView() {
               <article
                 key={item.id}
                 data-catalog-card={item.id}
-                className="group flex flex-col justify-between rounded-2xl border border-[#0A192F]/10 bg-white p-4 shadow-[var(--shadow-apple)] transition-all duration-200 hover:scale-[1.02] hover:border-[#FFD700] hover:shadow-lg"
+                className="flex flex-col justify-between rounded-2xl border border-[#14181F]/8 bg-white p-4 shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-[#14181F]/20"
               >
                 <div>
-                  {/* Imagen o ilustración uniforme */}
+                  {/* Imagen limpia con un único dato técnico (W) sin solapes */}
                   <div className="relative">
                     <AppliancePhoto
                       id={item.id}
@@ -316,92 +299,96 @@ export function CatalogView() {
                       alt={item.imageAlt}
                       variant="card"
                     />
-                    <span className="absolute left-2.5 top-2.5 rounded-xl bg-[#ADD8E6]/92 px-2.5 py-1 text-[11px] font-bold text-[#0A192F] backdrop-blur-sm">
+                    <span className="absolute bottom-2 right-2 rounded-md bg-[#14181F]/85 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#F7F6F2]">
+                      {formatWatts(item.avgWatts)}
+                    </span>
+                  </div>
+
+                  {/* Metadatos separados: categoría + alerta real de alto consumo */}
+                  <div className="mt-3.5 flex items-center justify-between gap-2">
+                    <span className="truncate text-xs text-[#636A78]">
                       {item.categoryLabel}
                     </span>
                     {isHighConsumption && (
-                      <span className="absolute right-2.5 top-2.5 rounded-xl bg-[#FF2D20] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs">
+                      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#CE2C24]/10 px-1.5 py-0.5 text-[11px] font-medium text-[#CE2C24]">
                         Alto consumo
                       </span>
                     )}
-                    <span className="absolute bottom-2.5 right-2.5 rounded-xl bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-[#0000CD] shadow-xs">
-                      {item.avgWatts} W
-                    </span>
                   </div>
 
-                  {/* Información principal */}
-                  <div className="px-0.5 pt-3.5">
-                    {matchReason && (
-                      <span className="mb-2 inline-flex items-center rounded-xl bg-[#FFD700]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#0A192F]">
-                        {matchReason}
-                      </span>
-                    )}
+                  {matchReason && (
+                    <p className="mt-1.5 text-xs font-medium text-[#B45309]">
+                      {matchReason}
+                    </p>
+                  )}
 
-                    <h2 className="text-base font-extrabold tracking-tight text-[#0A192F]">
-                      {item.name}
-                    </h2>
+                  <h2 className="mt-1 text-base font-medium leading-snug text-[#14181F]">
+                    {item.name}
+                  </h2>
 
-                    {/* Coste estimado mensual destacado */}
-                    <div className="mt-2.5 flex items-baseline justify-between gap-2 rounded-2xl bg-[#FFFAF0] px-3 py-2 ring-1 ring-[#0A192F]/8">
-                      <span className="text-[11px] font-semibold text-[#475569]">
-                        Coste estimado
-                      </span>
-                      <span className="text-sm font-extrabold text-[#0000CD]">
+                  {/* Lectura de coste mensual con escala ámbar (Signature) */}
+                  <div className="mt-3 rounded-xl bg-[#F7F6F2] px-3 py-2.5 ring-1 ring-[#14181F]/6">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs text-[#636A78]">Estimado</span>
+                      <span className="whitespace-nowrap font-mono text-sm font-medium tabular-nums text-[#1D4ED8]">
                         ≈ {formatMonthlyCost(monthlyCost)}
                       </span>
                     </div>
+                    <p className="mt-1 font-mono text-[11px] tabular-nums text-[#636A78]">
+                      {formatDecimalEs(
+                        item.recommendedDailyHours,
+                        item.recommendedDailyHours % 1 === 0 ? 0 : 1
+                      )}{" "}
+                      h/día · Stand-by {formatWatts(item.standbyWatts)}
+                    </p>
+                  </div>
 
-                    {/* Uso recomendado y stand-by */}
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#475569]">
-                      <span className="rounded-xl bg-[#F8FAFC] px-2.5 py-1 ring-1 ring-[#0A192F]/6">
-                        Uso: {item.recommendedDailyHours.toString().replace(".", ",")} h/día
-                      </span>
-                      <span className="rounded-xl bg-[#F8FAFC] px-2.5 py-1 ring-1 ring-[#0A192F]/6">
-                        Stand-by: {item.standbyWatts.toString().replace(".", ",")} W
-                      </span>
-                    </div>
-
-                    {/* Consejo de ahorro expandible */}
-                    <div className="mt-3">
-                      <p
-                        className={`text-xs leading-relaxed text-[#475569] ${
-                          isTipExpanded ? "" : "line-clamp-2"
-                        }`}
+                  {/* Consejo expandible */}
+                  <div className="mt-3">
+                    <p
+                      className={`text-xs leading-relaxed text-[#4E5563] ${
+                        isTipExpanded ? "" : "line-clamp-2"
+                      }`}
+                    >
+                      {item.savingTip}
+                    </p>
+                    {hasLongTip && (
+                      <button
+                        type="button"
+                        onClick={() => toggleTip(item.id)}
+                        aria-expanded={isTipExpanded}
+                        className="mt-1.5 inline-flex min-h-[36px] cursor-pointer items-center text-xs font-medium text-[#1D4ED8] underline-offset-4 hover:text-[#1E40AF] hover:underline sm:min-h-0"
                       >
-                        {item.savingTip}
-                      </p>
-                      {hasLongTip && (
-                        <button
-                          type="button"
-                          onClick={() => toggleTip(item.id)}
-                          aria-expanded={isTipExpanded}
-                          className="mt-1 inline-flex min-h-[36px] cursor-pointer items-center text-xs font-bold text-[#0000CD] hover:underline sm:min-h-0 sm:text-[11px]"
-                        >
-                          {isTipExpanded ? "Ocultar consejo" : "Ver consejo"}
-                        </button>
-                      )}
-                    </div>
+                        {isTipExpanded ? "Ocultar consejo" : "Ver consejo"}
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                {/* Botones directos: Añadir a Mi Hogar + Simular (área táctil >= 44px en móvil) */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#0A192F]/8 pt-3.5">
+                {/* Fila de acciones simétrica y en una sola línea */}
+                <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#14181F]/8 pt-3.5">
                   <button
                     type="button"
                     onClick={() => handleSaveToHome(item)}
-                    className={`inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl px-3 py-2 text-xs font-extrabold transition-all sm:min-h-[38px] ${
+                    className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] sm:min-h-[38px] ${
                       isJustAdded
-                        ? "bg-[#0000CD] text-white"
+                        ? "bg-[#15803D] text-white"
                         : isSaved
-                          ? "bg-[#ADD8E6]/65 text-[#0A192F] hover:bg-[#FFD700]"
-                          : "bg-[#FFD700] text-[#0A192F] hover:brightness-95"
+                          ? "bg-[#F0EEE8] text-[#14181F] hover:bg-[#E5E2D9]"
+                          : "bg-[#14181F] text-white hover:bg-[#14181F]/90"
                     }`}
                   >
-                    {isJustAdded
-                      ? "Añadido ✓"
-                      : isSaved
-                        ? "+ Otra unidad"
-                        : "+ Añadir a Mi Hogar"}
+                    {isJustAdded ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Añadido</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{isSaved ? "Otra unidad" : "Añadir"}</span>
+                      </>
+                    )}
                   </button>
 
                   <button
@@ -410,10 +397,10 @@ export function CatalogView() {
                       const cardEl = e.currentTarget.closest("article");
                       triggerSimulateTransition(item.id, cardEl);
                     }}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-xl border border-[#0000CD]/20 bg-white px-3.5 py-2 text-xs font-extrabold text-[#0000CD] transition-colors hover:border-[#0000CD] hover:bg-[#0000CD] hover:text-white sm:min-h-[38px]"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#14181F]/14 bg-white px-2.5 text-xs font-medium text-[#1D4ED8] transition-[background-color,border-color,transform] duration-150 hover:border-[#1D4ED8]/40 hover:bg-[#1D4ED8]/5 active:scale-[0.98] sm:min-h-[38px]"
                   >
                     <span>Simular</span>
-                    <span aria-hidden="true">→</span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   </button>
                 </div>
               </article>
@@ -421,12 +408,12 @@ export function CatalogView() {
           })}
         </section>
       ) : (
-        <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-10 text-center shadow-[var(--shadow-apple)]">
-          <p className="text-base font-bold text-[#0A192F]">
-            No hay electrodomésticos que coincidan con “{query}”.
+        <section className="rounded-2xl border border-[#14181F]/8 bg-white p-10 text-center shadow-[var(--shadow-card)]">
+          <p className="text-base font-medium text-[#14181F]">
+            No hay electrodomésticos que coincidan con “{query}”
           </p>
-          <p className="mt-1.5 text-sm text-[#475569]">
-            Prueba con otra palabra o muestra todas las categorías.
+          <p className="mt-1.5 text-sm text-[#4E5563]">
+            Prueba con otro término o restablece los filtros
           </p>
           <button
             type="button"
@@ -435,7 +422,7 @@ export function CatalogView() {
               setSelectedCategory("all");
               setSortBy("default");
             }}
-            className="mt-5 inline-flex cursor-pointer items-center rounded-2xl bg-[#FFD700] px-5 py-2.5 text-sm font-extrabold text-[#0A192F]"
+            className="mt-5 inline-flex h-10 cursor-pointer items-center rounded-lg bg-[#14181F] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#14181F]/90"
           >
             Mostrar todo el catálogo
           </button>

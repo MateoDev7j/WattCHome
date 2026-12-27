@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/AppShell";
-import { InteractiveBackground } from "@/components/InteractiveBackground";
 import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "WattCHome · Watt Calc Home · Control inteligente del consumo eléctrico",
+  title: "WattCHome · Calculadora doméstica de consumo eléctrico",
   description:
     "Calcula, entiende y reduce el gasto eléctrico de los electrodomésticos de tu hogar u oficina en España con WattCHome.",
 };
@@ -26,11 +25,10 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
         />
       </head>
-      <body className="relative min-h-screen bg-[#FFFAF0] text-[#0A192F] antialiased selection:bg-[#ADD8E6]/60 selection:text-[#0A192F]">
-        <InteractiveBackground />
+      <body className="min-h-screen bg-[#F7F6F2] text-[#14181F] antialiased selection:bg-[#1D4ED8]/15 selection:text-[#14181F]">
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>

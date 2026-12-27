@@ -12,6 +12,7 @@
     "@gsap/react": "^2.1.2",
     "firebase": "^13.5.1",
     "gsap": "^3.15.1",
+    "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "next": "^15.2.0",
     "react": "^19.0.0",

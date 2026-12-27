@@ -2,6 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  Download,
+  FileText,
+  LogOut,
+  Minus,
+  Plus,
+  Zap,
+} from "lucide-react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
 import { BillsHistorySection } from "@/components/profile/BillsHistorySection";
 import { HomeAnalyticsCharts } from "@/components/profile/HomeAnalyticsCharts";
@@ -19,6 +29,8 @@ import {
   formatEuro,
   formatKwh,
   formatMinutesLabel,
+  formatPricePerKwh,
+  formatWatts,
   splitMinutes,
   type PeriodMode,
   type SavedAppliance,
@@ -59,10 +71,8 @@ export function MiHogarView() {
     logout,
   } = useAuth();
 
-  // Subnavegación en 4 pestañas limpias
   const [activeTab, setActiveTab] = useState<HomeTabId>("resumen");
 
-  // Estado del formulario de perfil
   const [nameInput, setNameInput] = useState(homeState.profile.name);
   const [spaceTypeInput, setSpaceTypeInput] = useState<SpaceType>(
     homeState.profile.spaceType
@@ -75,13 +85,9 @@ export function MiHogarView() {
   );
   const [profileSavedToast, setProfileSavedToast] = useState(false);
 
-  // Selector temporal
   const [period, setPeriod] = useState<PeriodMode>("mensual");
-
-  // Historial real de facturas (Luz y Agua)
   const [bills, setBills] = useState<MonthlyBill[]>([]);
 
-  // Desplegable de dispositivo personalizado
   const [customFormOpen, setCustomFormOpen] = useState(false);
   const [customName, setCustomName] = useState("");
   const [customCategory, setCustomCategory] =
@@ -111,7 +117,6 @@ export function MiHogarView() {
         setBills(nextBills);
       },
       () => {
-        // Si la colección está vacía o no existe todavía, mostramos estado vacío amable
         setBills([]);
       }
     );
@@ -290,84 +295,60 @@ export function MiHogarView() {
 
   return (
     <div className="space-y-6">
-      {/* Cabecera compacta + línea aclaratoria + Subnavegación en 4 pestañas */}
-      <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-7">
+      {/* Cabecera serena + Subnavegación en 4 pestañas */}
+      <section className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3.5 py-1 text-xs font-bold text-[#0A192F]">
-                Perfil / Mi Hogar
-              </span>
-              {user?.email ? (
-                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FFFAF0] px-3 py-1 text-xs font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {user.email}
-                </span>
-              ) : isGuest ? (
-                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FFD700]/35 px-3 py-1 text-xs font-bold text-[#0A192F]">
-                  Modo Invitado
-                </span>
-              ) : null}
-            </div>
-
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0A192F] sm:text-3xl">
+            <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#14181F] sm:text-3xl">
               {homeLoading ? "Cargando tu hogar..." : homeState.profile.name}
             </h1>
 
-            <p className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#FFFAF0] px-3 py-1.5 text-xs font-semibold text-[#475569] ring-1 ring-[#0A192F]/8">
-              <strong className="text-[#0000CD]">Haz tu primera prueba</strong>{" "}
-              = experimenta libremente ·{" "}
-              <strong className="text-[#0A192F]">Mi Hogar</strong> = tu casa
-              guardada
-            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#636A78]">
+              {user?.email ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
+                  <span>{user.email}</span>
+                </span>
+              ) : isGuest ? (
+                <span>Modo Invitado</span>
+              ) : null}
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">
+                {formatPricePerKwh(homeState.profile.pricePerKwh)}
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start">
-            <button
-              type="button"
-              onClick={() =>
-                downloadFamilySummaryReport({
-                  profile: homeState.profile,
-                  userEmail: user?.email,
-                  dailySummary,
-                  weeklySummary,
-                  monthlySummary,
-                  bills,
-                })
-              }
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#FFD700] px-4 py-2.5 text-xs font-extrabold text-[#0A192F] shadow-xs transition-transform hover:scale-[1.02] hover:brightness-95 sm:text-sm"
-            >
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                className="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path
-                  d="M6 3.5h6l3 3v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M11.5 3.5V7H15M7.5 10.5h5M7.5 13.5h3.5"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span>Descargar Resumen Familiar</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() =>
+              downloadFamilySummaryReport({
+                profile: homeState.profile,
+                userEmail: user?.email,
+                dailySummary,
+                weeklySummary,
+                monthlySummary,
+                bills,
+              })
+            }
+            className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-[#14181F]/14 bg-white px-4 text-sm font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F0EEE8] sm:self-auto"
+          >
+            <FileText
+              className="h-4 w-4 text-[#636A78]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span>Descargar resumen familiar</span>
+          </button>
         </div>
 
-        {/* Aviso amable en Modo Invitado */}
+        {/* Aviso limpio en Modo Invitado */}
         {isGuest && !user && (
-          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#0000CD]/20 bg-[#ADD8E6]/25 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-semibold leading-relaxed text-[#0A192F] sm:text-sm">
-              Estás explorando en <strong>Modo Invitado</strong>. Crea una
-              cuenta gratuita o entra con Google para guardar tus
-              electrodomésticos y facturas en la nube.
+          <div className="mt-5 flex flex-col gap-3 rounded-xl border border-[#14181F]/10 bg-[#F7F6F2] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-[#4E5563]">
+              Estás en <span className="font-medium text-[#14181F]">Modo Invitado</span>.
+              Crea una cuenta gratuita para guardar tus electrodomésticos y
+              facturas en la nube.
             </p>
             <button
               type="button"
@@ -376,7 +357,7 @@ export function MiHogarView() {
                   "Crea una cuenta gratuita o entra con Google para guardar tu hogar, tus aparatos y tu historial de facturas."
                 )
               }
-              className="shrink-0 cursor-pointer rounded-2xl bg-[#0000CD] px-4 py-2 text-xs font-extrabold text-white transition-opacity hover:opacity-95"
+              className="h-9 shrink-0 cursor-pointer rounded-lg bg-[#1D4ED8] px-3.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF]"
             >
               Crear cuenta gratis
             </button>
@@ -386,17 +367,17 @@ export function MiHogarView() {
         {syncError && (
           <p
             role="alert"
-            className="mt-4 rounded-2xl border border-[#FF2D20]/25 bg-[#FF2D20]/8 px-4 py-2.5 text-xs font-semibold text-[#FF2D20]"
+            className="mt-4 rounded-xl border border-[#CE2C24]/25 bg-[#CE2C24]/6 px-4 py-2.5 text-xs text-[#CE2C24]"
           >
             {syncError}
           </p>
         )}
 
-        {/* Subnavegación en 4 pestañas (área táctil >= 44px y limpio a 390px) */}
+        {/* Subnavegación en 4 pestañas */}
         <div
           role="tablist"
           aria-label="Secciones de Mi Hogar"
-          className="mt-6 grid grid-cols-2 gap-2 border-t border-[#0A192F]/8 pt-5 lg:grid-cols-4"
+          className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-[#F0EEE8] p-1 lg:grid-cols-4"
         >
           {HOME_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -414,21 +395,15 @@ export function MiHogarView() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2.5 text-xs font-extrabold transition-all sm:gap-2 sm:px-3.5 sm:text-sm ${
+                className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs transition-colors duration-150 sm:text-sm ${
                   isActive
-                    ? "bg-[#0000CD] text-white shadow-xs"
-                    : "bg-[#FFFAF0] text-[#0A192F] ring-1 ring-[#0A192F]/8 hover:bg-[#ADD8E6]/45"
+                    ? "bg-white font-medium text-[#14181F] shadow-[var(--shadow-card)]"
+                    : "font-normal text-[#4E5563] hover:text-[#14181F]"
                 }`}
               >
                 <span className="truncate">{tab.label}</span>
                 {badgeCount !== null && (
-                  <span
-                    className={`rounded-xl px-2 py-0.5 text-[11px] font-bold ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-[#ADD8E6]/60 text-[#0A192F]"
-                    }`}
-                  >
+                  <span className="font-mono text-xs tabular-nums text-[#636A78]">
                     {badgeCount}
                   </span>
                 )}
@@ -441,20 +416,20 @@ export function MiHogarView() {
       {/* PESTAÑA 1: RESUMEN Y SIMULADOR */}
       {activeTab === "resumen" && (
         <div className="space-y-6">
-          <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <section className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-extrabold tracking-tight text-[#0A192F] sm:text-2xl">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-xl font-medium tracking-[-0.015em] text-[#14181F]">
                     Resumen de consumo · {periodLabel}
                   </h2>
                   {summary.projectionBadge && (
-                    <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6] px-3 py-1 text-xs font-bold text-[#0A192F]">
+                    <span className="rounded-md bg-[#F0EEE8] px-2 py-0.5 text-xs text-[#4E5563]">
                       {summary.projectionBadge}
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-[#475569] sm:text-sm">
+                <p className="mt-1.5 text-sm text-[#4E5563]">
                   {summary.isProjection
                     ? `Llevas ${summary.elapsedDays} ${
                         summary.elapsedDays === 1 ? "día" : "días"
@@ -462,20 +437,18 @@ export function MiHogarView() {
                         summary.accumulatedKwh
                       )} · ${formatEuro(
                         summary.accumulatedCost
-                      )}). Mostramos la proyección completa de ${
-                        summary.targetDays
-                      } días según tu media diaria.`
-                    : `Cálculo real basado en ${homeState.appliances.length} electrodomésticos activos a ${homeState.profile.pricePerKwh.toFixed(
-                        2
-                      )} €/kWh.`}
+                      )}). Proyección estimada a ${summary.targetDays} días.`
+                    : `Cálculo real basado en ${homeState.appliances.length} electrodomésticos activos a ${formatPricePerKwh(
+                        homeState.profile.pricePerKwh
+                      )}.`}
                 </p>
               </div>
 
-              {/* Pestañas Diario / Semanal / Mensual */}
+              {/* Selector Diario / Semanal / Mensual */}
               <div
                 role="tablist"
                 aria-label="Selector temporal de cálculo"
-                className="inline-flex self-start rounded-2xl bg-[#FFFAF0] p-1.5 ring-1 ring-[#0A192F]/10 sm:self-auto"
+                className="inline-flex shrink-0 self-start rounded-xl bg-[#F0EEE8] p-1 sm:self-auto"
               >
                 {PERIOD_TABS.map((tab) => {
                   const active = period === tab.id;
@@ -486,10 +459,10 @@ export function MiHogarView() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setPeriod(tab.id)}
-                      className={`min-h-[44px] cursor-pointer rounded-xl px-4 py-2 text-xs font-bold transition-all sm:min-h-[36px] sm:text-sm ${
+                      className={`min-h-[38px] cursor-pointer rounded-lg px-3.5 text-xs transition-colors duration-150 sm:text-sm ${
                         active
-                          ? "bg-[#0000CD] text-white shadow-xs"
-                          : "text-[#0A192F]/75 hover:bg-white hover:text-[#0A192F]"
+                          ? "bg-white font-medium text-[#14181F] shadow-[var(--shadow-card)]"
+                          : "font-normal text-[#4E5563] hover:text-[#14181F]"
                       }`}
                     >
                       {tab.label}
@@ -499,78 +472,78 @@ export function MiHogarView() {
               </div>
             </div>
 
-            {/* Tarjetas resumen */}
+            {/* 3 KPIs con ritmo equilibrado */}
             <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
-              {/* Gasto Total (€) */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#0000CD] to-[#0A192F] p-6 text-white shadow-sm lg:col-span-4">
-                <span className="text-xs font-semibold text-[#ADD8E6]">
-                  {summary.isProjection ? "Gasto proyectado" : "Gasto total"} (
-                  {period})
-                </span>
-                <p className="mt-2 text-4xl font-extrabold tracking-tight text-[#FFD700]">
-                  {formatEuro(summary.totalCost)}
-                </p>
-                <div className="mt-4 space-y-1 border-t border-white/15 pt-3 text-xs text-[#ADD8E6]">
-                  <p>
-                    Stand-by incluido:{" "}
-                    <strong className="text-white">
+              {/* Visor de gasto total */}
+              <div className="flex flex-col justify-between rounded-xl bg-[#14181F] p-5 text-[#F7F6F2] lg:col-span-4">
+                <div>
+                  <span className="text-xs text-[#9CA3AF]">
+                    {summary.isProjection ? "Gasto proyectado" : "Gasto total"} (
+                    {period})
+                  </span>
+                  <p className="mt-2 font-mono text-3xl font-medium tracking-[-0.02em] tabular-nums text-[#F7F6F2] sm:text-4xl">
+                    {formatEuro(summary.totalCost)}
+                  </p>
+                </div>
+                <div className="mt-4 space-y-1 border-t border-white/10 pt-3 font-mono text-xs tabular-nums text-[#9CA3AF]">
+                  <p className="flex items-center justify-between gap-2">
+                    <span>Stand-by incluido</span>
+                    <span className="text-[#F59E0B]">
                       {formatEuro(summary.totalStandbyCost)}
-                    </strong>
+                    </span>
                   </p>
                   {summary.isProjection && (
-                    <p>
-                      Acumulado real ({summary.accumulatedDays} d):{" "}
-                      <strong className="text-white">
+                    <p className="flex items-center justify-between gap-2">
+                      <span>Acumulado ({summary.accumulatedDays} d)</span>
+                      <span className="text-[#F7F6F2]">
                         {formatEuro(summary.accumulatedCost)}
-                      </strong>
+                      </span>
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Consumo Total (kWh) */}
-              <div className="flex flex-col justify-between rounded-3xl border border-[#0A192F]/8 bg-[#FFFAF0] p-6 lg:col-span-3">
+              {/* Consumo total kWh */}
+              <div className="flex flex-col justify-between rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5 lg:col-span-3">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                  <span className="text-xs text-[#636A78]">
                     {summary.isProjection
                       ? "Consumo proyectado"
                       : "Consumo total"}
                   </span>
-                  <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#0A192F]">
+                  <p className="mt-2 font-mono text-3xl font-medium tracking-[-0.02em] tabular-nums text-[#14181F]">
                     {formatKwh(summary.totalKwh)}
                   </p>
                 </div>
-                <div className="mt-4 space-y-1 border-t border-[#0A192F]/8 pt-3 text-xs text-[#475569]">
-                  <p>
-                    Uso activo:{" "}
-                    <strong className="text-[#0A192F]">
-                      {formatKwh(summary.totalActiveKwh)}
-                    </strong>
+                <div className="mt-4 space-y-1 border-t border-[#14181F]/8 pt-3 font-mono text-xs tabular-nums text-[#4E5563]">
+                  <p className="flex justify-between gap-2">
+                    <span className="font-sans text-[#636A78]">Uso activo</span>
+                    <span>{formatKwh(summary.totalActiveKwh)}</span>
                   </p>
-                  <p>
-                    En stand-by:{" "}
-                    <strong className="text-[#0000CD]">
+                  <p className="flex justify-between gap-2">
+                    <span className="font-sans text-[#636A78]">Stand-by</span>
+                    <span className="text-[#B45309]">
                       {formatKwh(summary.totalStandbyKwh)}
-                    </strong>
+                    </span>
                   </p>
-                  <p>
-                    Media diaria:{" "}
-                    <strong className="text-[#0A192F]">
-                      {formatKwh(summary.dailyAvgKwh)}
-                    </strong>
+                  <p className="flex justify-between gap-2">
+                    <span className="font-sans text-[#636A78]">Media diaria</span>
+                    <span>{formatKwh(summary.dailyAvgKwh)}</span>
                   </p>
                 </div>
               </div>
 
-              {/* Top 3 electrodomésticos que más gastan */}
-              <div className="rounded-3xl border border-[#0A192F]/8 bg-[#FFFAF0] p-6 lg:col-span-5">
+              {/* Top 3 consumidores (sin badge rojo falso cuando está vacío) */}
+              <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5 lg:col-span-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                  <span className="text-xs font-medium text-[#4E5563]">
                     Top 3 que más gastan
                   </span>
-                  <span className="rounded-xl bg-[#FF2D20] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                    Alto consumo
-                  </span>
+                  {summary.topConsumers.length > 0 && (
+                    <span className="rounded-md bg-[#CE2C24]/10 px-1.5 py-0.5 text-[11px] font-medium text-[#CE2C24]">
+                      Mayor impacto
+                    </span>
+                  )}
                 </div>
 
                 {summary.topConsumers.length > 0 ? (
@@ -578,23 +551,25 @@ export function MiHogarView() {
                     {summary.topConsumers.map((entry, idx) => (
                       <li key={entry.appliance.id} className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="truncate font-extrabold text-[#0A192F]">
-                            <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0000CD] text-[10px] font-bold text-white">
-                              {idx + 1}
+                          <span className="truncate font-medium text-[#14181F]">
+                            <span className="mr-2 font-mono text-[#636A78]">
+                              0{idx + 1}
                             </span>
                             {entry.appliance.name}
                             {entry.appliance.quantity > 1
                               ? ` ×${entry.appliance.quantity}`
                               : ""}
                           </span>
-                          <span className="shrink-0 font-bold text-[#0000CD]">
+                          <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#4E5563]">
                             {formatEuro(entry.periodCost)} (
                             {Math.round(entry.sharePercent)} %)
                           </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#ADD8E6]/40">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E2D9]">
                           <div
-                            className="h-full rounded-full bg-[#0000CD] transition-all duration-300"
+                            className={`h-full rounded-full transition-[width] duration-300 ${
+                              idx === 0 ? "bg-[#1D4ED8]" : "bg-[#9CA3AF]"
+                            }`}
                             style={{
                               width: `${Math.max(5, Math.round(entry.sharePercent))}%`,
                             }}
@@ -605,17 +580,18 @@ export function MiHogarView() {
                   </ul>
                 ) : (
                   <div className="mt-4 space-y-3">
-                    <p className="text-xs leading-relaxed text-[#475569]">
+                    <p className="text-xs leading-relaxed text-[#4E5563]">
                       Añade tus primeros electrodomésticos desde el catálogo o
-                      crea uno personalizado para ver qué aparatos pesan más en
-                      tu consumo.
+                      crea uno personalizado para identificar cuáles pesan más
+                      en tu recibo.
                     </p>
                     <button
                       type="button"
                       onClick={() => setActiveTab("aparatos")}
-                      className="cursor-pointer rounded-xl bg-[#FFD700] px-3.5 py-2 text-xs font-extrabold text-[#0A192F]"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#14181F] px-3.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#14181F]/90"
                     >
-                      Ir a Mis Aparatos →
+                      <span>Ir a Mis Aparatos</span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
                 )}
@@ -623,13 +599,11 @@ export function MiHogarView() {
             </div>
           </section>
 
-          {/* Gráficas de categorías (100 % exacto) y proyección */}
           <HomeAnalyticsCharts
             periodSummary={summary}
             monthlySummary={monthlySummary}
           />
 
-          {/* Simulador "¿Y si...?" */}
           <WhatIfSimulator
             appliances={homeState.appliances}
             profile={homeState.profile}
@@ -642,60 +616,57 @@ export function MiHogarView() {
       {activeTab === "aparatos" && (
         <section
           id="mis-aparatos"
-          className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8"
+          className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight text-[#0A192F] sm:text-2xl">
-                Mis electrodomésticos guardados ({homeState.appliances.length})
+              <h2 className="text-xl font-medium tracking-[-0.015em] text-[#14181F]">
+                Mis electrodomésticos guardados{" "}
+                <span className="font-mono text-base tabular-nums text-[#636A78]">
+                  ({homeState.appliances.length})
+                </span>
               </h2>
-              <p className="mt-1 text-sm text-[#475569]">
-                Ajusta unidades, horas y minutos diarios, días a la semana o
-                stand-by; todo se actualiza al instante.
+              <p className="mt-1 text-sm text-[#4E5563]">
+                Ajusta unidades, horas diarias, días a la semana o stand-by; el
+                resumen se recalcula al instante
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setCustomFormOpen((prev) => !prev)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-[#FFD700] px-4 py-2.5 text-xs font-extrabold text-[#0A192F] shadow-xs transition-transform duration-200 hover:scale-[1.02] sm:text-sm"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF] sm:text-sm"
               >
+                <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>
-                  {customFormOpen
-                    ? "Cerrar formulario"
-                    : "+ Crear personalizado"}
+                  {customFormOpen ? "Cerrar formulario" : "Crear personalizado"}
                 </span>
               </button>
               <Link
                 href="/catalogo"
-                className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/55 px-4 py-2.5 text-xs font-bold text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/85 sm:text-sm"
+                className="inline-flex h-10 items-center rounded-lg border border-[#14181F]/14 bg-white px-4 text-xs font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F0EEE8] sm:text-sm"
               >
-                + Añadir del catálogo
+                Añadir del catálogo
               </Link>
             </div>
           </div>
 
-          {/* Formulario desplegable para crear electrodoméstico personalizado */}
+          {/* Formulario personalizado */}
           {customFormOpen && (
             <form
               onSubmit={handleCreateCustom}
-              className="mt-6 rounded-3xl border border-[#ADD8E6] bg-[#FFFAF0] p-5 sm:p-6"
+              className="mt-6 rounded-xl border border-[#14181F]/10 bg-[#F7F6F2] p-5"
             >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-extrabold text-[#0A192F]">
-                  Nuevo electrodoméstico personalizado
-                </h3>
-                <span className="rounded-xl bg-[#ADD8E6]/65 px-2.5 py-0.5 text-xs font-bold text-[#0A192F]">
-                  A medida
-                </span>
-              </div>
+              <h3 className="text-sm font-medium text-[#14181F]">
+                Nuevo electrodoméstico personalizado
+              </h3>
 
               <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
                 <div className="lg:col-span-4">
                   <label
                     htmlFor="custom-name"
-                    className="mb-1 block text-xs font-bold text-[#475569]"
+                    className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                   >
                     Nombre del aparato
                   </label>
@@ -704,15 +675,15 @@ export function MiHogarView() {
                     type="text"
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    placeholder="Ej. Vinoteca, Depuradora piscina..."
-                    className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0A192F] outline-none focus:border-[#0000CD]"
+                    placeholder="Vinoteca, depuradora..."
+                    className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 text-sm text-[#14181F] outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
 
                 <div className="lg:col-span-3">
                   <label
                     htmlFor="custom-category"
-                    className="mb-1 block text-xs font-bold text-[#475569]"
+                    className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                   >
                     Categoría
                   </label>
@@ -722,7 +693,7 @@ export function MiHogarView() {
                     onChange={(e) =>
                       setCustomCategory(e.target.value as ApplianceCategory)
                     }
-                    className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0A192F] outline-none focus:border-[#0000CD]"
+                    className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 text-sm text-[#14181F] outline-none focus:border-[#1D4ED8]"
                   >
                     {APPLIANCE_CATEGORIES.map((category) => (
                       <option key={category.id} value={category.id}>
@@ -735,7 +706,7 @@ export function MiHogarView() {
                 <div className="lg:col-span-2">
                   <label
                     htmlFor="custom-watts"
-                    className="mb-1 block text-xs font-bold text-[#475569]"
+                    className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                   >
                     Potencia (W)
                   </label>
@@ -746,12 +717,12 @@ export function MiHogarView() {
                     max={15000}
                     value={customWatts}
                     onChange={(e) => setCustomWatts(e.target.value)}
-                    className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3.5 py-2.5 text-sm font-bold text-[#0000CD] outline-none focus:border-[#0000CD]"
+                    className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
 
                 <div className="lg:col-span-3">
-                  <span className="mb-1 block text-xs font-bold text-[#475569]">
+                  <span className="mb-1.5 block text-xs font-medium text-[#4E5563]">
                     Uso diario (h / min)
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -763,7 +734,7 @@ export function MiHogarView() {
                       onChange={(e) => setCustomHours(e.target.value)}
                       aria-label="Horas diarias"
                       placeholder="Horas"
-                      className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3 py-2.5 text-sm font-bold text-[#0A192F] outline-none focus:border-[#0000CD]"
+                      className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] outline-none focus:border-[#1D4ED8]"
                     />
                     <input
                       type="number"
@@ -773,7 +744,7 @@ export function MiHogarView() {
                       onChange={(e) => setCustomMinutes(e.target.value)}
                       aria-label="Minutos diarios"
                       placeholder="Min"
-                      className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3 py-2.5 text-sm font-bold text-[#0A192F] outline-none focus:border-[#0000CD]"
+                      className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] outline-none focus:border-[#1D4ED8]"
                     />
                   </div>
                 </div>
@@ -781,7 +752,7 @@ export function MiHogarView() {
                 <div className="lg:col-span-3">
                   <label
                     htmlFor="custom-standby"
-                    className="mb-1 block text-xs font-bold text-[#475569]"
+                    className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                   >
                     Stand-by opcional (W)
                   </label>
@@ -793,16 +764,19 @@ export function MiHogarView() {
                     step={0.5}
                     value={customStandbyWatts}
                     onChange={(e) => setCustomStandbyWatts(e.target.value)}
-                    className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0A192F] outline-none focus:border-[#0000CD]"
+                    className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
 
                 <div className="lg:col-span-4">
                   <label
                     htmlFor="custom-days"
-                    className="mb-1 block text-xs font-bold text-[#475569]"
+                    className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                   >
-                    Días de uso a la semana: {customDaysPerWeek} d/sem
+                    Días a la semana:{" "}
+                    <span className="font-mono text-[#14181F]">
+                      {customDaysPerWeek} d/sem
+                    </span>
                   </label>
                   <input
                     id="custom-days"
@@ -813,7 +787,7 @@ export function MiHogarView() {
                     onChange={(e) =>
                       setCustomDaysPerWeek(Number(e.target.value))
                     }
-                    className="mt-2 w-full accent-[#0000CD]"
+                    className="mt-2 w-full accent-[#1D4ED8]"
                   />
                 </div>
 
@@ -824,13 +798,13 @@ export function MiHogarView() {
                       setCustomFormOpen(false);
                       setCustomError(null);
                     }}
-                    className="cursor-pointer rounded-2xl bg-white px-4 py-2.5 text-xs font-bold text-[#475569] ring-1 ring-[#0A192F]/10"
+                    className="h-10 cursor-pointer rounded-lg border border-[#14181F]/14 bg-white px-4 text-xs font-medium text-[#4E5563] hover:bg-[#F0EEE8]"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="cursor-pointer rounded-2xl bg-[#FFD700] px-5 py-2.5 text-xs font-extrabold text-[#0A192F] shadow-xs transition-transform hover:scale-[1.02] sm:text-sm"
+                    className="h-10 cursor-pointer rounded-lg bg-[#1D4ED8] px-5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF] sm:text-sm"
                   >
                     Guardar aparato
                   </button>
@@ -838,14 +812,14 @@ export function MiHogarView() {
               </div>
 
               {customError && (
-                <p className="mt-3 text-xs font-bold text-[#FF2D20]">
+                <p className="mt-3 text-xs font-medium text-[#CE2C24]">
                   {customError}
                 </p>
               )}
             </form>
           )}
 
-          {/* Listado de electrodomésticos guardados */}
+          {/* Listado de aparatos */}
           {homeState.appliances.length > 0 ? (
             <ul className="mt-6 space-y-4">
               {homeState.appliances.map((item) => {
@@ -855,7 +829,7 @@ export function MiHogarView() {
                 return (
                   <li
                     key={item.id}
-                    className="rounded-3xl border border-[#0A192F]/8 bg-[#FFFAF0]/80 p-4 sm:p-5"
+                    className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-4 sm:p-5"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3.5">
@@ -868,58 +842,44 @@ export function MiHogarView() {
                             className="shrink-0"
                           />
                         ) : (
-                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#ADD8E6]/45 text-[#0000CD] ring-1 ring-[#0A192F]/8">
-                            <svg
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              className="h-7 w-7"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M13 3 6.5 13H12l-1 8 6.5-10H12l1-8Z"
-                                fill="#FFD700"
-                                stroke="#0000CD"
-                                strokeWidth="1.8"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#F0EEE8] text-[#4E5563] ring-1 ring-[#14181F]/8">
+                            <Zap className="h-5 w-5" strokeWidth={1.5} />
                           </div>
                         )}
 
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-extrabold text-[#0A192F]">
+                            <h3 className="text-base font-medium text-[#14181F]">
                               {item.name}
                             </h3>
-                            <span className="rounded-xl bg-[#ADD8E6]/65 px-2.5 py-0.5 text-[11px] font-bold text-[#0A192F]">
+                            <span className="text-xs text-[#636A78]">
                               {item.categoryLabel}
                             </span>
                             {item.isCustom && (
-                              <span className="rounded-xl bg-[#FFD700]/45 px-2.5 py-0.5 text-[11px] font-bold text-[#0A192F]">
+                              <span className="rounded-md bg-[#F0EEE8] px-1.5 py-0.5 text-[11px] text-[#4E5563]">
                                 Personalizado
                               </span>
                             )}
                             {(metrics?.sharePercent ?? 0) >= 30 && (
-                              <span className="rounded-xl bg-[#FF2D20] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                              <span className="rounded-md bg-[#CE2C24]/10 px-1.5 py-0.5 text-[11px] font-medium text-[#CE2C24]">
                                 Alto consumo
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-xs text-[#475569]">
-                            {item.watts} W ·{" "}
+                          <p className="mt-1 font-mono text-xs tabular-nums text-[#636A78]">
+                            {formatWatts(item.watts)} ·{" "}
                             {formatMinutesLabel(item.dailyMinutes)} ·{" "}
-                            {item.daysPerWeek} d/semana
+                            {item.daysPerWeek} d/sem
                           </p>
                         </div>
                       </div>
 
-                      {/* Coste y consumo individual + eliminar */}
-                      <div className="flex items-center justify-between gap-4 sm:justify-end">
-                        <div className="text-left sm:text-right">
-                          <span className="block text-base font-extrabold text-[#0000CD]">
+                      <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+                        <div className="whitespace-nowrap text-left sm:text-right">
+                          <span className="block font-mono text-base font-medium tabular-nums text-[#1D4ED8]">
                             {formatEuro(metrics?.periodCost ?? 0)}
                           </span>
-                          <span className="block text-xs font-semibold text-[#475569]">
+                          <span className="block font-mono text-xs tabular-nums text-[#636A78]">
                             {formatKwh(metrics?.periodKwh ?? 0)} ({period})
                           </span>
                         </div>
@@ -927,21 +887,20 @@ export function MiHogarView() {
                         <button
                           type="button"
                           onClick={() => removeAppliance(item.id)}
-                          className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#475569] ring-1 ring-[#0A192F]/10 transition-colors hover:bg-[#FF2D20]/10 hover:text-[#FF2D20]"
+                          className="h-9 cursor-pointer rounded-lg border border-[#14181F]/12 bg-white px-3 text-xs font-medium text-[#4E5563] transition-colors duration-150 hover:border-[#CE2C24]/30 hover:text-[#CE2C24]"
                         >
                           Eliminar
                         </button>
                       </div>
                     </div>
 
-                    {/* Controles de hábitos de uso */}
-                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#0A192F]/8 pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                      {/* Unidades */}
-                      <div className="flex items-center justify-between rounded-2xl bg-white px-3.5 py-2.5 ring-1 ring-[#0A192F]/8">
-                        <span className="text-xs font-bold text-[#475569]">
+                    {/* Controles */}
+                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#14181F]/8 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="flex items-center justify-between rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-[#14181F]/8">
+                        <span className="text-xs font-medium text-[#4E5563]">
                           Unidades
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() =>
@@ -951,11 +910,11 @@ export function MiHogarView() {
                               }))
                             }
                             aria-label={`Reducir unidades de ${item.name}`}
-                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/50 sm:h-8 sm:w-8 sm:text-sm"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                           >
-                            −
+                            <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
-                          <span className="min-w-5 text-center text-sm font-extrabold text-[#0A192F]">
+                          <span className="min-w-6 text-center font-mono text-sm font-medium tabular-nums text-[#14181F]">
                             {item.quantity}
                           </span>
                           <button
@@ -967,16 +926,15 @@ export function MiHogarView() {
                               }))
                             }
                             aria-label={`Aumentar unidades de ${item.name}`}
-                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-[#FFFAF0] text-base font-bold text-[#0A192F] hover:bg-[#ADD8E6]/50 sm:h-8 sm:w-8 sm:text-sm"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-[#F0EEE8] text-[#14181F] hover:bg-[#E5E2D9] sm:h-8 sm:w-8"
                           >
-                            +
+                            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
                       </div>
 
-                      {/* Horas y minutos diarios */}
-                      <div className="flex items-center justify-between gap-2 rounded-2xl bg-white px-3.5 py-2.5 ring-1 ring-[#0A192F]/8">
-                        <span className="text-xs font-bold text-[#475569]">
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-[#14181F]/8">
+                        <span className="text-xs font-medium text-[#4E5563]">
                           Uso / día
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -1001,11 +959,9 @@ export function MiHogarView() {
                                 dailyMinutes: nextTotal,
                               }));
                             }}
-                            className="w-11 rounded-xl bg-[#FFFAF0] py-1 text-center text-xs font-extrabold text-[#0A192F] outline-none ring-1 ring-[#0A192F]/8 focus:ring-[#0000CD]"
+                            className="h-8 w-11 rounded-md border border-[#14181F]/12 bg-[#F7F6F2] text-center font-mono text-xs font-medium tabular-nums text-[#14181F] outline-none focus:border-[#1D4ED8]"
                           />
-                          <span className="text-[11px] font-bold text-[#475569]">
-                            h
-                          </span>
+                          <span className="text-xs text-[#636A78]">h</span>
                           <input
                             type="number"
                             min={0}
@@ -1028,17 +984,14 @@ export function MiHogarView() {
                                 dailyMinutes: nextTotal,
                               }));
                             }}
-                            className="w-11 rounded-xl bg-[#FFFAF0] py-1 text-center text-xs font-extrabold text-[#0A192F] outline-none ring-1 ring-[#0A192F]/8 focus:ring-[#0000CD]"
+                            className="h-8 w-11 rounded-md border border-[#14181F]/12 bg-[#F7F6F2] text-center font-mono text-xs font-medium tabular-nums text-[#14181F] outline-none focus:border-[#1D4ED8]"
                           />
-                          <span className="text-[11px] font-bold text-[#475569]">
-                            min
-                          </span>
+                          <span className="text-xs text-[#636A78]">min</span>
                         </div>
                       </div>
 
-                      {/* Días a la semana */}
-                      <div className="flex flex-col gap-2 rounded-2xl bg-white px-3.5 py-2.5 ring-1 ring-[#0A192F]/8 sm:flex-row sm:items-center sm:justify-between">
-                        <span className="text-xs font-bold text-[#475569]">
+                      <div className="flex flex-col gap-2 rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-[#14181F]/8 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-xs font-medium text-[#4E5563]">
                           Días / sem
                         </span>
                         <div className="grid grid-cols-7 gap-1">
@@ -1053,10 +1006,10 @@ export function MiHogarView() {
                                 }))
                               }
                               aria-label={`${day} días por semana para ${item.name}`}
-                              className={`flex min-h-[40px] cursor-pointer items-center justify-center rounded-lg text-xs font-bold transition-colors sm:h-7 sm:min-h-0 sm:w-6 sm:text-[11px] ${
+                              className={`flex min-h-[36px] cursor-pointer items-center justify-center rounded-md font-mono text-xs transition-colors duration-150 sm:h-7 sm:min-h-0 sm:w-6 ${
                                 item.daysPerWeek === day
-                                  ? "bg-[#0000CD] text-white"
-                                  : "bg-[#FFFAF0] text-[#475569] hover:bg-[#ADD8E6]/50"
+                                  ? "bg-[#1D4ED8] font-medium text-white"
+                                  : "bg-[#F0EEE8] text-[#4E5563] hover:text-[#14181F]"
                               }`}
                             >
                               {day}
@@ -1065,14 +1018,13 @@ export function MiHogarView() {
                         </div>
                       </div>
 
-                      {/* Activar / desactivar stand-by */}
-                      <div className="flex items-center justify-between rounded-2xl bg-white px-3.5 py-2.5 ring-1 ring-[#0A192F]/8">
+                      <div className="flex items-center justify-between rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-[#14181F]/8">
                         <div>
-                          <span className="block text-xs font-bold text-[#475569]">
+                          <span className="block text-xs font-medium text-[#4E5563]">
                             Stand-by
                           </span>
-                          <span className="block text-[11px] text-[#475569]">
-                            {item.standbyWatts} W en espera
+                          <span className="block font-mono text-[11px] tabular-nums text-[#636A78]">
+                            {formatWatts(item.standbyWatts)} en espera
                           </span>
                         </div>
                         <button
@@ -1086,14 +1038,14 @@ export function MiHogarView() {
                               includeStandby: !prev.includeStandby,
                             }))
                           }
-                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-150 ${
                             item.includeStandby
-                              ? "bg-[#0000CD]"
-                              : "bg-[#0A192F]/20"
+                              ? "bg-[#1D4ED8]"
+                              : "bg-[#14181F]/20"
                           }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                            className={`inline-block h-4 w-4 rounded-full bg-white transition-transform duration-150 ${
                               item.includeStandby
                                 ? "translate-x-6"
                                 : "translate-x-1"
@@ -1107,26 +1059,26 @@ export function MiHogarView() {
               })}
             </ul>
           ) : (
-            <div className="mt-6 rounded-3xl border border-dashed border-[#0A192F]/15 bg-[#FFFAF0]/75 p-8 text-center sm:p-10">
-              <h3 className="text-base font-extrabold text-[#0A192F]">
-                Todavía no tienes electrodomésticos guardados en Mi Hogar
+            <div className="mt-6 rounded-xl border border-dashed border-[#14181F]/16 bg-[#F7F6F2] p-8 text-center sm:p-10">
+              <h3 className="text-base font-medium text-[#14181F]">
+                Todavía no tienes electrodomésticos guardados
               </h3>
-              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#475569] sm:text-sm">
-                Añade aparatos desde el Catálogo, guarda tu simulación desde Haz
-                tu primera prueba o crea un dispositivo personalizado.
+              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#4E5563] sm:text-sm">
+                Añade aparatos desde el catálogo, guarda tu simulación o crea un
+                dispositivo personalizado
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href="/catalogo"
-                  className="inline-flex items-center rounded-2xl bg-[#FFD700] px-5 py-2.5 text-sm font-extrabold text-[#0A192F] shadow-xs transition-transform hover:scale-[1.02]"
+                  className="inline-flex h-10 items-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF]"
                 >
                   Explorar catálogo
                 </Link>
                 <Link
                   href="/primera-prueba"
-                  className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-5 py-2.5 text-sm font-bold text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/90"
+                  className="inline-flex h-10 items-center rounded-lg border border-[#14181F]/14 bg-white px-4 text-sm font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F0EEE8]"
                 >
-                  Ir a Primera prueba
+                  Ir al simulador
                 </Link>
               </div>
             </div>
@@ -1151,73 +1103,65 @@ export function MiHogarView() {
       {/* PESTAÑA 4: PERFIL Y TARIFA */}
       {activeTab === "perfil" && (
         <div className="space-y-6">
-          {/* Explicación sencilla de tarifa fija vs. tramos horarios */}
-          <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
-            <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3 py-1 text-xs font-bold text-[#0A192F]">
-              Guía rápida de tarifa eléctrica
-            </span>
-            <h2 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#0A192F] sm:text-2xl">
+          <section className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <h2 className="text-xl font-medium tracking-[-0.015em] text-[#14181F]">
               ¿Qué precio por kWh debo poner?
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
-              Puedes encontrarlo en tu última factura en el apartado{" "}
-              <strong className="text-[#0A192F]">Energía consumida</strong>.
-              Elige según tu contrato:
+            <p className="mt-1 text-sm text-[#4E5563]">
+              Puedes consultarlo en tu última factura dentro del apartado{" "}
+              <span className="font-medium text-[#14181F]">
+                Energía consumida
+              </span>
             </p>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-[#0A192F]/8 bg-[#FFFAF0] p-4">
-                <span className="inline-flex rounded-xl bg-[#0000CD] px-2.5 py-0.5 text-[11px] font-bold text-white">
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-4">
+                <span className="text-sm font-medium text-[#14181F]">
                   Tarifa fija (24 h igual)
                 </span>
-                <p className="mt-2 text-xs leading-relaxed text-[#475569]">
-                  Pagas el mismo precio a cualquier hora del día. Introduce
-                  directamente el precio que aparece en tu contrato (lo habitual
-                  en España ronda entre{" "}
-                  <strong className="text-[#0A192F]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#4E5563]">
+                  Pagas el mismo precio a cualquier hora. Introduce el importe
+                  de tu contrato; en España suele situarse entre{" "}
+                  <span className="font-mono font-medium text-[#14181F]">
                     0,12 € y 0,18 €/kWh
-                  </strong>
-                  ).
+                  </span>
+                  .
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#0A192F]/8 bg-[#FFFAF0] p-4">
-                <span className="inline-flex rounded-xl bg-[#FFD700] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A192F]">
+              <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-4">
+                <span className="text-sm font-medium text-[#14181F]">
                   Tarifa por tramos (PVPC o discriminación)
                 </span>
-                <p className="mt-2 text-xs leading-relaxed text-[#475569]">
-                  El precio cambia entre horas{" "}
-                  <strong className="text-[#0A192F]">valle</strong> (madrugada y
-                  fines de semana, más baratas),{" "}
-                  <strong className="text-[#0A192F]">llano</strong> y{" "}
-                  <strong className="text-[#0A192F]">punta</strong>. Usa un
-                  precio medio aproximado (ej.{" "}
-                  <strong className="text-[#0A192F]">0,15 €/kWh</strong>) para
-                  estimaciones realistas.
+                <p className="mt-1.5 text-xs leading-relaxed text-[#4E5563]">
+                  El precio varía entre horas valle, llano y punta. Usa un
+                  precio medio aproximado (por ejemplo{" "}
+                  <span className="font-mono font-medium text-[#14181F]">
+                    0,15 €/kWh
+                  </span>
+                  ) para obtener estimaciones equilibradas.
                 </p>
               </div>
             </div>
           </section>
 
-          {/* Edición de datos del hogar y tarifa */}
-          <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
-            <h2 className="text-xl font-extrabold tracking-tight text-[#0A192F] sm:text-2xl">
+          <section className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <h2 className="text-xl font-medium tracking-[-0.015em] text-[#14181F]">
               Datos de tu hogar y tarifa
             </h2>
-            <p className="mt-1 text-xs text-[#475569] sm:text-sm">
-              Estos valores se utilizan en todos los cálculos del catálogo y de
-              tu panel de consumo.
+            <p className="mt-1 text-sm text-[#4E5563]">
+              Estos valores se aplican en todos los cálculos del catálogo y tu
+              panel de consumo
             </p>
 
             <form
               onSubmit={handleSaveProfile}
               className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end"
             >
-              {/* Nombre */}
               <div className="md:col-span-3">
                 <label
                   htmlFor="profile-name"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                  className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                 >
                   Nombre del hogar
                 </label>
@@ -1226,47 +1170,45 @@ export function MiHogarView() {
                   type="text"
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  placeholder="Ej. Casa de Laura"
-                  className="w-full rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0]/85 px-4 py-3 text-sm font-semibold text-[#0A192F] outline-none transition-colors focus:border-[#0000CD] focus:bg-white"
+                  placeholder="Casa de Laura"
+                  className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-[#F7F6F2] px-3.5 text-sm text-[#14181F] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:bg-white"
                 />
               </div>
 
-              {/* Tipo de espacio */}
               <div className="md:col-span-3">
-                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#475569]">
+                <span className="mb-1.5 block text-xs font-medium text-[#4E5563]">
                   Tipo de espacio
                 </span>
-                <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#FFFAF0] p-1 ring-1 ring-[#0A192F]/10">
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F0EEE8] p-1">
                   <button
                     type="button"
                     onClick={() => setSpaceTypeInput("vivienda")}
-                    className={`cursor-pointer rounded-xl px-2.5 py-2 text-xs font-bold transition-all ${
+                    className={`h-9 cursor-pointer rounded-lg px-2 text-xs transition-colors duration-150 ${
                       spaceTypeInput === "vivienda"
-                        ? "bg-[#0000CD] text-white shadow-xs"
-                        : "text-[#0A192F]/80 hover:bg-white"
+                        ? "bg-white font-medium text-[#14181F] shadow-[var(--shadow-card)]"
+                        : "text-[#4E5563] hover:text-[#14181F]"
                     }`}
                   >
-                    Vivienda familiar
+                    Vivienda
                   </button>
                   <button
                     type="button"
                     onClick={() => setSpaceTypeInput("oficina")}
-                    className={`cursor-pointer rounded-xl px-2.5 py-2 text-xs font-bold transition-all ${
+                    className={`h-9 cursor-pointer rounded-lg px-2 text-xs transition-colors duration-150 ${
                       spaceTypeInput === "oficina"
-                        ? "bg-[#0000CD] text-white shadow-xs"
-                        : "text-[#0A192F]/80 hover:bg-white"
+                        ? "bg-white font-medium text-[#14181F] shadow-[var(--shadow-card)]"
+                        : "text-[#4E5563] hover:text-[#14181F]"
                     }`}
                   >
-                    Pequeña oficina
+                    Oficina
                   </button>
                 </div>
               </div>
 
-              {/* Precio kWh */}
               <div className="md:col-span-2">
                 <label
                   htmlFor="profile-price"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                  className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                 >
                   Tarifa (€/kWh)
                 </label>
@@ -1278,15 +1220,14 @@ export function MiHogarView() {
                   step={0.01}
                   value={priceInput}
                   onChange={(e) => setPriceInput(e.target.value)}
-                  className="w-full rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0]/85 px-4 py-3 text-sm font-bold text-[#0000CD] outline-none transition-colors focus:border-[#0000CD] focus:bg-white"
+                  className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-[#F7F6F2] px-3.5 font-mono text-sm font-medium tabular-nums text-[#14181F] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:bg-white"
                 />
               </div>
 
-              {/* Fecha inicio registro */}
               <div className="md:col-span-2">
                 <label
                   htmlFor="profile-start-date"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#475569]"
+                  className="mb-1.5 block text-xs font-medium text-[#4E5563]"
                 >
                   Inicio registro
                 </label>
@@ -1295,15 +1236,14 @@ export function MiHogarView() {
                   type="date"
                   value={startDateInput}
                   onChange={(e) => setStartDateInput(e.target.value)}
-                  className="w-full rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0]/85 px-3 py-3 text-xs font-semibold text-[#0A192F] outline-none transition-colors focus:border-[#0000CD] focus:bg-white"
+                  className="h-11 w-full rounded-lg border border-[#14181F]/14 bg-[#F7F6F2] px-3 font-mono text-xs text-[#14181F] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:bg-white"
                 />
               </div>
 
-              {/* Botón Guardar configuración */}
               <div className="md:col-span-2">
                 <button
                   type="submit"
-                  className="w-full cursor-pointer rounded-2xl bg-[#FFD700] px-4 py-3 text-sm font-extrabold text-[#0A192F] shadow-xs transition-transform duration-200 hover:scale-[1.02] hover:brightness-95"
+                  className="h-11 w-full cursor-pointer rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1E40AF] active:scale-[0.98]"
                 >
                   Guardar cambios
                 </button>
@@ -1313,75 +1253,53 @@ export function MiHogarView() {
             {profileSavedToast && (
               <p
                 role="status"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#ADD8E6]/50 px-3 py-1.5 text-xs font-bold text-[#0000CD]"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#15803D]"
               >
-                ✓ Configuración guardada correctamente.
+                <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Configuración guardada</span>
               </p>
             )}
           </section>
 
-          {/* Exportar datos y gestión de cuenta */}
-          <section className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8">
-            <h2 className="text-lg font-extrabold tracking-tight text-[#0A192F] sm:text-xl">
-              Tus datos y gestión de cuenta
+          <section className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <h2 className="text-lg font-medium text-[#14181F]">
+              Tus datos y cuenta
             </h2>
-            <p className="mt-1 text-xs text-[#475569] sm:text-sm">
-              Descarga una copia de seguridad de tu hogar en formato JSON o
-              gestiona tu sesión actual.
+            <p className="mt-1 text-sm text-[#4E5563]">
+              Descarga una copia de seguridad en JSON o gestiona tu sesión
+              actual
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => downloadHomeBackupJson(homeState)}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#0A192F]/12 bg-[#FFFAF0] px-4 py-2.5 text-xs font-bold text-[#0A192F] transition-colors hover:bg-[#ADD8E6]/40 sm:text-sm"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#14181F]/14 bg-white px-4 text-sm font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F0EEE8]"
               >
-                <svg
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="h-4 w-4 text-[#0000CD]"
+                <Download
+                  className="h-4 w-4 text-[#636A78]"
+                  strokeWidth={1.5}
                   aria-hidden="true"
-                >
-                  <path
-                    d="M10 3.5v9m0 0-3.2-3.2M10 12.5l3.2-3.2M4 15.5h12"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span>Exportar mis datos (.json)</span>
+                />
+                <span>Exportar datos (.json)</span>
               </button>
 
               {user ? (
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#FF2D20]/25 bg-white px-4 py-2.5 text-xs font-bold text-[#FF2D20] transition-colors hover:bg-[#FF2D20]/10 sm:text-sm"
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#CE2C24]/25 bg-white px-4 text-sm font-medium text-[#CE2C24] transition-colors duration-150 hover:bg-[#CE2C24]/6"
                 >
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M12.5 5.5v-1A1.5 1.5 0 0 0 11 3H5.5A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17H11a1.5 1.5 0 0 0 1.5-1.5v-1M8.5 10h8m0 0-2.5-2.5M16.5 10 14 12.5"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <LogOut className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                   <span>Cerrar sesión</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={exitGuestMode}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0000CD] px-4 py-2.5 text-xs font-extrabold text-white transition-opacity hover:opacity-95 sm:text-sm"
+                  className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF]"
                 >
-                  <span>Crear cuenta o iniciar sesión</span>
+                  Crear cuenta o iniciar sesión
                 </button>
               )}
             </div>

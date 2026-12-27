@@ -335,17 +335,17 @@ export function SimulateTransitionProvider({
             }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none fixed z-[100] overflow-hidden border-2 border-[#FFD700] bg-white shadow-xl"
+            className="pointer-events-none fixed z-[100] overflow-hidden border border-[#1D4ED8] bg-white shadow-[var(--shadow-float)]"
           >
             <div className="flex h-full items-center gap-3 p-3">
               {fallbackCard.imageUrl && (
                 <img
                   src={fallbackCard.imageUrl}
                   alt=""
-                  className="h-full w-24 shrink-0 rounded-xl object-cover"
+                  className="h-full w-24 shrink-0 rounded-lg object-cover"
                 />
               )}
-              <span className="truncate text-sm font-extrabold text-[#0A192F]">
+              <span className="truncate text-sm font-medium text-[#14181F]">
                 {fallbackCard.name}
               </span>
             </div>

@@ -8,14 +8,14 @@ interface AppliancePhotoProps {
   id: ApplianceIconId;
   imageUrl: string;
   alt: string;
-  /** Tamaño de la variante visual: tarjeta principal, miniatura de autocompletado o resumen. */
+  /** Tamaño de la variante visual: tarjeta principal, miniatura de búsqueda o vista previa. */
   variant?: "card" | "thumb" | "preview";
   className?: string;
 }
 
 /**
- * Fotografía real de producto estilo tienda Apple sobre fondo neutro #F5F5F7,
- * con micro-zoom suave y fallback limpio uniforme al icono SVG si falta o falla la carga.
+ * Fotografía de producto sobre superficie neutra cálida #F0EEE8,
+ * con fallback limpio al icono SVG sin píldoras decorativas.
  */
 export function AppliancePhoto({
   id,
@@ -35,30 +35,25 @@ export function AppliancePhoto({
 
   const containerSize =
     variant === "thumb"
-      ? "h-10 w-10 rounded-xl"
+      ? "h-10 w-10 rounded-lg"
       : variant === "preview"
-        ? "h-16 w-16 rounded-2xl"
-        : "aspect-[4/3] w-full rounded-2xl";
+        ? "h-14 w-14 rounded-xl"
+        : "aspect-[4/3] w-full rounded-xl";
 
   const fallbackIconSize =
     variant === "thumb"
-      ? "h-7 w-7"
+      ? "h-6 w-6"
       : variant === "preview"
-        ? "h-10 w-10"
+        ? "h-9 w-9"
         : "h-16 w-16";
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#F5F5F7] ring-1 ring-[#0A192F]/6 ${containerSize} ${className}`}
+      className={`relative overflow-hidden bg-[#F0EEE8] ring-1 ring-[#14181F]/8 ${containerSize} ${className}`}
     >
       {showFallback ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F8FAFC] via-[#F5F5F7] to-[#ADD8E6]/25 p-3">
+        <div className="flex h-full w-full items-center justify-center p-3">
           <ApplianceIcon id={id} className={fallbackIconSize} />
-          {variant === "card" && (
-            <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] ring-1 ring-[#0A192F]/6">
-              Ilustración WattCHome
-            </span>
-          )}
         </div>
       ) : (
         <img
@@ -72,7 +67,7 @@ export function AppliancePhoto({
               setHasError(true);
             }
           }}
-          className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className="h-full w-full object-cover object-center"
         />
       )}
     </div>

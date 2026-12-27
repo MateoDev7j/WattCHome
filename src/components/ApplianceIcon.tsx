@@ -7,8 +7,8 @@ interface ApplianceIconProps {
 
 /**
  * Sistema uniforme de ilustraciones vectoriales SVG para los 30 electrodomésticos.
- * Paleta oficial WattCHome: trazos en #0A192F, rellenos suaves en #ADD8E6,
- * acentos en #0000CD y detalles puntuales en #FFD700.
+ * Armonizado con la paleta WattCHome: trazos #14181F, rellenos piedra #E5E2D9,
+ * acento cobalto #1D4ED8 y detalle filamento ámbar #E08E0B.
  */
 export function ApplianceIcon({
   id,
@@ -28,10 +28,10 @@ export function ApplianceIcon({
 }
 
 function renderIconGraphic(id: ApplianceIconId) {
-  const stroke = "#0A192F";
-  const accent = "#0000CD";
-  const soft = "#ADD8E6";
-  const gold = "#FFD700";
+  const stroke = "#14181F";
+  const accent = "#1D4ED8";
+  const soft = "#D6D2C7";
+  const gold = "#E08E0B";
 
   switch (id) {
     case "frigorifico":

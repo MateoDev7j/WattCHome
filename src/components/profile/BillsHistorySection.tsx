@@ -1,13 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { Check } from "lucide-react";
 import {
   deleteUserBill,
   formatBillMonthLabel,
   saveUserBill,
   type MonthlyBill,
 } from "@/lib/bills";
-import { formatEuro, formatKwh, type HomePeriodSummary } from "@/lib/calculator";
+import {
+  formatDecimalEs,
+  formatEuro,
+  formatKwh,
+  type HomePeriodSummary,
+} from "@/lib/calculator";
 
 interface BillsHistorySectionProps {
   uid: string | null;
@@ -74,7 +80,7 @@ export function BillsHistorySection({
         aguaImporte: parsedAguaEur,
         notas,
       });
-      setFeedback(`Factura de ${formatBillMonthLabel(mes)} guardada correctamente.`);
+      setFeedback(`Factura de ${formatBillMonthLabel(mes)} guardada`);
       setLuzKwh("");
       setLuzImporte("");
       setAguaM3("");
@@ -104,80 +110,83 @@ export function BillsHistorySection({
     <section
       id="facturas"
       aria-labelledby="bills-heading"
-      className="rounded-3xl border border-[#0A192F]/8 bg-white/95 p-6 shadow-[var(--shadow-apple)] backdrop-blur-xs sm:p-8"
+      className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
     >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span className="inline-flex items-center rounded-2xl bg-[#ADD8E6]/60 px-3 py-1 text-xs font-bold text-[#0A192F]">
-            Seguimiento mensual · Luz y Agua
-          </span>
-          <h2
-            id="bills-heading"
-            className="mt-2.5 text-xl font-extrabold tracking-tight text-[#0A192F] sm:text-2xl"
-          >
-            Historial real de facturas (Luz y Agua)
-          </h2>
-          <p className="mt-1 text-xs text-[#475569] sm:text-sm">
-            Registra tus recibos mensuales reales para comparar la estimación de
-            tus electrodomésticos con tu gasto real en luz y controlar también
-            el agua.
-          </p>
-        </div>
+      <div>
+        <h2
+          id="bills-heading"
+          className="text-xl font-medium tracking-[-0.015em] text-[#14181F]"
+        >
+          Historial real de facturas (Luz y Agua)
+        </h2>
+        <p className="mt-1 text-sm text-[#4E5563]">
+          Registra tus recibos mensuales para comparar la estimación de tus
+          aparatos con la factura real y llevar también el control del agua
+        </p>
       </div>
 
-      {/* Comparativa rápida: Estimación electrodomésticos vs Última factura real de luz */}
+      {/* Comparativa rápida si existe factura */}
       {latestBill && (
-        <div className="mt-6 grid grid-cols-1 gap-4 rounded-3xl border border-[#0000CD]/15 bg-[#FFFAF0] p-5 md:grid-cols-3">
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-[#0A192F]/6">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-4">
+            <span className="text-xs text-[#636A78]">
               Estimación electrodomésticos (30 d)
             </span>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#0000CD]">
+            <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums text-[#14181F]">
               {formatEuro(monthlyEstimate.totalCost)}
             </p>
-            <p className="mt-0.5 text-xs text-[#475569]">
+            <p className="mt-0.5 font-mono text-xs tabular-nums text-[#636A78]">
               {formatKwh(monthlyEstimate.totalKwh)} estimados
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-[#0A192F]/6">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-              Última factura real ({formatBillMonthLabel(latestBill.mes)})
+          <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-4">
+            <span className="text-xs text-[#636A78]">
+              Última factura ({formatBillMonthLabel(latestBill.mes)})
             </span>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#0A192F]">
+            <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums text-[#14181F]">
               {formatEuro(latestBill.luzImporte)}
             </p>
-            <p className="mt-0.5 text-xs text-[#475569]">
-              {formatKwh(latestBill.luzKwh)} facturados · Agua:{" "}
-              {latestBill.aguaM3.toFixed(1)} m³ ({formatEuro(latestBill.aguaImporte)})
+            <p className="mt-0.5 font-mono text-xs tabular-nums text-[#636A78]">
+              {formatKwh(latestBill.luzKwh)} · Agua{" "}
+              {formatDecimalEs(latestBill.aguaM3, 1)} m³ (
+              {formatEuro(latestBill.aguaImporte)})
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#0A192F] p-4 text-white">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#ADD8E6]">
+          <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-4">
+            <span className="text-xs text-[#636A78]">
               Desviación luz real vs estimada
             </span>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#FFD700]">
+            <p
+              className={`mt-1.5 font-mono text-2xl font-medium tabular-nums ${
+                diffEur <= 0
+                  ? "text-[#15803D]"
+                  : diffEur > 6
+                    ? "text-[#CE2C24]"
+                    : "text-[#14181F]"
+              }`}
+            >
               {diffEur >= 0 ? "+" : ""}
               {formatEuro(diffEur)}
             </p>
-            <p className="mt-0.5 text-xs text-white/80">
+            <p className="mt-0.5 text-xs text-[#4E5563]">
               {Math.abs(diffEur) <= 6
-                ? "Tu estimación es muy precisa."
+                ? "Tu estimación se ajusta al recibo real"
                 : diffEur > 0
-                  ? `Diferencia de +${formatKwh(Math.max(0, diffKwh))} o término fijo/impuestos.`
-                  : "Estás gastando menos de lo proyectado."}
+                  ? `Diferencia de +${formatKwh(Math.max(0, diffKwh))} o término fijo`
+                  : "Gasto por debajo de lo estimado"}
             </p>
           </div>
         </div>
       )}
 
-      {/* Formulario de alta / edición mensual */}
+      {/* Formulario de alta / edición mensual con estilos de campo uniformes */}
       <form
         onSubmit={handleSubmit}
-        className="mt-6 rounded-3xl border border-[#0A192F]/8 bg-[#FFFAF0]/85 p-5"
+        className="mt-6 rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5"
       >
-        <h3 className="text-sm font-extrabold text-[#0A192F]">
+        <h3 className="text-sm font-medium text-[#14181F]">
           Registrar lectura mensual
         </h3>
 
@@ -185,7 +194,7 @@ export function BillsHistorySection({
           <div className="lg:col-span-2">
             <label
               htmlFor="bill-month"
-              className="mb-1 block text-xs font-bold text-[#475569]"
+              className="mb-1.5 block text-xs font-medium text-[#4E5563]"
             >
               Mes
             </label>
@@ -195,83 +204,79 @@ export function BillsHistorySection({
               value={mes}
               onChange={(e) => setMes(e.target.value)}
               required
-              className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3 py-2.5 text-xs font-bold text-[#0A192F] outline-none focus:border-[#0000CD]"
+              className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-xs text-[#14181F] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
             />
           </div>
 
           <div className="lg:col-span-2">
             <label
               htmlFor="bill-luz-kwh"
-              className="mb-1 block text-xs font-bold text-[#475569]"
+              className="mb-1.5 block text-xs font-medium text-[#4E5563]"
             >
               Luz (kWh)
             </label>
             <input
               id="bill-luz-kwh"
-              type="number"
-              min={0}
-              step="0.1"
-              placeholder="Ej. 240"
+              type="text"
+              inputMode="decimal"
+              placeholder="240"
               value={luzKwh}
               onChange={(e) => setLuzKwh(e.target.value)}
-              className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3 py-2.5 text-sm font-semibold text-[#0A192F] outline-none focus:border-[#0000CD]"
+              className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
             />
           </div>
 
           <div className="lg:col-span-2">
             <label
               htmlFor="bill-luz-eur"
-              className="mb-1 block text-xs font-bold text-[#475569]"
+              className="mb-1.5 block text-xs font-medium text-[#4E5563]"
             >
-              Importe Luz (€)
+              Importe luz (€)
             </label>
             <input
               id="bill-luz-eur"
-              type="number"
-              min={0}
-              step="0.01"
-              placeholder="Ej. 58.40"
+              type="text"
+              inputMode="decimal"
+              placeholder="58,40"
               value={luzImporte}
               onChange={(e) => setLuzImporte(e.target.value)}
-              className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3 py-2.5 text-sm font-bold text-[#0000CD] outline-none focus:border-[#0000CD]"
+              className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
             />
           </div>
 
           <div className="lg:col-span-2">
             <label
               htmlFor="bill-agua-m3"
-              className="mb-1 block text-xs font-bold text-[#475569]"
+              className="mb-1.5 block text-xs font-medium text-[#4E5563]"
             >
               Agua (m³)
             </label>
             <input
               id="bill-agua-m3"
-              type="number"
-              min={0}
-              step="0.1"
-              placeholder="Ej. 11.5"
+              type="text"
+              inputMode="decimal"
+              placeholder="11,5"
               value={aguaM3}
               onChange={(e) => setAguaM3(e.target.value)}
-              className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3 py-2.5 text-sm font-semibold text-[#0A192F] outline-none focus:border-[#0000CD]"
+              className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
             />
           </div>
 
           <div className="lg:col-span-2">
             <label
               htmlFor="bill-agua-eur"
-              className="mb-1 block text-xs font-bold text-[#475569]"
+              className="mb-1.5 block text-xs font-medium text-[#4E5563]"
             >
-              Importe Agua (€)
+              Importe agua (€)
             </label>
             <input
               id="bill-agua-eur"
-              type="number"
-              min={0}
-              step="0.01"
-              placeholder="Ej. 24.80"
+              type="text"
+              inputMode="decimal"
+              placeholder="24,80"
               value={aguaImporte}
               onChange={(e) => setAguaImporte(e.target.value)}
-              className="w-full rounded-2xl border border-[#0A192F]/12 bg-white px-3 py-2.5 text-sm font-bold text-[#0284C7] outline-none focus:border-[#0000CD]"
+              className="h-10 w-full rounded-lg border border-[#14181F]/14 bg-white px-3 font-mono text-sm tabular-nums text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
             />
           </div>
 
@@ -279,74 +284,80 @@ export function BillsHistorySection({
             <button
               type="submit"
               disabled={saving}
-              className="w-full cursor-pointer rounded-2xl bg-[#FFD700] px-4 py-2.5 text-xs font-extrabold text-[#0A192F] shadow-xs transition-transform hover:scale-[1.02] hover:brightness-95 disabled:opacity-50 sm:text-sm"
+              className="h-10 w-full cursor-pointer rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1E40AF] active:scale-[0.98] disabled:bg-[#E5E2D9] disabled:text-[#636A78]"
             >
-              {saving ? "Guardando..." : "Guardar mes"}
+              {saving ? "Guardando" : "Guardar mes"}
             </button>
           </div>
         </div>
 
         <div className="mt-3">
           <label htmlFor="bill-notes" className="sr-only">
-            Notas opcionales de la factura
+            Nota opcional de la factura
           </label>
           <input
             id="bill-notes"
             type="text"
             value={notas}
             onChange={(e) => setNotas(e.target.value)}
-            placeholder="Nota opcional (ej. ola de calor, vacaciones, cambio de tarifa...)"
-            className="w-full rounded-2xl border border-[#0A192F]/10 bg-white px-3.5 py-2 text-xs font-medium text-[#0A192F] outline-none focus:border-[#0000CD]"
+            placeholder="Nota opcional (ola de calor, vacaciones, cambio de tarifa)"
+            className="h-10 w-full rounded-lg border border-[#14181F]/10 bg-white px-3.5 text-xs text-[#14181F] placeholder:text-[#636A78] outline-none transition-colors duration-150 focus:border-[#1D4ED8]"
           />
         </div>
 
         {formError && (
-          <p className="mt-3 text-xs font-bold text-[#FF2D20]">{formError}</p>
+          <p className="mt-3 text-xs font-medium text-[#CE2C24]">{formError}</p>
         )}
         {feedback && (
-          <p className="mt-3 text-xs font-bold text-[#0000CD]">✓ {feedback}</p>
+          <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#15803D]">
+            <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>{feedback}</span>
+          </p>
         )}
       </form>
 
-      {/* Tabla / listado de facturas guardadas */}
+      {/* Tabla de facturas con cabeceras sentence case y columnas tabulares alineadas */}
       {bills.length > 0 ? (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-[#0A192F]/8">
-          <table className="w-full min-w-[600px] border-collapse text-left text-xs sm:text-sm">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-[#14181F]/8">
+          <table className="w-full min-w-[600px] border-collapse text-left text-sm">
             <thead>
-              <tr className="bg-[#FFFAF0] text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                <th className="px-4 py-3">Mes</th>
-                <th className="px-4 py-3 text-right">Luz (kWh)</th>
-                <th className="px-4 py-3 text-right">Luz (€)</th>
-                <th className="px-4 py-3 text-right">Agua (m³)</th>
-                <th className="px-4 py-3 text-right">Agua (€)</th>
-                <th className="px-4 py-3 text-right">Total</th>
-                <th className="px-4 py-3 text-right">Acciones</th>
+              <tr className="border-b border-[#14181F]/8 bg-[#F7F6F2] text-xs font-medium text-[#4E5563]">
+                <th className="px-4 py-3 font-medium">Mes</th>
+                <th className="px-4 py-3 text-right font-medium">Luz (kWh)</th>
+                <th className="px-4 py-3 text-right font-medium">Luz (€)</th>
+                <th className="px-4 py-3 text-right font-medium">Agua (m³)</th>
+                <th className="px-4 py-3 text-right font-medium">Agua (€)</th>
+                <th className="px-4 py-3 text-right font-medium">Total</th>
+                <th className="px-4 py-3 text-right font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#0A192F]/8 bg-white">
+            <tbody className="divide-y divide-[#14181F]/8 bg-white">
               {bills.map((bill) => (
-                <tr key={bill.id} className="hover:bg-[#FFFAF0]/60">
-                  <td className="px-4 py-3 font-extrabold capitalize text-[#0A192F]">
+                <tr
+                  key={bill.id}
+                  className="transition-colors duration-150 hover:bg-[#F7F6F2]/70"
+                >
+                  <td className="px-4 py-3 font-medium capitalize text-[#14181F]">
                     {formatBillMonthLabel(bill.mes)}
                     {bill.notas && (
-                      <span className="block text-[11px] font-normal normal-case text-[#475569]">
+                      <span className="block text-xs font-normal normal-case text-[#636A78]">
                         {bill.notas}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right font-semibold text-[#475569]">
-                    {bill.luzKwh.toFixed(1)} kWh
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-[#4E5563]">
+                    {formatDecimalEs(bill.luzKwh, 1)} kWh
                   </td>
-                  <td className="px-4 py-3 text-right font-extrabold text-[#0000CD]">
+                  <td className="px-4 py-3 text-right font-mono text-xs font-medium tabular-nums text-[#14181F]">
                     {formatEuro(bill.luzImporte)}
                   </td>
-                  <td className="px-4 py-3 text-right font-semibold text-[#475569]">
-                    {bill.aguaM3.toFixed(1)} m³
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-[#4E5563]">
+                    {formatDecimalEs(bill.aguaM3, 1)} m³
                   </td>
-                  <td className="px-4 py-3 text-right font-bold text-[#0284C7]">
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-[#4E5563]">
                     {formatEuro(bill.aguaImporte)}
                   </td>
-                  <td className="px-4 py-3 text-right font-extrabold text-[#0A192F]">
+                  <td className="px-4 py-3 text-right font-mono text-xs font-medium tabular-nums text-[#1D4ED8]">
                     {formatEuro(bill.luzImporte + bill.aguaImporte)}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -354,7 +365,7 @@ export function BillsHistorySection({
                       <button
                         type="button"
                         onClick={() => loadBillIntoForm(bill)}
-                        className="cursor-pointer rounded-xl bg-[#ADD8E6]/45 px-2.5 py-1 text-[11px] font-bold text-[#0A192F] hover:bg-[#ADD8E6]/80"
+                        className="h-8 cursor-pointer rounded-md bg-[#F0EEE8] px-2.5 text-xs font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#E5E2D9]"
                       >
                         Editar
                       </button>
@@ -363,7 +374,7 @@ export function BillsHistorySection({
                         onClick={() => {
                           if (uid) void deleteUserBill(uid, bill.id);
                         }}
-                        className="cursor-pointer rounded-xl bg-[#FFFAF0] px-2.5 py-1 text-[11px] font-bold text-[#475569] hover:bg-[#FF2D20]/10 hover:text-[#FF2D20]"
+                        className="h-8 cursor-pointer rounded-md px-2.5 text-xs font-medium text-[#636A78] transition-colors duration-150 hover:bg-[#CE2C24]/8 hover:text-[#CE2C24]"
                       >
                         Borrar
                       </button>
@@ -375,13 +386,13 @@ export function BillsHistorySection({
           </table>
         </div>
       ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-[#0A192F]/15 bg-[#FFFAF0]/80 p-8 text-center">
-          <p className="text-sm font-bold text-[#0A192F]">
-            Aún no has registrado facturas.
+        <div className="mt-6 rounded-xl border border-dashed border-[#14181F]/16 bg-[#F7F6F2] p-8 text-center">
+          <p className="text-sm font-medium text-[#14181F]">
+            Aún no has registrado facturas
           </p>
-          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#475569]">
-            Añade tu primera lectura de luz o agua para compararla con tus
-            electrodomésticos.
+          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#4E5563]">
+            Añade tu primera lectura mensual de luz o agua para compararla con
+            el gasto estimado de tus electrodomésticos
           </p>
         </div>
       )}

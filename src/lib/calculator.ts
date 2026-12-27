@@ -298,3 +298,27 @@ export function formatKwh(kwh: number): string {
     maximumFractionDigits: kwh < 10 ? 2 : 1,
   }).format(Number.isFinite(kwh) ? kwh : 0)} kWh`;
 }
+
+export function formatWatts(watts: number): string {
+  const safe = Number.isFinite(watts) ? watts : 0;
+  const hasDecimals = safe % 1 !== 0;
+  return `${new Intl.NumberFormat("es-ES", {
+    useGrouping: "always",
+    minimumFractionDigits: hasDecimals ? 1 : 0,
+    maximumFractionDigits: hasDecimals ? 1 : 0,
+  }).format(safe)} W`;
+}
+
+export function formatPricePerKwh(price: number): string {
+  return `${new Intl.NumberFormat("es-ES", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(price) ? price : DEFAULT_PRICE_PER_KWH)} €/kWh`;
+}
+
+export function formatDecimalEs(value: number, decimals = 1): string {
+  return new Intl.NumberFormat("es-ES", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(Number.isFinite(value) ? value : 0);
+}
