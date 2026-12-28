@@ -28,10 +28,10 @@ export function ApplianceIcon({
 }
 
 function renderIconGraphic(id: ApplianceIconId) {
-  const stroke = "#14181F";
-  const accent = "#1D4ED8";
-  const soft = "#D6D2C7";
-  const gold = "#E08E0B";
+  const stroke = "#0E1C16";
+  const accent = "#0B6E5B";
+  const soft = "#CBD4C6";
+  const gold = "#C87A08";
 
   switch (id) {
     case "frigorifico":

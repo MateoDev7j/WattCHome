@@ -1,12 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { AnimatedNumber } from "@/components/motion/MotionPrimitives";
 import {
   formatDecimalEs,
   formatEuro,
   formatKwh,
   type HomePeriodSummary,
 } from "@/lib/calculator";
+import { EASE_OUT_QUINT } from "@/lib/motion";
 
 interface HomeAnalyticsChartsProps {
   /** Resumen del periodo activo (Diario, Semanal o Mensual) para distribución por categorías. */
@@ -80,11 +83,11 @@ export function buildCategoryDistribution(
     label: string;
     color: string;
   }> = [
-    { id: "cocina", label: "Cocina", color: "#1D4ED8" },
-    { id: "climatizacion", label: "Climatización", color: "#4E5563" },
-    { id: "lavado", label: "Lavado", color: "#636A78" },
-    { id: "entretenimiento", label: "Entretenimiento", color: "#9CA3AF" },
-    { id: "standby", label: "Stand-by", color: "#E08E0B" },
+    { id: "cocina", label: "Cocina", color: "#0B6E5B" },
+    { id: "climatizacion", label: "Climatización", color: "#1E56A0" },
+    { id: "lavado", label: "Lavado", color: "#3F5249" },
+    { id: "entretenimiento", label: "Entretenimiento", color: "#7B8F85" },
+    { id: "standby", label: "Stand-by", color: "#C87A08" },
   ];
 
   const rawSlices = meta.map((item) => {
@@ -123,6 +126,7 @@ export function HomeAnalyticsCharts({
   periodSummary,
   monthlySummary,
 }: HomeAnalyticsChartsProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [selectedDay, setSelectedDay] = useState<number>(30);
 
   const slices = useMemo(
@@ -135,7 +139,6 @@ export function HomeAnalyticsCharts({
 
   const topSliceId = slices[0]?.cost ? slices[0].id : null;
 
-  // Curva principal de proyección mensual (días 1 a 30)
   const chartData = useMemo(() => {
     const dailyCost = monthlySummary.dailyAvgCost;
     const dailyKwh = monthlySummary.dailyAvgKwh;
@@ -230,54 +233,54 @@ export function HomeAnalyticsCharts({
     <section
       id="graficas"
       aria-labelledby="analytics-heading"
-      className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
+      className="rounded-2xl border border-[#0E1C16]/10 bg-[#FCFDFB] p-6 shadow-[var(--shadow-card)] sm:p-8"
     >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2
             id="analytics-heading"
-            className="text-xl font-medium tracking-[-0.015em] text-[#14181F]"
+            className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
           >
             Proyección a 30 días y reparto por categorías
           </h2>
-          <p className="mt-1 text-sm text-[#4E5563]">
+          <p className="mt-1 text-sm text-[#3F5249]">
             Evolución acumulada frente a la estimación mensual y peso de cada
-            bloque
+            bloque.
           </p>
         </div>
       </div>
 
       {!hasDevices ? (
-        <div className="mt-6 rounded-xl border border-dashed border-[#14181F]/16 bg-[#F7F6F2] p-8 text-center">
-          <p className="text-sm font-medium text-[#14181F]">
+        <div className="mt-6 rounded-xl border border-dashed border-[#0E1C16]/16 bg-[#EFF2EC]/70 p-8 text-center">
+          <p className="font-display text-sm font-semibold text-[#0E1C16]">
             Añade electrodomésticos para activar las gráficas de consumo
           </p>
-          <p className="mt-1 text-xs text-[#636A78]">
+          <p className="mt-1 text-xs text-[#5A6D64]">
             En cuanto guardes al menos un aparato verás la curva mensual y el
-            reparto por categorías
+            reparto por categorías.
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#0E1C16]/10 pt-6 lg:grid-cols-12 lg:divide-x lg:divide-[#0E1C16]/10">
           {/* Gráfica principal (2/3): Curva de proyección mensual */}
-          <div className="rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5 lg:col-span-8">
+          <div className="lg:col-span-8 lg:pr-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-medium text-[#14181F]">
+                <h3 className="font-display text-sm font-semibold text-[#0E1C16]">
                   Curva de gasto acumulado
                 </h3>
-                <p className="mt-0.5 text-xs text-[#636A78]">
+                <p className="mt-0.5 text-xs text-[#5A6D64]">
                   Día {chartData.accumulatedDay} registrado frente a cierre a 30
                   días
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs text-[#4E5563]">
+              <div className="flex items-center gap-4 text-xs text-[#3F5249]">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#1D4ED8]" />
+                  <span className="h-2 w-2 rounded-full bg-[#0B6E5B]" />
                   Acumulado
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#E08E0B]" />
+                  <span className="h-2 w-2 rounded-full bg-[#C87A08]" />
                   Proyección
                 </span>
               </div>
@@ -298,12 +301,12 @@ export function HomeAnalyticsCharts({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#1D4ED8" stopOpacity="0.18" />
-                    <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#0B6E5B" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="#0B6E5B" stopOpacity="0" />
                   </linearGradient>
                   <linearGradient id="wattProjGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#E08E0B" stopOpacity="0.12" />
-                    <stop offset="100%" stopColor="#E08E0B" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#C87A08" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#C87A08" stopOpacity="0" />
                   </linearGradient>
                 </defs>
 
@@ -317,8 +320,8 @@ export function HomeAnalyticsCharts({
                         y1={y}
                         x2={chartData.w - 16}
                         y2={y}
-                        stroke="#14181F"
-                        strokeOpacity="0.08"
+                        stroke="#0E1C16"
+                        strokeOpacity="0.09"
                         strokeDasharray="3 3"
                       />
                       <text
@@ -326,7 +329,7 @@ export function HomeAnalyticsCharts({
                         y={y + 4}
                         textAnchor="end"
                         style={{ fontFamily: "var(--font-mono)" }}
-                        className="fill-[#636A78] text-[11px]"
+                        className="fill-[#5A6D64] text-[11px]"
                       >
                         {formatDecimalEs(val, 0)} €
                       </text>
@@ -340,23 +343,29 @@ export function HomeAnalyticsCharts({
                 )}
 
                 {chartData.projectedLine && (
-                  <path
+                  <motion.path
                     d={chartData.projectedLine}
                     fill="none"
-                    stroke="#E08E0B"
+                    stroke="#C87A08"
                     strokeWidth="2.2"
                     strokeDasharray="5 5"
                     strokeLinecap="round"
+                    initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.65, ease: EASE_OUT_QUINT }}
                   />
                 )}
 
                 {chartData.actualLine && (
-                  <path
+                  <motion.path
                     d={chartData.actualLine}
                     fill="none"
-                    stroke="#1D4ED8"
-                    strokeWidth="2.5"
+                    stroke="#0B6E5B"
+                    strokeWidth="2.6"
                     strokeLinecap="round"
+                    initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.45, ease: EASE_OUT_QUINT }}
                   />
                 )}
 
@@ -365,16 +374,16 @@ export function HomeAnalyticsCharts({
                   y1={chartData.padT}
                   x2={chartData.todayPoint.x}
                   y2={chartData.padT + chartData.innerH}
-                  stroke="#1D4ED8"
-                  strokeOpacity="0.28"
+                  stroke="#0B6E5B"
+                  strokeOpacity="0.3"
                   strokeDasharray="2 2"
                 />
                 <circle
                   cx={chartData.todayPoint.x}
                   cy={chartData.todayPoint.y}
                   r="4"
-                  fill="#1D4ED8"
-                  stroke="#FFFFFF"
+                  fill="#0B6E5B"
+                  stroke="#FCFDFB"
                   strokeWidth="2"
                 />
 
@@ -382,19 +391,19 @@ export function HomeAnalyticsCharts({
                   cx={chartData.endPoint.x}
                   cy={chartData.endPoint.y}
                   r="4.5"
-                  fill="#E08E0B"
-                  stroke="#FFFFFF"
+                  fill="#C87A08"
+                  stroke="#FCFDFB"
                   strokeWidth="2"
                 />
 
                 <circle
                   cx={chartData.inspectedPoint.x}
                   cy={chartData.inspectedPoint.y}
-                  r="7"
+                  r="7.5"
                   fill="none"
-                  stroke="#1D4ED8"
-                  strokeOpacity="0.35"
-                  strokeWidth="1.5"
+                  stroke="#0B6E5B"
+                  strokeOpacity="0.4"
+                  strokeWidth="1.6"
                 />
 
                 {[1, 7, 15, 22, 30].map((day) => (
@@ -404,7 +413,7 @@ export function HomeAnalyticsCharts({
                     y={chartData.h - 6}
                     textAnchor="middle"
                     style={{ fontFamily: "var(--font-mono)" }}
-                    className="fill-[#636A78] text-[11px]"
+                    className="fill-[#5A6D64] text-[11px]"
                   >
                     Día {day}
                   </text>
@@ -412,17 +421,20 @@ export function HomeAnalyticsCharts({
               </svg>
             </div>
 
-            {/* Inspector interactivo por día */}
-            <div className="mt-4 flex flex-col gap-3 rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-[#14181F]/8 sm:flex-row sm:items-center sm:justify-between">
+            {/* Inspector interactivo por día con slider personalizado */}
+            <div className="mt-4 flex flex-col gap-3 rounded-xl bg-[#EFF2EC] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
-                <span className="font-medium text-[#14181F]">
+                <span className="font-semibold text-[#0E1C16]">
                   Día {chartData.inspectedPoint.day}
                 </span>
-                <span className="text-[#14181F]/20">|</span>
-                <span className="font-medium text-[#1D4ED8]">
-                  {formatEuro(chartData.inspectedPoint.cost)}
+                <span className="text-[#0E1C16]/25">|</span>
+                <span className="font-semibold text-[#0B6E5B]">
+                  <AnimatedNumber
+                    value={chartData.inspectedPoint.cost}
+                    formatter={formatEuro}
+                  />
                 </span>
-                <span className="text-[#636A78]">
+                <span className="text-[#5A6D64]">
                   ({formatKwh(chartData.inspectedPoint.kwh)})
                 </span>
               </div>
@@ -433,23 +445,23 @@ export function HomeAnalyticsCharts({
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(Number(e.target.value))}
                 aria-label="Inspeccionar día de la proyección mensual"
-                className="w-full accent-[#1D4ED8] sm:w-40"
+                className="watt-range w-full sm:w-44"
               />
             </div>
           </div>
 
-          {/* Bloque secundario (1/3): Lista clasificada con barras finas */}
-          <div className="flex flex-col justify-between rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5 lg:col-span-4">
+          {/* Bloque secundario (1/3): Lista clasificada con barras finas animadas */}
+          <div className="flex flex-col justify-between lg:col-span-4 lg:pl-6">
             <div>
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-sm font-medium text-[#14181F]">
+                <h3 className="font-display text-sm font-semibold text-[#0E1C16]">
                   Reparto por categoría
                 </h3>
-                <span className="font-mono text-xs font-medium tabular-nums text-[#14181F]">
+                <span className="font-mono text-xs font-semibold tabular-nums text-[#0E1C16]">
                   {formatEuro(periodSummary.totalCost)}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-[#636A78]">
+              <p className="mt-0.5 text-xs text-[#5A6D64]">
                 Periodo {periodSummary.period}
               </p>
 
@@ -457,34 +469,36 @@ export function HomeAnalyticsCharts({
                 {slices.map((slice) => {
                   const barColor =
                     slice.id === "standby"
-                      ? "bg-[#E08E0B]"
+                      ? "bg-[#C87A08]"
                       : slice.id === topSliceId
-                        ? "bg-[#1D4ED8]"
-                        : "bg-[#9CA3AF]";
+                        ? "bg-[#0B6E5B]"
+                        : "bg-[#8EA69B]";
 
                   return (
                     <li key={slice.id} className="space-y-1.5">
                       <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span className="font-medium text-[#14181F]">
+                        <span className="font-semibold text-[#0E1C16]">
                           {slice.label}
                         </span>
-                        <span className="whitespace-nowrap font-mono tabular-nums text-[#4E5563]">
+                        <span className="whitespace-nowrap font-mono tabular-nums text-[#3F5249]">
                           {formatEuro(slice.cost)}{" "}
-                          <span className="text-[#636A78]">
+                          <span className="text-[#5A6D64]">
                             ({slice.displayPercent} %)
                           </span>
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E2D9]">
-                        <div
-                          className={`h-full rounded-full transition-[width] duration-300 ${barColor}`}
-                          style={{
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E3E8DF]">
+                        <motion.div
+                          initial={false}
+                          animate={{
                             width: `${
                               slice.displayPercent > 0
                                 ? Math.max(3, slice.displayPercent)
                                 : 0
                             }%`,
                           }}
+                          transition={{ duration: 0.34, ease: EASE_OUT_QUINT }}
+                          className={`h-full rounded-full ${barColor}`}
                         />
                       </div>
                     </li>
@@ -493,7 +507,7 @@ export function HomeAnalyticsCharts({
               </ul>
             </div>
 
-            <div className="mt-5 border-t border-[#14181F]/8 pt-3.5 font-mono text-xs tabular-nums text-[#636A78]">
+            <div className="mt-6 border-t border-[#0E1C16]/10 pt-3.5 font-mono text-xs tabular-nums text-[#5A6D64]">
               Total periodo: {formatKwh(periodSummary.totalKwh)}
             </div>
           </div>

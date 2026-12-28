@@ -5,9 +5,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { BrandGlyph, BrandMark } from "@/components/BrandMark";
 import { formatFirebaseAuthError, useAuth } from "@/context/AuthContext";
+import { EASE_EXIT, EASE_OUT_QUINT } from "@/lib/motion";
 
 /**
- * Modal limpio mostrado en Modo Invitado al intentar guardar datos en la nube.
+ * Modal accesible mostrado en Modo Invitado al intentar guardar datos en la nube.
+ * Entrada 220ms ease-out-quint, salida 150ms más rápida (regla Emil Kowalski).
  */
 export function GuestPromptModal() {
   const {
@@ -62,29 +64,34 @@ export function GuestPromptModal() {
           key="guest-modal-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, transition: { duration: 0.14, ease: EASE_EXIT } }}
+          transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
           onClick={closeGuestPrompt}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#14181F]/40 px-4 py-6 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B1A15]/48 px-4 py-6 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="guest-modal-title"
         >
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{
+              opacity: 0,
+              scale: 0.97,
+              y: 6,
+              transition: { duration: 0.15, ease: EASE_EXIT },
+            }}
+            transition={{ duration: 0.22, ease: EASE_OUT_QUINT }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-2xl border border-[#14181F]/10 bg-white p-6 shadow-[var(--shadow-float)] sm:p-8"
+            className="relative w-full max-w-md rounded-2xl border border-[#0E1C16]/12 bg-[#FCFDFB] p-6 shadow-[var(--shadow-float)] sm:p-8"
           >
             <button
               type="button"
               onClick={closeGuestPrompt}
               aria-label="Cerrar aviso"
-              className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#636A78] transition-colors duration-150 hover:bg-[#F0EEE8] hover:text-[#14181F]"
+              className="absolute right-3.5 top-3.5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#5A6D64] transition-colors duration-150 hover:bg-[#E3E8DF] hover:text-[#0E1C16]"
             >
-              <X className="h-4 w-4" strokeWidth={1.5} />
+              <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
 
             <div className="inline-flex items-center gap-2">
@@ -94,19 +101,19 @@ export function GuestPromptModal() {
 
             <h2
               id="guest-modal-title"
-              className="mt-4 text-xl font-medium tracking-[-0.015em] text-[#14181F]"
+              className="font-display mt-4 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
             >
               Guarda tu hogar en la nube
             </h2>
 
-            <p className="mt-2 text-sm leading-relaxed text-[#4E5563]">
+            <p className="mt-2 text-sm leading-relaxed text-[#3F5249]">
               {guestPromptReason}
             </p>
 
             {errorMsg && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-[#CE2C24]/25 bg-[#CE2C24]/6 px-3.5 py-2.5 text-xs text-[#CE2C24]"
+                className="mt-4 rounded-xl border border-[#C93B2B]/25 bg-[#C93B2B]/8 px-3.5 py-2.5 text-xs text-[#C93B2B]"
               >
                 {errorMsg}
               </p>
@@ -116,7 +123,7 @@ export function GuestPromptModal() {
               <button
                 type="button"
                 onClick={exitGuestMode}
-                className="h-11 w-full cursor-pointer rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1E40AF] active:scale-[0.98]"
+                className="press-tactile h-11 w-full cursor-pointer rounded-xl bg-[#0B6E5B] px-4 text-sm font-semibold text-white hover:bg-[#085747]"
               >
                 Crear cuenta o iniciar sesión
               </button>
@@ -125,7 +132,7 @@ export function GuestPromptModal() {
                 type="button"
                 disabled={googleBusy}
                 onClick={handleGoogleContinue}
-                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[#14181F]/14 bg-white px-4 text-sm font-medium text-[#14181F] transition-colors duration-150 hover:bg-[#F7F6F2] disabled:opacity-50"
+                className="press-tactile flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#0E1C16]/16 bg-white px-4 text-sm font-semibold text-[#0E1C16] hover:bg-[#EFF2EC] disabled:opacity-50"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -150,14 +157,14 @@ export function GuestPromptModal() {
                   />
                 </svg>
                 <span>
-                  {googleBusy ? "Abriendo Google..." : "Continuar con Google"}
+                  {googleSubmittingText(googleBusy)}
                 </span>
               </button>
 
               <button
                 type="button"
                 onClick={closeGuestPrompt}
-                className="h-10 w-full cursor-pointer rounded-lg px-4 text-xs font-medium text-[#4E5563] transition-colors duration-150 hover:bg-[#F0EEE8] hover:text-[#14181F]"
+                className="h-11 w-full cursor-pointer rounded-xl px-4 text-xs font-semibold text-[#3F5249] transition-colors duration-150 hover:bg-[#E3E8DF] hover:text-[#0E1C16]"
               >
                 Seguir explorando como invitado
               </button>
@@ -167,4 +174,8 @@ export function GuestPromptModal() {
       )}
     </AnimatePresence>
   );
+}
+
+function googleSubmittingText(busy: boolean) {
+  return busy ? "Abriendo Google…" : "Continuar con Google";
 }

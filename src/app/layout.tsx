@@ -25,10 +25,10 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-[#F7F6F2] text-[#14181F] antialiased selection:bg-[#1D4ED8]/15 selection:text-[#14181F]">
+      <body className="min-h-screen bg-[#EFF2EC] text-[#0E1C16] antialiased selection:bg-[#0B6E5B]/18 selection:text-[#0E1C16]">
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>

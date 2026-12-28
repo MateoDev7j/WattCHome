@@ -135,42 +135,42 @@ export function downloadFamilySummaryReport({
     body {
       margin: 0;
       padding: 32px 24px;
-      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #F7F6F2;
-      color: #14181F;
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #EFF2EC;
+      color: #0E1C16;
       line-height: 1.5;
     }
     .sheet {
       max-width: 860px;
       margin: 0 auto;
-      background: #FFFFFF;
+      background: #FCFDFB;
       border-radius: 16px;
       padding: 32px;
-      border: 1px solid rgba(20, 24, 31, 0.08);
+      border: 1px solid rgba(14, 28, 22, 0.1);
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 16px;
-      border-bottom: 1px solid rgba(20, 24, 31, 0.08);
+      border-bottom: 1px solid rgba(14, 28, 22, 0.1);
       padding-bottom: 20px;
     }
-    .brand { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
-    .brand .c { color: #CE2C24; }
-    .brand .h { color: #1D4ED8; }
+    .brand { font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+    .brand .c { color: #C93B2B; }
+    .brand .h { color: #1E56A0; }
     .badge {
       display: inline-block;
-      background: #F0EEE8;
-      color: #4E5563;
+      background: #E3E8DF;
+      color: #3F5249;
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 600;
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
     }
-    h1 { margin: 8px 0 4px; font-size: 22px; font-weight: 500; }
-    h2 { margin: 28px 0 12px; font-size: 15px; font-weight: 500; color: #14181F; }
-    .muted { color: #636A78; font-size: 12px; }
+    h1 { font-family: "Bricolage Grotesque", sans-serif; margin: 8px 0 4px; font-size: 22px; font-weight: 600; }
+    h2 { font-family: "Bricolage Grotesque", sans-serif; margin: 28px 0 12px; font-size: 15px; font-weight: 600; color: #0E1C16; }
+    .muted { color: #5A6D64; font-size: 12px; }
     .kpis {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -178,28 +178,28 @@ export function downloadFamilySummaryReport({
       margin-top: 20px;
     }
     .kpi {
-      background: #F7F6F2;
-      border: 1px solid rgba(20, 24, 31, 0.08);
+      background: #EFF2EC;
+      border: 1px solid rgba(14, 28, 22, 0.1);
       border-radius: 12px;
       padding: 16px;
     }
     .kpi.primary {
-      background: #14181F;
-      color: #F7F6F2;
+      background: #0B1A15;
+      color: #F3F6F1;
     }
-    .kpi .val { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 500; margin-top: 6px; }
-    .kpi.primary .val { color: #F7F6F2; }
+    .kpi .val { font-family: "Azeret Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 500; margin-top: 6px; }
+    .kpi.primary .val { color: #F3F6F1; }
     .cat-row { margin-bottom: 10px; }
     .cat-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 8px; }
-    .bar-bg { height: 6px; border-radius: 999px; background: #E5E2D9; overflow: hidden; }
+    .bar-bg { height: 6px; border-radius: 999px; background: #D5DDD2; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(20, 24, 31, 0.08); }
-    th { font-size: 11px; font-weight: 500; color: #4E5563; background: #F7F6F2; }
-    .num { text-align: right; white-space: nowrap; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-    .strong { font-weight: 500; color: #1D4ED8; }
-    ul.tips { padding-left: 18px; margin: 8px 0; font-size: 13px; color: #4E5563; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(14, 28, 22, 0.1); }
+    th { font-size: 11px; font-weight: 600; color: #3F5249; background: #EFF2EC; }
+    .num { text-align: right; white-space: nowrap; font-family: "Azeret Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .strong { font-weight: 600; color: #0B6E5B; }
+    ul.tips { padding-left: 18px; margin: 8px 0; font-size: 13px; color: #3F5249; }
     ul.tips li { margin-bottom: 8px; }
     .actions {
       display: flex;
@@ -208,20 +208,20 @@ export function downloadFamilySummaryReport({
       margin-bottom: 16px;
     }
     .btn {
-      background: #1D4ED8;
+      background: #0B6E5B;
       color: #FFFFFF;
       border: 0;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 16px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
     .footer {
       margin-top: 28px;
       padding-top: 14px;
-      border-top: 1px solid rgba(20, 24, 31, 0.08);
+      border-top: 1px solid rgba(14, 28, 22, 0.1);
       font-size: 11px;
-      color: #636A78;
+      color: #5A6D64;
       display: flex;
       justify-content: space-between;
     }
@@ -311,7 +311,7 @@ export function downloadFamilySummaryReport({
     <ul class="tips">${tipsHtml}</ul>
 
     <div class="footer">
-      <span>© 2025 WattCHome. Todos los derechos reservados.</span>
+      <span>© 2026 WattCHome. Todos los derechos reservados.</span>
       <span>Creador: Mateo Ortuño · mateoortuno11@gmail.com</span>
     </div>
   </div>

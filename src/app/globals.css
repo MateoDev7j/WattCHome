@@ -1,46 +1,260 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-canvas: #F7F6F2;
-  --color-surface: #FFFFFF;
-  --color-subtle: #F0EEE8;
-  --color-meter: #14181F;
-  --color-ink: #14181F;
-  --color-ink-secondary: #4E5563;
-  --color-ink-muted: #636A78;
-  --color-accent: #1D4ED8;
-  --color-accent-hover: #1E40AF;
-  --color-brand-c: #CE2C24;
-  --color-filament: #E08E0B;
-  --color-filament-ink: #B45309;
-  --color-positive: #15803D;
+  /* Paleta Cuadro Eléctrico & Libro Técnico Ibérico (WCAG AA >= 4,5:1) */
+  --color-canvas: #EFF2EC;
+  --color-surface: #FCFDFB;
+  --color-subtle: #E3E8DF;
+  --color-meter: #07142E;
+  --color-ink: #0E1C16;
+  --color-ink-secondary: #3F5249;
+  --color-ink-muted: #5A6D64;
 
-  --font-sans: 'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Acento de operación: Verde Circuito */
+  --color-accent: #0B6E5B;
+  --color-accent-hover: #085747;
 
-  --shadow-card: 0 1px 2px rgba(20, 24, 31, 0.04);
-  --shadow-float: 0 8px 24px rgba(20, 24, 31, 0.07);
+  /* Identidad WattCHome (3 tonos) y Semántica eléctrica */
+  --color-brand-c: #C93B2B;
+  --color-brand-home: #1E56A0;
+  --color-filament: #C87A08;
+  --color-filament-ink: #9A5B04;
+  --color-positive: #117A4B;
+
+  /* Tipografías con carácter técnico europeo */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Curvas Emil Kowalski */
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-cubic: cubic-bezier(0.32, 0, 0.67, 0);
+
+  /* Sombras arquitectónicas con desplazamiento y desenfoque limpio */
+  --shadow-card: 0 1px 2px rgba(11, 26, 21, 0.05), 0 6px 16px -8px rgba(11, 26, 21, 0.06);
+  --shadow-float: 0 12px 32px -8px rgba(11, 26, 21, 0.12), 0 2px 6px rgba(11, 26, 21, 0.05);
+  --shadow-meter: 0 20px 44px -16px rgba(6, 18, 52, 0.48), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+}
+
+:root {
+  color-scheme: light;
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-cubic: cubic-bezier(0.32, 0, 0.67, 0);
 }
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: rgba(14, 28, 22, 0.24) transparent;
+  scrollbar-width: thin;
 }
 
 body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  caret-color: var(--color-accent);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(11, 110, 91, 0.18);
+  color: #0E1C16;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Utilidades de texturas pixel-art de WattCHome */
+.pixel-art {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.sky-hero-bg {
+  background-color: #1D4ED8;
+  background-image: url("/images/textures/sky-pixel.png");
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.flames-panel {
+  position: relative;
+  background-color: #07142E;
+  background-image:
+    linear-gradient(
+      165deg,
+      rgba(6, 16, 44, 0.66) 0%,
+      rgba(7, 21, 56, 0.52) 48%,
+      rgba(5, 13, 36, 0.74) 100%
+    ),
+    url("/images/textures/blue-flames-pixel.png");
+  background-repeat: no-repeat, repeat;
+  background-position: center, center 64%;
+  background-size: 100% 100%, 300px auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  box-shadow: var(--shadow-meter);
+}
+
+.flames-text-shadow {
+  text-shadow: 0 1px 2px rgba(4, 10, 28, 0.65);
+}
+
+.pool-water-bg {
+  background-color: #063C85;
+  background-image:
+    radial-gradient(
+      ellipse at 24% 18%,
+      rgba(6, 30, 74, 0.24) 0%,
+      rgba(4, 24, 62, 0.42) 55%,
+      rgba(3, 16, 44, 0.56) 100%
+    ),
+    url("/images/textures/pool-water-pixel.png");
+  background-repeat: no-repeat, repeat;
+  background-position: center, top left;
+  background-size: 100% 100%, 368px auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+@keyframes lightning-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.lightning-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: lightning-marquee-ltr 16s linear infinite;
+}
+
+.lightning-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 12%,
+    #000000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 12%,
+    #000000 88%,
+    transparent 100%
+  );
+}
+
+/* Superficie sutil de rejilla de instrumento para placas vectoriales */
+.plate-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(14, 28, 22, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 28, 22, 0.055) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Barra horizontal limpia sin scrollbars intrusivas en chips móviles */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scrollbar discreta en WebKit */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 28, 22, 0.18);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 28, 22, 0.32);
+}
+
+/* Deslizadores (range) a medida del sistema eléctrico — cero estilo por defecto del navegador */
+input[type="range"].watt-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #D5DDD2;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].watt-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0B6E5B;
+  border: 2.5px solid #FCFDFB;
+  box-shadow: 0 1px 4px rgba(11, 26, 21, 0.28);
+  transition: transform 150ms var(--ease-out-quint), background-color 150ms ease;
+}
+
+input[type="range"].watt-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #085747;
+}
+
+input[type="range"].watt-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(11, 110, 91, 0.28);
+}
+
+input[type="range"].watt-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0B6E5B;
+  border: 2.5px solid #FCFDFB;
+  box-shadow: 0 1px 4px rgba(11, 26, 21, 0.28);
+  transition: transform 150ms var(--ease-out-quint), background-color 150ms ease;
+}
+
+/* Presión táctil y micro-interacción en botones */
+.press-tactile {
+  transition:
+    transform 120ms var(--ease-out-quint),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms var(--ease-out-quint);
+}
+.press-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 /* ==========================================================================
-   View Transitions API: Transición compartida de tarjeta/imagen (650ms)
-   Catálogo -> Simulador + fundido destino (250ms, delay 150ms)
+   View Transitions API: Transición compartida Catálogo -> Simulador
+   Curva ease-out-quint, foco Verde Circuito y respeto a prefers-reduced-motion
    ========================================================================== */
 @keyframes vt-dest-fade-in {
   0% {
@@ -60,23 +274,24 @@ body {
   }
 }
 
-@keyframes cobalt-focus-ring-fade {
+@keyframes circuit-focus-ring-fade {
   0% {
-    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.65);
-    border-color: #1D4ED8;
+    box-shadow: 0 0 0 2px rgba(11, 110, 91, 0.72);
+    border-color: #0B6E5B;
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.22);
-    border-color: #1D4ED8;
+    box-shadow: 0 0 0 5px rgba(11, 110, 91, 0.22);
+    border-color: #0B6E5B;
   }
   100% {
-    box-shadow: 0 0 0 0px rgba(29, 78, 216, 0);
+    box-shadow: 0 0 0 0px rgba(11, 110, 91, 0);
   }
 }
 
 .animate-cobalt-focus-ring,
-.animate-gold-focus-ring {
-  animation: cobalt-focus-ring-fade 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-gold-focus-ring,
+.animate-circuit-focus-ring {
+  animation: circuit-focus-ring-fade 900ms var(--ease-out-quint) forwards;
 }
 
 html[data-vt-mode="simulate-to-trial"] header {
@@ -85,58 +300,71 @@ html[data-vt-mode="simulate-to-trial"] header {
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-group(vt-header) {
   z-index: 25;
-  animation-duration: 250ms;
+  animation-duration: 240ms;
 }
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-old(root) {
   z-index: 5;
-  animation: vt-origin-fade-out 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-origin-fade-out 180ms var(--ease-in-cubic) both;
 }
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-new(root) {
   z-index: 15;
-  animation: vt-dest-fade-in 250ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+  animation: vt-dest-fade-in 240ms var(--ease-out-quint) 120ms both;
 }
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-group(simulate-appliance-card) {
   z-index: 50;
-  animation-duration: 650ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 580ms;
+  animation-timing-function: var(--ease-out-quint);
 }
 
 html[data-vt-mode="simulate-to-trial"]::view-transition-old(simulate-appliance-card),
 html[data-vt-mode="simulate-to-trial"]::view-transition-new(simulate-appliance-card) {
-  animation-duration: 650ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 580ms;
+  animation-timing-function: var(--ease-out-quint);
   border-radius: 1rem;
   overflow: hidden;
   object-fit: cover;
 }
 
-/* Modo reducido: fundido simple de 150ms */
 html[data-vt-mode="reduced-fade"]::view-transition-old(root) {
-  animation: vt-origin-fade-out 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-origin-fade-out 140ms ease-out both;
 }
 
 html[data-vt-mode="reduced-fade"]::view-transition-new(root) {
-  animation: vt-dest-fade-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-dest-fade-in 140ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .lightning-marquee-track {
+    animation: none;
+    transform: translate3d(-25%, 0, 0);
+  }
+
+  .press-tactile:active:not(:disabled) {
+    transform: none;
+  }
+
   .animate-cobalt-focus-ring,
-  .animate-gold-focus-ring {
+  .animate-gold-focus-ring,
+  .animate-circuit-focus-ring {
     animation-duration: 150ms !important;
   }
 
   ::view-transition-group(*) {
-    animation-duration: 150ms !important;
+    animation-duration: 140ms !important;
   }
 
   ::view-transition-old(*) {
-    animation: vt-origin-fade-out 150ms ease-out both !important;
+    animation: vt-origin-fade-out 140ms ease-out both !important;
   }
 
   ::view-transition-new(*) {
-    animation: vt-dest-fade-in 150ms ease-out both !important;
+    animation: vt-dest-fade-in 140ms ease-out both !important;
   }
 }

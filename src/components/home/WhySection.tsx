@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, BarChart3, Search, SlidersHorizontal } from "lucide-react";
+import { EASE_OUT_QUINT } from "@/lib/motion";
 
-const USER_BENEFIT_STEPS = [
+const WORKFLOW_STAGES = [
   {
-    number: "01",
     title: "Descubre",
     subtitle: "Dónde se va cada euro",
     description:
@@ -14,7 +14,6 @@ const USER_BENEFIT_STEPS = [
     Icon: Search,
   },
   {
-    number: "02",
     title: "Compara",
     subtitle: "Estimación frente a recibos",
     description:
@@ -22,7 +21,6 @@ const USER_BENEFIT_STEPS = [
     Icon: BarChart3,
   },
   {
-    number: "03",
     title: "Ahorra",
     subtitle: "Cambios reales desde hoy",
     description:
@@ -31,68 +29,75 @@ const USER_BENEFIT_STEPS = [
   },
 ] as const;
 
+/**
+ * Banda comprometida de cierre sobre textura pixel-art de llamas azules
+ * que mantiene máxima legibilidad y reemplaza la superficie negra lisa.
+ */
 export function WhySection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <section id="por-que" aria-labelledby="why-heading">
-      <div className="rounded-2xl border border-[#14181F]/8 bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
-        <div className="flex flex-col gap-4 border-b border-[#14181F]/8 pb-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flames-panel overflow-hidden rounded-2xl p-6 text-white sm:p-9">
+        <div className="flex flex-col gap-5 border-b border-[#7DD3FC]/20 pb-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2
               id="why-heading"
-              className="text-2xl font-medium tracking-[-0.02em] text-[#14181F] sm:text-[28px]"
+              className="flames-text-shadow font-display text-2xl font-semibold tracking-[-0.025em] text-white sm:text-[32px]"
             >
               ¿Por qué hacemos esto?
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#4E5563] sm:text-[15px]">
+            <p className="flames-text-shadow mt-2.5 text-sm leading-relaxed text-[#D7ECFF] sm:text-[15px]">
               Las facturas llegan tarde y sin desglose por aparato. Con
-              WattCHome entiendes tu consumo en tres pasos claros, gratis y sin
-              instalaciones.
+              WattCHome entiendes tu consumo en tres momentos claros, gratis y
+              sin instalaciones.
             </p>
           </div>
 
           <Link
             href="/primera-prueba"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#14181F] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#14181F]/90 active:scale-[0.98] lg:self-auto"
+            className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#FDE047] px-5 text-sm font-semibold text-[#07142E] shadow-[0_8px_22px_-8px_rgba(253,224,71,0.55)] hover:bg-[#FEF08A] lg:self-auto"
           >
             <span>Probar el simulador</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4"
+              strokeWidth={1.9}
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {USER_BENEFIT_STEPS.map(({ number, title, subtitle, description, Icon }, idx) => (
+        <div className="mt-7 grid grid-cols-1 divide-y divide-[#7DD3FC]/18 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {WORKFLOW_STAGES.map(({ title, subtitle, description, Icon }, idx) => (
             <motion.article
               key={title}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              initial={prefersReducedMotion ? false : { y: 8 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
               transition={{
-                duration: prefersReducedMotion ? 0.15 : 0.36,
+                duration: prefersReducedMotion ? 0.14 : 0.32,
                 delay: prefersReducedMotion ? 0 : idx * 0.05,
-                ease: [0.22, 1, 0.36, 1],
+                ease: EASE_OUT_QUINT,
               }}
-              className="flex flex-col rounded-xl border border-[#14181F]/8 bg-[#F7F6F2] p-5"
+              className="flex flex-col py-6 first:pt-0 last:pb-0 md:px-6 md:py-1 md:first:pl-0 md:last:pr-0"
             >
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-xs font-medium tabular-nums text-[#B45309]">
-                  {number}
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#06122E]/72 text-[#FDE047] ring-1 ring-[#7DD3FC]/26">
+                  <Icon
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </span>
-                <Icon
-                  className="h-4 w-4 text-[#636A78]"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
+                <h3 className="flames-text-shadow font-display text-lg font-semibold tracking-[-0.015em] text-white">
+                  {title}
+                </h3>
               </div>
 
-              <h3 className="mt-3 text-lg font-medium tracking-[-0.01em] text-[#14181F]">
-                {title}
-              </h3>
-              <p className="mt-1 text-xs font-medium text-[#636A78]">
+              <p className="flames-text-shadow mt-2.5 font-mono text-xs font-medium text-[#6EE7B7]">
                 {subtitle}
               </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#4E5563]">
+              <p className="flames-text-shadow mt-2 text-sm leading-relaxed text-[#DBEAFE]">
                 {description}
               </p>
             </motion.article>

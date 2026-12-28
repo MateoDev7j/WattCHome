@@ -6,18 +6,20 @@ interface BrandMarkProps {
 
 /**
  * Logotipo oficial WattCHome conservando los 3 tonos diferenciados:
- * Watt (tinta neutra) · C (bermellón de marca) · Home (cobalto instrumento).
+ * Watt (tinta pino-grafito) · C (bermellón diferencial) · Home (cobalto plano técnico).
  */
 export function BrandMark({
   variant = "light",
   className = "text-[17px]",
 }: BrandMarkProps) {
-  const wattColor = variant === "dark" ? "text-[#F7F6F2]" : "text-[#14181F]";
-  const cColor = variant === "dark" ? "text-[#EF4444]" : "text-[#CE2C24]";
-  const homeColor = variant === "dark" ? "text-[#93C5FD]" : "text-[#1D4ED8]";
+  const wattColor = variant === "dark" ? "text-[#F3F6F1]" : "text-[#0E1C16]";
+  const cColor = variant === "dark" ? "text-[#FF6B5B]" : "text-[#C93B2B]";
+  const homeColor = variant === "dark" ? "text-[#7BB4FF]" : "text-[#1E56A0]";
 
   return (
-    <span className={`font-semibold leading-none tracking-[-0.02em] ${className}`}>
+    <span
+      className={`font-display font-semibold leading-none tracking-[-0.03em] ${className}`}
+    >
       <span className={wattColor}>Watt</span>
       <span className={cColor}>C</span>
       <span className={homeColor}>Home</span>
@@ -26,7 +28,7 @@ export function BrandMark({
 }
 
 /**
- * Glifo plano monocromo de casa-medidor para acompañar al wordmark sin efectos ni auras.
+ * Glifo técnico de vivienda-contador con filamento ámbar cobre integrado.
  */
 export function BrandGlyph({
   variant = "light",
@@ -35,8 +37,8 @@ export function BrandGlyph({
   variant?: "light" | "dark";
   className?: string;
 }) {
-  const strokeColor = variant === "dark" ? "#F7F6F2" : "#14181F";
-  const boltColor = variant === "dark" ? "#F59E0B" : "#E08E0B";
+  const strokeColor = variant === "dark" ? "#F3F6F1" : "#0E1C16";
+  const boltColor = variant === "dark" ? "#F4B63D" : "#C87A08";
 
   return (
     <svg
@@ -48,14 +50,14 @@ export function BrandGlyph({
       <path
         d="M3.5 11 12 4l8.5 7"
         stroke={strokeColor}
-        strokeWidth="1.75"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M6.5 10.5V19a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-8.5"
         stroke={strokeColor}
-        strokeWidth="1.75"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
