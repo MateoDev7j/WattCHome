@@ -2,7 +2,7 @@ import { BrandGlyph, BrandMark } from "@/components/BrandMark";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-[#0E1C16]/10 bg-[#EFF2EC]">
+    <footer className="mt-14 border-t border-[#12201A]/14 bg-[#F3EFE6]">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-center sm:flex-row sm:text-left lg:px-8">
         <div className="flex flex-col items-center gap-1.5 sm:items-start">
           <div className="inline-flex items-center gap-2">

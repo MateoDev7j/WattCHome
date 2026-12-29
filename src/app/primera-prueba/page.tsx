@@ -12,7 +12,7 @@ export default function PrimeraPruebaPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-3xl border border-[#0A192F]/8 bg-white p-8 text-sm font-medium text-[#475569] shadow-[var(--shadow-apple)]">
+        <div className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-8 text-sm font-medium text-[#3F5249] shadow-[var(--shadow-card)]">
           Cargando simulador interactivo...
         </div>
       }

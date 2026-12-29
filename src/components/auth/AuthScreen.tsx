@@ -11,10 +11,31 @@ import {
   AnimatedNumber,
 } from "@/components/motion/MotionPrimitives";
 import { formatFirebaseAuthError, useAuth } from "@/context/AuthContext";
+import { APPLIANCES, getApplianceById } from "@/data/appliances";
+import {
+  DEFAULT_PRICE_PER_KWH,
+  formatDecimalEs,
+  formatWatts,
+} from "@/lib/calculator";
 import { EASE_EXIT, EASE_OUT_QUINT, SPRING_SNAPPY } from "@/lib/motion";
 
 type AuthMode = "login" | "register";
 type SampleTariff = "media" | "valle";
+
+const VALLE_PRICE_PER_KWH = 0.1;
+const LOGIN_SAMPLE_APPLIANCE = getApplianceById("horno") ?? APPLIANCES[0];
+const LOGIN_SAMPLE_ACTIVE_HOURS = Math.max(
+  0,
+  Math.min(24, LOGIN_SAMPLE_APPLIANCE.recommendedDailyHours)
+);
+const LOGIN_SAMPLE_STANDBY_HOURS = Math.max(0, 24 - LOGIN_SAMPLE_ACTIVE_HOURS);
+const LOGIN_SAMPLE_MONTHLY_KWH =
+  ((LOGIN_SAMPLE_APPLIANCE.avgWatts * LOGIN_SAMPLE_ACTIVE_HOURS +
+    LOGIN_SAMPLE_APPLIANCE.standbyWatts * LOGIN_SAMPLE_STANDBY_HOURS) /
+    1000) *
+  30;
+const LOGIN_SAMPLE_VALLE_YEARLY_SAVINGS =
+  LOGIN_SAMPLE_MONTHLY_KWH * (DEFAULT_PRICE_PER_KWH - VALLE_PRICE_PER_KWH) * 12;
 
 function formatEurSimple(val: number) {
   return `${new Intl.NumberFormat("es-ES", {
@@ -200,8 +221,10 @@ export function AuthScreen() {
   }
 
   const busy = submitting || googleSubmitting || resetSending;
-  const ovenMonthlyCost = sampleTariff === "media" ? 9.0 : 6.0;
-  const ovenYearlyCost = ovenMonthlyCost * 12;
+  const sampleTariffRate =
+    sampleTariff === "media" ? DEFAULT_PRICE_PER_KWH : VALLE_PRICE_PER_KWH;
+  const sampleMonthlyCost = LOGIN_SAMPLE_MONTHLY_KWH * sampleTariffRate;
+  const sampleYearlyCost = sampleMonthlyCost * 12;
 
   return (
     <div className="pool-water-bg flex min-h-screen w-full items-center justify-center overflow-x-clip px-4 py-8 sm:px-6 lg:px-8">
@@ -269,7 +292,8 @@ export function AuthScreen() {
           <div className="flames-panel overflow-hidden rounded-2xl p-5 text-white">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#7DD3FC]/20 pb-3.5">
               <span className="flames-text-shadow font-mono text-[11px] font-medium text-[#CFE6FF]">
-                Ejemplo real · 60 kWh/mes
+                Ejemplo real · {formatDecimalEs(LOGIN_SAMPLE_MONTHLY_KWH, 1)}{" "}
+                kWh/mes
               </span>
 
               <LayoutGroup id="auth-tariff-toggle">
@@ -316,14 +340,21 @@ export function AuthScreen() {
             <div className="mt-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/95 ring-1 ring-[#7DD3FC]/30">
-                  <ApplianceIcon id="horno" className="h-8 w-8" />
+                  <ApplianceIcon
+                    id={LOGIN_SAMPLE_APPLIANCE.id}
+                    className="h-8 w-8"
+                  />
                 </div>
                 <div>
                   <p className="flames-text-shadow font-display text-base font-semibold text-white">
-                    Horno eléctrico
+                    {LOGIN_SAMPLE_APPLIANCE.name}
                   </p>
                   <p className="flames-text-shadow mt-0.5 font-mono text-xs tabular-nums text-[#CFE6FF]">
-                    4 usos/sem · 2.000 W
+                    {formatDecimalEs(
+                      LOGIN_SAMPLE_ACTIVE_HOURS,
+                      LOGIN_SAMPLE_ACTIVE_HOURS % 1 === 0 ? 0 : 1
+                    )}{" "}
+                    h/día · {formatWatts(LOGIN_SAMPLE_APPLIANCE.avgWatts)}
                   </p>
                 </div>
               </div>
@@ -331,7 +362,7 @@ export function AuthScreen() {
               <div className="shrink-0 text-right">
                 <span className="flames-text-shadow block font-mono text-xl font-semibold tabular-nums text-[#6EE7B7] sm:text-2xl">
                   <AnimatedNumber
-                    value={ovenMonthlyCost}
+                    value={sampleMonthlyCost}
                     formatter={formatEurSimple}
                   />
                 </span>
@@ -346,7 +377,7 @@ export function AuthScreen() {
                 Proyección anual:{" "}
                 <strong className="font-semibold text-white">
                   <AnimatedNumber
-                    value={ovenYearlyCost}
+                    value={sampleYearlyCost}
                     formatter={formatEurSimple}
                   />
                 </strong>
@@ -359,7 +390,7 @@ export function AuthScreen() {
                 }`}
               >
                 {sampleTariff === "valle"
-                  ? "Ahorras 36,00 €/año en valle"
+                  ? `Ahorras ${formatEurSimple(LOGIN_SAMPLE_VALLE_YEARLY_SAVINGS)}/año en valle`
                   : "Tarifa media estándar"}
               </span>
             </div>

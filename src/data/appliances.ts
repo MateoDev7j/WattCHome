@@ -116,9 +116,9 @@ export const APPLIANCES: ReadonlyArray<Appliance> = [
     name: "Placa de inducción",
     category: "cocina",
     categoryLabel: "Cocina",
-    imageUrl:
-      "https://images.unsplash.com/photo-1578845425669-b6562f83b11e?auto=format&fit=crop&w=800&q=80",
-    imageAlt: "Placa de inducción moderna en encimera de cocina",
+    imageUrl: "/images/catalog/induccion-pixel.jpg",
+    imageAlt:
+      "Vista cenital en estilo pixel-art de una placa de inducción negra con un fuego encendido",
     avgWatts: 1500,
     standbyWatts: 1,
     recommendedDailyHours: 0.6,
@@ -144,9 +144,9 @@ export const APPLIANCES: ReadonlyArray<Appliance> = [
     name: "Microondas",
     category: "cocina",
     categoryLabel: "Cocina",
-    imageUrl:
-      "https://images.unsplash.com/photo-1711077360834-6dedd995fd41?auto=format&fit=crop&w=800&q=80",
-    imageAlt: "Horno microondas moderno en cocina doméstica",
+    imageUrl: "/images/catalog/microondas-pixel.jpg",
+    imageAlt:
+      "Vista frontal en estilo pixel-art de un microondas con puerta iluminada y display digital",
     avgWatts: 900,
     standbyWatts: 2,
     recommendedDailyHours: 0.25,
@@ -158,9 +158,9 @@ export const APPLIANCES: ReadonlyArray<Appliance> = [
     name: "Lavavajillas",
     category: "cocina",
     categoryLabel: "Cocina",
-    imageUrl:
-      "https://images.unsplash.com/photo-1556185781-a47769abb7ee?auto=format&fit=crop&w=800&q=80",
-    imageAlt: "Lavavajillas moderno integrado en cocina",
+    imageUrl: "/images/catalog/lavavajillas-pixel.jpg",
+    imageAlt:
+      "Vista frontal en estilo pixel-art de un lavavajillas abierto con bandejas de platos y vasos",
     avgWatts: 1200,
     standbyWatts: 1,
     recommendedDailyHours: 1,
@@ -358,8 +358,8 @@ export const APPLIANCES: ReadonlyArray<Appliance> = [
     name: "Termo eléctrico (80 L)",
     category: "climatizacion",
     categoryLabel: "Climatización y agua",
-    imageUrl: "",
-    imageAlt: "Ilustración de termo eléctrico de agua caliente de 80 litros",
+    imageUrl: "/images/catalog/termo-electrico-pixel.jpg",
+    imageAlt: "Termo eléctrico cilíndrico de pared en estilo pixel-art",
     avgWatts: 1500,
     standbyWatts: 0,
     recommendedDailyHours: 2.5,
@@ -385,8 +385,9 @@ export const APPLIANCES: ReadonlyArray<Appliance> = [
     name: "Deshumidificador",
     category: "climatizacion",
     categoryLabel: "Climatización y agua",
-    imageUrl: "",
-    imageAlt: "Ilustración de deshumidificador doméstico",
+    imageUrl: "/images/catalog/deshumidificador-pixel.jpg",
+    imageAlt:
+      "Deshumidificador doméstico frontal en estilo pixel-art con rejilla y depósito de agua",
     avgWatts: 300,
     standbyWatts: 1,
     recommendedDailyHours: 2.5,

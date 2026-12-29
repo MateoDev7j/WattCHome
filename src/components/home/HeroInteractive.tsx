@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -70,34 +71,42 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
     : Math.round((STANDBY_MONTHLY_COST / totalCost) * 100);
 
   return (
-    <section
-      aria-label="Portada de WattCHome"
-      className="space-y-6 pt-1 sm:space-y-7 sm:pt-3"
-    >
-      {/* Escenario principal con cielo pixel-art (sky-pixel.png) como protagonista */}
-      <div className="sky-hero-bg relative overflow-hidden rounded-2xl border border-[#1E56A0]/25 shadow-[var(--shadow-float)]">
-        {/* Velo direccional sutil para dar profundidad sin tapar las nubes ni el azul del cielo */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#071533]/40 via-[#0C2152]/12 to-transparent"
-          aria-hidden="true"
-        />
+    <section aria-label="Portada de WattCHome" className="relative bg-[#F3EFE6]">
+      {/* Fondo azul oscuro de sección que se funde con degradado hacia el crema #F3EFE6 sin cortes duros */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[92%] sm:h-[88%]"
+        style={{
+          background:
+            "linear-gradient(180deg, #071324 0%, #071324 58%, rgba(7, 19, 36, 0.88) 70%, rgba(7, 19, 36, 0.48) 82%, rgba(7, 19, 36, 0.14) 92%, rgba(7, 19, 36, 0) 100%)",
+        }}
+      />
 
-        <div className="relative z-10 flex min-h-[410px] flex-col justify-end p-4 sm:min-h-[470px] sm:p-8 lg:min-h-[510px] lg:justify-center lg:p-11">
-          {/* Contenedor translúcido equilibrado que deja libre gran parte del cielo pixelado */}
-          <div className="max-w-[540px] rounded-2xl border border-white/75 bg-[#F8FBFF]/84 p-5 shadow-[0_20px_48px_-16px_rgba(7,20,52,0.34)] backdrop-blur-md sm:p-8">
-            <h1 className="font-display text-balance text-[34px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#091529] sm:text-[48px]">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6 sm:pt-12 lg:px-8 lg:pt-14">
+        {/* Hero asimétrico: propuesta a la izquierda + contador eléctrico dither/pixel a la derecha */}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#7DD3FC]/25 bg-[#0C203B]/90 px-3.5 py-1 font-mono text-[11px] font-medium text-[#CFE6FF]">
+              <span
+                className="h-2 w-2 rounded-full bg-[#FDE047]"
+                aria-hidden="true"
+              />
+              <span>Tarifa base 0,15 €/kWh · España</span>
+            </span>
+
+            <h1 className="font-display mt-5 text-balance text-[34px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#FFFDF8] sm:text-[48px]">
               Entiende lo que gasta tu hogar, aparato a aparato
             </h1>
 
-            <p className="mt-4 max-w-lg text-[15px] leading-[1.6] text-[#283B54] sm:text-[17px]">
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-[#CBE0F5] sm:text-[17px]">
               Calcula el consumo real y el gasto oculto en stand-by de tus
               electrodomésticos en España, gratis y sin instalar sensores.
             </p>
 
-            <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href="/primera-prueba"
-                className="press-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0B6E5B] px-6 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(11,110,91,0.55)] hover:bg-[#085747] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B] focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:w-auto"
+                className="press-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(13,125,103,0.55)] hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
               >
                 <span>Haz tu primera prueba</span>
                 <ArrowRight
@@ -109,168 +118,211 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
 
               <Link
                 href="/catalogo"
-                className="press-tactile inline-flex h-12 w-full items-center justify-center rounded-xl border border-[#091529]/16 bg-white/92 px-5 text-sm font-semibold text-[#091529] shadow-[var(--shadow-card)] hover:border-[#1E56A0]/45 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E56A0] sm:w-auto"
+                className="press-tactile inline-flex h-12 w-full items-center justify-center rounded-full border border-[#93C5FD]/30 bg-[#0D213D]/85 px-6 text-sm font-semibold text-[#FFFDF8] hover:border-[#6EE7B7]/55 hover:bg-[#122B4E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
               >
                 Ver catálogo ({applianceCount})
               </Link>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#091529]/12 pt-4 font-mono text-xs tabular-nums text-[#415673]">
-              <span>Tarifa base 0,15 €/kWh</span>
+            <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#7DD3FC]/18 pt-4 font-mono text-xs tabular-nums text-[#9CC0E2]">
+              <span className="text-[#6EE7B7]">Cálculo instantáneo</span>
               <span aria-hidden="true">·</span>
               <span>Sin hardware ni suscripciones</span>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Tarjeta de lectura de ejemplo (Hogar medio) integrada debajo con textura de llamas azules */}
-      <div className="flames-panel overflow-hidden rounded-2xl p-5 text-white sm:p-7">
-        {/* Cabecera de lectura */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#7DD3FC]/20 pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <span
-              className={`h-2.5 w-2.5 rounded-full transition-colors duration-200 ${
-                cutStandby ? "bg-[#6EE7B7]" : "bg-[#FDE047]"
-              }`}
-              aria-hidden="true"
-            />
-            <span className="flames-text-shadow text-xs font-semibold tracking-[0.01em] text-[#E6F4FF] sm:text-sm">
-              Lectura de ejemplo · Hogar medio
-            </span>
+          {/* Panel derecho: contador eléctrico / cuadro de diferenciales dither/pixel precargado */}
+          <div className="lg:col-span-5">
+            <div className="dither-placeholder-dark relative mx-auto aspect-[4/5] w-full max-w-[360px] overflow-hidden rounded-[14px] border border-[#7DD3FC]/22 bg-[#071324] shadow-[var(--shadow-meter)] lg:ml-auto lg:mr-0 lg:max-w-[400px]">
+              <Image
+                src="/images/hero-meter-pixel.jpg"
+                alt="Primer plano en estilo pixel-art de un contador eléctrico y cuadro de diferenciales con dígitos iluminados en amarillo"
+                width={1000}
+                height={1250}
+                priority
+                sizes="(max-width: 1024px) 92vw, 400px"
+                className="pixel-art h-full w-full object-cover object-center"
+              />
+              {/* Fusión suave perimetral hacia el azul oscuro de la sección */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(7, 19, 36, 0.22) 0%, transparent 24%, transparent 72%, rgba(7, 19, 36, 0.72) 100%)",
+                }}
+              />
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-[10px] border border-[#7DD3FC]/22 bg-[#07142E]/82 px-3 py-2 backdrop-blur-[2px]">
+                <span className="flex items-center gap-2 font-mono text-[11px] font-medium text-[#E2F1FF]">
+                  <span
+                    className="h-2 w-2 rounded-full bg-[#6EE7B7]"
+                    aria-hidden="true"
+                  />
+                  Cuadro doméstico · 230 V
+                </span>
+                <span className="font-mono text-[11px] font-semibold tabular-nums text-[#FDE047]">
+                  kWh
+                </span>
+              </div>
+            </div>
           </div>
-          <span className="flames-text-shadow font-mono text-[11px] font-medium tabular-nums text-[#BAE6FD]">
-            230 V · 0,15 €/kWh · 30 días
-          </span>
         </div>
 
-        {/* Distribución horizontal en escritorio: lectura + control a la izquierda, desglose a la derecha */}
-        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-          <div className="space-y-5 lg:col-span-5">
-            <div>
-              <div className="flex flex-wrap items-baseline gap-2.5">
-                <span className="flames-text-shadow font-mono text-4xl font-semibold leading-none tracking-[-0.03em] text-white sm:text-[44px]">
-                  <AnimatedNumber value={totalCost} formatter={formatEur} />
-                </span>
-                <span className="text-sm font-medium text-[#BAE6FD]">/ mes</span>
-              </div>
-              <p className="flames-text-shadow mt-2 font-mono text-xs tabular-nums text-[#D4ECFF]">
-                <AnimatedNumber value={totalKwh} formatter={formatKwhNum} />{" "}
-                estimados en 30 días
-              </p>
-            </div>
-
-            {/* Reparto limpio en píldoras de telemetría (sin barra de carga genérica) */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl border border-[#7DD3FC]/22 bg-[#06122E]/68 px-3.5 py-2.5 backdrop-blur-[2px]">
-                <span className="block text-[11px] font-medium text-[#BAE6FD]">
-                  Uso activo
-                </span>
-                <span className="mt-0.5 block font-mono text-sm font-semibold tabular-nums text-[#6EE7B7]">
-                  {100 - standbySharePct} % · {formatEur(activeCost)}
-                </span>
-              </div>
-              <div className="rounded-xl border border-[#7DD3FC]/22 bg-[#06122E]/68 px-3.5 py-2.5 backdrop-blur-[2px]">
-                <span className="block text-[11px] font-medium text-[#BAE6FD]">
-                  Stand-by
-                </span>
+        {/* Tarjeta de lectura de ejemplo: textura de llamas solo en bordes + capa azul oscuro 80 % tras cifras */}
+        <div className="flames-panel-framed mt-8 overflow-hidden rounded-[14px] p-2.5 text-white sm:mt-10 sm:p-3.5">
+          <div className="rounded-[10px] border border-[#7DD3FC]/18 bg-[#07142E]/80 p-4 shadow-[0_0_24px_rgba(7,20,46,0.7)] sm:p-6">
+            {/* Cabecera de lectura */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#7DD3FC]/20 pb-3.5">
+              <div className="flex items-center gap-2.5">
                 <span
-                  className={`mt-0.5 block font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
-                    cutStandby ? "text-[#6EE7B7]" : "text-[#FDE047]"
+                  className={`h-2.5 w-2.5 rounded-full transition-colors duration-200 ${
+                    cutStandby ? "bg-[#6EE7B7]" : "bg-[#FDE047]"
                   }`}
-                >
-                  {standbySharePct} % ·{" "}
-                  {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold tracking-[0.01em] text-[#F0F7FF] sm:text-sm">
+                  Lectura de ejemplo · Hogar medio
                 </span>
               </div>
+              <span className="font-mono text-[11px] font-medium tabular-nums text-[#BAE6FD]">
+                230 V · 0,15 €/kWh · 30 días
+              </span>
             </div>
 
-            {/* Conmutador físico de corte de stand-by */}
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#7DD3FC]/24 bg-[#06122E]/72 px-4 py-1.5 backdrop-blur-[2px]">
-              <div className="min-w-0 flex-1 overflow-hidden">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={cutStandby ? "saved" : "prompt"}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{
-                      opacity: 0,
-                      y: -4,
-                      transition: { duration: 0.14, ease: EASE_EXIT },
-                    }}
-                    transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
-                    className={`block text-xs font-semibold ${
-                      cutStandby ? "text-[#6EE7B7]" : "text-[#F0F7FF]"
+            {/* Distribución horizontal en escritorio: lectura + control a la izquierda, desglose a la derecha */}
+            <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
+              <div className="space-y-5 lg:col-span-5">
+                <div>
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <span className="font-mono text-4xl font-semibold leading-none tracking-[-0.03em] text-white sm:text-[44px]">
+                      <AnimatedNumber value={totalCost} formatter={formatEur} />
+                    </span>
+                    <span className="text-sm font-medium text-[#BAE6FD]">
+                      / mes
+                    </span>
+                  </div>
+                  <p className="mt-2 font-mono text-xs tabular-nums text-[#D4ECFF]">
+                    <AnimatedNumber
+                      value={totalKwh}
+                      formatter={formatKwhNum}
+                    />{" "}
+                    estimados en 30 días
+                  </p>
+                </div>
+
+                {/* Reparto limpio en píldoras de telemetría */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-[10px] border border-[#7DD3FC]/22 bg-[#06122B]/80 px-3.5 py-2.5">
+                    <span className="block text-[11px] font-medium text-[#BAE6FD]">
+                      Uso activo
+                    </span>
+                    <span className="mt-0.5 block font-mono text-sm font-semibold tabular-nums text-[#6EE7B7]">
+                      {100 - standbySharePct} % · {formatEur(activeCost)}
+                    </span>
+                  </div>
+                  <div className="rounded-[10px] border border-[#7DD3FC]/22 bg-[#06122B]/80 px-3.5 py-2.5">
+                    <span className="block text-[11px] font-medium text-[#BAE6FD]">
+                      Stand-by
+                    </span>
+                    <span
+                      className={`mt-0.5 block font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
+                        cutStandby ? "text-[#6EE7B7]" : "text-[#FDE047]"
+                      }`}
+                    >
+                      {standbySharePct} % ·{" "}
+                      {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Conmutador físico de corte de stand-by */}
+                <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#7DD3FC]/24 bg-[#06122B]/80 px-4 py-1.5">
+                  <div className="min-w-0 flex-1 overflow-hidden">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={cutStandby ? "saved" : "prompt"}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{
+                          opacity: 0,
+                          y: -4,
+                          transition: { duration: 0.14, ease: EASE_EXIT },
+                        }}
+                        transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
+                        className={`block text-xs font-semibold ${
+                          cutStandby ? "text-[#6EE7B7]" : "text-[#F0F7FF]"
+                        }`}
+                      >
+                        {cutStandby
+                          ? "Ahorro anual estimado: 50,40 € (−10 %)"
+                          : "Apagar stand-by en esta lectura"}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+
+                  <TactileSwitch
+                    checked={cutStandby}
+                    onChange={() => setCutStandby((prev) => !prev)}
+                    ariaLabel="Simular apagado de stand-by en el ejemplo"
+                    tone="meter"
+                  />
+                </div>
+              </div>
+
+              {/* Desglose por aparatos */}
+              <ul className="divide-y divide-[#7DD3FC]/16 rounded-[10px] border border-[#7DD3FC]/20 bg-[#06122B]/78 px-4 lg:col-span-7">
+                {SAMPLE_ITEMS.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 py-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-white">
+                          {item.name}
+                        </span>
+                        {item.highImpact && (
+                          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#C93B2B]/90 px-2 py-0.5 text-[11px] font-semibold text-white">
+                            Alto consumo
+                          </span>
+                        )}
+                      </div>
+                      <span className="mt-0.5 block font-mono text-[11px] text-[#BAE6FD]">
+                        {item.usage}
+                      </span>
+                    </div>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-white">
+                      {formatEur(item.monthlyCost)}
+                    </span>
+                  </li>
+                ))}
+
+                <li className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <span
+                      className={`text-sm font-semibold transition-colors duration-200 ${
+                        cutStandby
+                          ? "text-[#93C5FD]/65 line-through"
+                          : "text-[#FDE047]"
+                      }`}
+                    >
+                      Consumo en stand-by
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[11px] text-[#BAE6FD]">
+                      Equipos en espera 24 h
+                    </span>
+                  </div>
+                  <span
+                    className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
+                      cutStandby ? "text-[#6EE7B7]" : "text-[#FDE047]"
                     }`}
                   >
-                    {cutStandby
-                      ? "Ahorro anual estimado: 50,40 € (−10 %)"
-                      : "Apagar stand-by en esta lectura"}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-
-              <TactileSwitch
-                checked={cutStandby}
-                onChange={() => setCutStandby((prev) => !prev)}
-                ariaLabel="Simular apagado de stand-by en el ejemplo"
-                tone="meter"
-              />
+                    {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
-
-          {/* Desglose por aparatos */}
-          <ul className="divide-y divide-[#7DD3FC]/16 rounded-xl border border-[#7DD3FC]/20 bg-[#06122E]/62 px-4 backdrop-blur-[2px] lg:col-span-7">
-            {SAMPLE_ITEMS.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center justify-between gap-3 py-3"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-white">
-                      {item.name}
-                    </span>
-                    {item.highImpact && (
-                      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#C93B2B]/85 px-1.5 py-0.5 text-[11px] font-semibold text-white">
-                        Alto consumo
-                      </span>
-                    )}
-                  </div>
-                  <span className="mt-0.5 block font-mono text-[11px] text-[#BAE6FD]">
-                    {item.usage}
-                  </span>
-                </div>
-                <span className="shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-white">
-                  {formatEur(item.monthlyCost)}
-                </span>
-              </li>
-            ))}
-
-            <li className="flex items-center justify-between gap-3 py-3">
-              <div className="min-w-0">
-                <span
-                  className={`text-sm font-semibold transition-colors duration-200 ${
-                    cutStandby
-                      ? "text-[#93C5FD]/65 line-through"
-                      : "text-[#FDE047]"
-                  }`}
-                >
-                  Consumo en stand-by
-                </span>
-                <span className="mt-0.5 block font-mono text-[11px] text-[#BAE6FD]">
-                  Equipos en espera 24 h
-                </span>
-              </div>
-              <span
-                className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
-                  cutStandby ? "text-[#6EE7B7]" : "text-[#FDE047]"
-                }`}
-              >
-                {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}
-              </span>
-            </li>
-          </ul>
         </div>
       </div>
     </section>

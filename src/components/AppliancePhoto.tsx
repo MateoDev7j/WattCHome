@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApplianceIcon } from "@/components/ApplianceIcon";
 import type { ApplianceIconId } from "@/data/appliances";
 
@@ -16,8 +16,9 @@ interface AppliancePhotoProps {
 }
 
 /**
- * Fotografía de producto sobre soporte mineral #E3E8DF con carga progresiva limpia
- * y placa vectorial técnica (plate-grid-bg) para aparatos sin foto o fallo de red.
+ * Fotografía de producto con gradación uniforme (-15 % saturación + tono cálido),
+ * tratamiento pixel-art en assets dither, placeholder dither y fundido de entrada
+ * que evita cajas vacías durante la carga.
  */
 export function AppliancePhoto({
   id,
@@ -29,21 +30,28 @@ export function AppliancePhoto({
 }: AppliancePhotoProps) {
   const [hasError, setHasError] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  const trimmedUrl = imageUrl.trim();
+  const isPixelAsset = trimmedUrl.includes("-pixel.");
+  const showFallback = !trimmedUrl || hasError;
 
   useEffect(() => {
     setHasError(false);
-    setLoaded(false);
-  }, [imageUrl]);
-
-  const trimmedUrl = imageUrl.trim();
-  const showFallback = !trimmedUrl || hasError;
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [trimmedUrl]);
 
   const containerSize =
     variant === "thumb"
-      ? "h-10 w-10 rounded-lg"
+      ? "h-10 w-10 rounded-[8px]"
       : variant === "preview"
-        ? "h-14 w-14 rounded-xl"
-        : "aspect-[16/10] w-full rounded-t-2xl";
+        ? "h-14 w-14 rounded-[10px]"
+        : "aspect-[16/10] w-full rounded-t-[13px]";
 
   const fallbackIconSize =
     variant === "thumb"
@@ -54,8 +62,8 @@ export function AppliancePhoto({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#E3E8DF] ${
-        variant !== "card" ? "ring-1 ring-[#0E1C16]/10" : ""
+      className={`relative overflow-hidden bg-[#EAE4D7] ${
+        variant !== "card" ? "border border-[#12201A]/16" : ""
       } ${showFallback ? "plate-grid-bg" : ""} ${containerSize} ${className}`}
     >
       {showFallback ? (
@@ -67,13 +75,21 @@ export function AppliancePhoto({
         </div>
       ) : (
         <>
-          {!loaded && (
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[#E3E8DF]"
+          {/* Placeholder con patrón dither e icono guía para no mostrar nunca cajas vacías */}
+          <div
+            aria-hidden="true"
+            className={`dither-placeholder pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
+              loaded ? "opacity-0" : "opacity-100"
+            }`}
+          >
+            <ApplianceIcon
+              id={id}
+              className={`${fallbackIconSize} opacity-35`}
             />
-          )}
+          </div>
+
           <img
+            ref={imgRef}
             src={trimmedUrl}
             alt={alt}
             loading={priority ? "eager" : "lazy"}
@@ -86,9 +102,15 @@ export function AppliancePhoto({
                 setLoaded(true);
               }
             }}
-            className={`h-full w-full object-cover object-center transition-[opacity,transform] duration-300 ease-[var(--ease-out-quint)] group-hover:scale-[1.03] ${
-              loaded ? "opacity-100" : "opacity-0"
-            }`}
+            className={`catalog-photo-grade h-full w-full object-cover object-center transition-[opacity,transform] duration-500 ease-[var(--ease-out-quint)] group-hover:scale-[1.03] ${
+              isPixelAsset ? "pixel-art" : ""
+            } ${loaded ? "opacity-100" : "opacity-0"}`}
+          />
+
+          {/* Matiz cálido sutil compartido en todas las fotografías del catálogo */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#E6C89B]/[0.07] mix-blend-multiply"
           />
         </>
       )}

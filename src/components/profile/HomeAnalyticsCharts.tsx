@@ -233,7 +233,7 @@ export function HomeAnalyticsCharts({
     <section
       id="graficas"
       aria-labelledby="analytics-heading"
-      className="rounded-2xl border border-[#0E1C16]/10 bg-[#FCFDFB] p-6 shadow-[var(--shadow-card)] sm:p-8"
+      className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-6 shadow-[var(--shadow-card)] sm:p-8"
     >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -251,7 +251,7 @@ export function HomeAnalyticsCharts({
       </div>
 
       {!hasDevices ? (
-        <div className="mt-6 rounded-xl border border-dashed border-[#0E1C16]/16 bg-[#EFF2EC]/70 p-8 text-center">
+        <div className="mt-6 rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#F3EFE6]/80 p-8 text-center">
           <p className="font-display text-sm font-semibold text-[#0E1C16]">
             Añade electrodomésticos para activar las gráficas de consumo
           </p>
@@ -261,7 +261,7 @@ export function HomeAnalyticsCharts({
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#0E1C16]/10 pt-6 lg:grid-cols-12 lg:divide-x lg:divide-[#0E1C16]/10">
+        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#12201A]/12 pt-6 lg:grid-cols-12 lg:divide-x lg:divide-[#12201A]/12">
           {/* Gráfica principal (2/3): Curva de proyección mensual */}
           <div className="lg:col-span-8 lg:pr-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -383,7 +383,7 @@ export function HomeAnalyticsCharts({
                   cy={chartData.todayPoint.y}
                   r="4"
                   fill="#0B6E5B"
-                  stroke="#FCFDFB"
+                  stroke="#FFFDF8"
                   strokeWidth="2"
                 />
 
@@ -392,7 +392,7 @@ export function HomeAnalyticsCharts({
                   cy={chartData.endPoint.y}
                   r="4.5"
                   fill="#C87A08"
-                  stroke="#FCFDFB"
+                  stroke="#FFFDF8"
                   strokeWidth="2"
                 />
 
@@ -422,7 +422,7 @@ export function HomeAnalyticsCharts({
             </div>
 
             {/* Inspector interactivo por día con slider personalizado */}
-            <div className="mt-4 flex flex-col gap-3 rounded-xl bg-[#EFF2EC] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-4 flex flex-col gap-3 rounded-[10px] border border-[#12201A]/14 bg-[#F3EFE6] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
                 <span className="font-semibold text-[#0E1C16]">
                   Día {chartData.inspectedPoint.day}
@@ -487,7 +487,7 @@ export function HomeAnalyticsCharts({
                           </span>
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E3E8DF]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE4D7]">
                         <motion.div
                           initial={false}
                           animate={{
@@ -507,7 +507,7 @@ export function HomeAnalyticsCharts({
               </ul>
             </div>
 
-            <div className="mt-6 border-t border-[#0E1C16]/10 pt-3.5 font-mono text-xs tabular-nums text-[#5A6D64]">
+            <div className="mt-6 border-t border-[#12201A]/12 pt-3.5 font-mono text-xs tabular-nums text-[#5A6D64]">
               Total periodo: {formatKwh(periodSummary.totalKwh)}
             </div>
           </div>

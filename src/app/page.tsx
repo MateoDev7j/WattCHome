@@ -5,7 +5,7 @@ import { APPLIANCES } from "@/data/appliances";
 
 export default function HomePage() {
   return (
-    <div className="space-y-12 sm:space-y-16">
+    <div className="bg-[#F3EFE6]">
       <HeroInteractive applianceCount={APPLIANCES.length} />
       <UsefulProfilesAside />
       <WhySection />

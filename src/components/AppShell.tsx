@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { BrandGlyph, BrandMark } from "@/components/BrandMark";
 import { Footer } from "@/components/Footer";
@@ -17,6 +18,12 @@ import { EASE_EXIT, EASE_OUT_QUINT } from "@/lib/motion";
 
 function ShellMainContent({ children }: { children: ReactNode }) {
   const { instantTrialApplianceId } = useSimulateTransition();
+  const pathname = usePathname();
+  const isHomeFlush = pathname === "/" && !instantTrialApplianceId;
+
+  if (isHomeFlush) {
+    return <main className="w-full flex-1">{children}</main>;
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-8 sm:px-6 lg:px-8">
@@ -45,13 +52,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.14, ease: EASE_EXIT } }}
             transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
-            className="flex min-h-screen flex-col items-center justify-center gap-3.5 bg-[#EFF2EC] px-4"
+            className="flex min-h-screen flex-col items-center justify-center gap-3.5 bg-[#F3EFE6] px-4"
           >
             <div className="flex items-center gap-2.5">
               <BrandGlyph className="h-6 w-6" />
               <BrandMark className="text-xl" />
             </div>
-            <div className="h-1 w-28 overflow-hidden rounded-full bg-[#D5DDD2]">
+            <div className="h-1 w-28 overflow-hidden rounded-full bg-[#DDD6C7]">
               <motion.div
                 className="h-full w-1/2 rounded-full bg-[#0B6E5B]"
                 animate={{ x: ["-100%", "220%"] }}
@@ -91,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               transition: { duration: 0.18, ease: EASE_EXIT },
             }}
             transition={{ duration: 0.28, ease: EASE_OUT_QUINT }}
-            className="flex min-h-screen flex-col overflow-x-clip bg-[#EFF2EC]"
+            className="flex min-h-screen flex-col overflow-x-clip bg-[#F3EFE6]"
           >
             <SimulateTransitionProvider>
               <Header />

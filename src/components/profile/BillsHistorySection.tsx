@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
@@ -37,6 +38,7 @@ export function BillsHistorySection({
   const [aguaImporte, setAguaImporte] = useState("");
   const [notas, setNotas] = useState("");
   const [saving, setSaving] = useState(false);
+  const [emptyImgLoaded, setEmptyImgLoaded] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -112,7 +114,7 @@ export function BillsHistorySection({
     <section
       id="facturas"
       aria-labelledby="bills-heading"
-      className="rounded-2xl border border-[#0E1C16]/10 bg-[#FCFDFB] p-6 shadow-[var(--shadow-card)] sm:p-8"
+      className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-6 shadow-[var(--shadow-card)] sm:p-8"
     >
       <div>
         <h2
@@ -129,7 +131,7 @@ export function BillsHistorySection({
 
       {/* Comparativa rápida en 3 columnas divididas por hairline */}
       {latestBill && (
-        <div className="mt-6 grid grid-cols-1 gap-4 rounded-xl bg-[#EFF2EC] p-5 md:grid-cols-3 md:divide-x md:divide-[#0E1C16]/10">
+        <div className="mt-6 grid grid-cols-1 gap-4 rounded-[14px] border border-[#12201A]/14 bg-[#F3EFE6] p-5 md:grid-cols-3 md:divide-x md:divide-[#12201A]/12">
           <div className="md:pr-4">
             <span className="text-xs font-medium text-[#5A6D64]">
               Estimación electrodomésticos (30 d)
@@ -186,7 +188,7 @@ export function BillsHistorySection({
       {/* Formulario de alta / edición mensual */}
       <form
         onSubmit={handleSubmit}
-        className="mt-6 border-t border-[#0E1C16]/10 pt-6"
+        className="mt-6 border-t border-[#12201A]/12 pt-6"
       >
         <h3 className="font-display text-sm font-semibold text-[#0E1C16]">
           Registrar lectura mensual
@@ -206,7 +208,7 @@ export function BillsHistorySection({
               value={mes}
               onChange={(e) => setMes(e.target.value)}
               required
-              className="h-11 w-full rounded-xl border border-[#0E1C16]/16 bg-[#EFF2EC]/60 px-3.5 font-mono text-xs text-[#0E1C16] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-white focus:ring-2 focus:ring-[#0B6E5B]/18"
+              className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#F3EFE6]/75 px-3.5 font-mono text-xs text-[#0E1C16] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-[#FFFDF8] focus:ring-2 focus:ring-[#0B6E5B]/18"
             />
           </div>
 
@@ -224,7 +226,7 @@ export function BillsHistorySection({
               placeholder="240"
               value={luzKwh}
               onChange={(e) => setLuzKwh(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[#0E1C16]/16 bg-[#EFF2EC]/60 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-white focus:ring-2 focus:ring-[#0B6E5B]/18"
+              className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#F3EFE6]/75 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-[#FFFDF8] focus:ring-2 focus:ring-[#0B6E5B]/18"
             />
           </div>
 
@@ -242,7 +244,7 @@ export function BillsHistorySection({
               placeholder="58,40"
               value={luzImporte}
               onChange={(e) => setLuzImporte(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[#0E1C16]/16 bg-[#EFF2EC]/60 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-white focus:ring-2 focus:ring-[#0B6E5B]/18"
+              className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#F3EFE6]/75 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-[#FFFDF8] focus:ring-2 focus:ring-[#0B6E5B]/18"
             />
           </div>
 
@@ -260,7 +262,7 @@ export function BillsHistorySection({
               placeholder="11,5"
               value={aguaM3}
               onChange={(e) => setAguaM3(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[#0E1C16]/16 bg-[#EFF2EC]/60 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-white focus:ring-2 focus:ring-[#0B6E5B]/18"
+              className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#F3EFE6]/75 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-[#FFFDF8] focus:ring-2 focus:ring-[#0B6E5B]/18"
             />
           </div>
 
@@ -278,7 +280,7 @@ export function BillsHistorySection({
               placeholder="24,80"
               value={aguaImporte}
               onChange={(e) => setAguaImporte(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[#0E1C16]/16 bg-[#EFF2EC]/60 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-white focus:ring-2 focus:ring-[#0B6E5B]/18"
+              className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#F3EFE6]/75 px-3 font-mono text-sm tabular-nums text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-[#FFFDF8] focus:ring-2 focus:ring-[#0B6E5B]/18"
             />
           </div>
         </div>
@@ -294,14 +296,14 @@ export function BillsHistorySection({
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
               placeholder="Nota opcional (ola de calor, vacaciones, cambio de tarifa)"
-              className="h-11 w-full rounded-xl border border-[#0E1C16]/12 bg-[#EFF2EC]/55 px-3.5 text-xs text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-white"
+              className="h-11 w-full rounded-[10px] border border-[#12201A]/18 bg-[#F3EFE6]/65 px-3.5 text-xs text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-[#FFFDF8]"
             />
           </div>
           <div className="sm:col-span-3">
             <button
               type="submit"
               disabled={saving}
-              className="press-tactile h-11 w-full cursor-pointer rounded-xl bg-[#0B6E5B] px-4 text-sm font-semibold text-white hover:bg-[#085747] disabled:bg-[#E3E8DF] disabled:text-[#5A6D64]"
+              className="press-tactile h-11 w-full cursor-pointer rounded-full bg-[#0B6E5B] px-5 text-sm font-semibold text-white hover:bg-[#085747] disabled:bg-[#EAE4D7] disabled:text-[#5A6D64]"
             >
               {saving ? "Guardando…" : "Guardar mes"}
             </button>
@@ -336,7 +338,7 @@ export function BillsHistorySection({
                 transition: { duration: 0.14, ease: EASE_EXIT },
               }}
               transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#117A4B]/10 px-3 py-1.5 text-xs font-semibold text-[#117A4B]"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#117A4B]/20 bg-[#117A4B]/10 px-3 py-1.5 text-xs font-semibold text-[#117A4B]"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2} />
               <span>{feedback}</span>
@@ -345,12 +347,12 @@ export function BillsHistorySection({
         </AnimatePresence>
       </form>
 
-      {/* Tabla de facturas */}
+      {/* Tabla de facturas o estado vacío ilustrado con rayo pixel desenchufado */}
       {bills.length > 0 ? (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-[#0E1C16]/10">
+        <div className="mt-6 overflow-x-auto rounded-[14px] border border-[#12201A]/16">
           <table className="w-full min-w-[600px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#0E1C16]/10 bg-[#EFF2EC] text-xs font-semibold text-[#3F5249]">
+              <tr className="border-b border-[#12201A]/14 bg-[#F3EFE6] text-xs font-semibold text-[#3F5249]">
                 <th className="px-4 py-3 font-semibold">Mes</th>
                 <th className="px-4 py-3 text-right font-semibold">
                   Luz (kWh)
@@ -364,11 +366,11 @@ export function BillsHistorySection({
                 <th className="px-4 py-3 text-right font-semibold">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#0E1C16]/8 bg-white">
+            <tbody className="divide-y divide-[#12201A]/10 bg-[#FFFDF8]">
               {bills.map((bill) => (
                 <tr
                   key={bill.id}
-                  className="transition-colors duration-150 hover:bg-[#EFF2EC]/55"
+                  className="transition-colors duration-150 hover:bg-[#F3EFE6]/65"
                 >
                   <td className="px-4 py-3 font-semibold capitalize text-[#0E1C16]">
                     {formatBillMonthLabel(bill.mes)}
@@ -398,7 +400,7 @@ export function BillsHistorySection({
                       <button
                         type="button"
                         onClick={() => loadBillIntoForm(bill)}
-                        className="h-8 cursor-pointer rounded-lg bg-[#E3E8DF] px-2.5 text-xs font-semibold text-[#0E1C16] transition-colors duration-150 hover:bg-[#D5DDD2]"
+                        className="h-8 cursor-pointer rounded-[8px] border border-[#12201A]/14 bg-[#EAE4D7] px-2.5 text-xs font-semibold text-[#0E1C16] transition-colors duration-150 hover:bg-[#DFD8C8]"
                       >
                         Editar
                       </button>
@@ -407,7 +409,7 @@ export function BillsHistorySection({
                         onClick={() => {
                           if (uid) void deleteUserBill(uid, bill.id);
                         }}
-                        className="h-8 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-[#5A6D64] transition-colors duration-150 hover:bg-[#C93B2B]/10 hover:text-[#C93B2B]"
+                        className="h-8 cursor-pointer rounded-[8px] px-2.5 text-xs font-semibold text-[#5A6D64] transition-colors duration-150 hover:bg-[#C93B2B]/10 hover:text-[#C93B2B]"
                       >
                         Borrar
                       </button>
@@ -419,11 +421,37 @@ export function BillsHistorySection({
           </table>
         </div>
       ) : (
-        <div className="mt-6 rounded-xl border border-dashed border-[#0E1C16]/16 bg-[#EFF2EC]/70 p-8 text-center">
-          <p className="font-display text-sm font-semibold text-[#0E1C16]">
+        <div className="mt-6 flex flex-col items-center rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#F3EFE6]/80 px-6 py-8 text-center">
+          <div className="relative h-32 w-32 overflow-hidden rounded-[14px] sm:h-36 sm:w-36">
+            {!emptyImgLoaded && (
+              <div
+                aria-hidden="true"
+                className="dither-placeholder absolute inset-0 rounded-[14px]"
+              />
+            )}
+            <Image
+              src="/images/empty-bills-pixel.jpg"
+              alt="Ilustración pixel-art de un rayo dormido desenchufado"
+              width={512}
+              height={512}
+              sizes="144px"
+              onLoad={() => setEmptyImgLoaded(true)}
+              style={{
+                maskImage:
+                  "radial-gradient(circle at center, black 64%, transparent 98%)",
+                WebkitMaskImage:
+                  "radial-gradient(circle at center, black 64%, transparent 98%)",
+              }}
+              className={`pixel-art h-full w-full object-contain transition-opacity duration-500 ease-[var(--ease-out-quint)] ${
+                emptyImgLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </div>
+
+          <p className="font-display mt-3 text-base font-semibold text-[#0E1C16]">
             Aún no has registrado facturas
           </p>
-          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#3F5249]">
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#3F5249] sm:text-sm">
             Añade tu primera lectura mensual de luz o agua para compararla con
             el gasto estimado de tus electrodomésticos.
           </p>

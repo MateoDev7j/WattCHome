@@ -72,10 +72,10 @@ export function CustomSelect<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`flex ${triggerHeight} w-full cursor-pointer items-center justify-between gap-2 rounded-xl border bg-[#FCFDFB] px-3.5 text-left text-sm font-medium text-[#0E1C16] outline-none transition-colors duration-150 focus-visible:border-[#0B6E5B] focus-visible:ring-2 focus-visible:ring-[#0B6E5B]/20 ${
+        className={`flex ${triggerHeight} w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] border bg-[#FFFDF8] px-3.5 text-left text-sm font-medium text-[#0E1C16] outline-none transition-colors duration-150 focus-visible:border-[#0B6E5B] focus-visible:ring-2 focus-visible:ring-[#0B6E5B]/20 ${
           open
             ? "border-[#0B6E5B] ring-2 ring-[#0B6E5B]/16"
-            : "border-[#0E1C16]/16 hover:border-[#0E1C16]/28"
+            : "border-[#12201A]/20 hover:border-[#12201A]/34"
         }`}
       >
         <span className="truncate">{selectedOption?.label ?? ""}</span>
@@ -102,7 +102,7 @@ export function CustomSelect<T extends string>({
               transition: { duration: 0.13, ease: EASE_EXIT },
             }}
             transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
-            className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#0E1C16]/14 bg-[#FCFDFB] p-1.5 shadow-[var(--shadow-float)]"
+            className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-64 overflow-y-auto rounded-[14px] border border-[#12201A]/18 bg-[#FFFDF8] p-1.5 shadow-[var(--shadow-float)]"
           >
             {options.map((opt) => {
               const isSelected = opt.value === value;
@@ -114,10 +114,10 @@ export function CustomSelect<T extends string>({
                       onChange(opt.value);
                       setOpen(false);
                     }}
-                    className={`flex min-h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors duration-150 ${
+                    className={`flex min-h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-sm transition-colors duration-150 ${
                       isSelected
                         ? "bg-[#0B6E5B]/10 font-semibold text-[#0B6E5B]"
-                        : "font-medium text-[#0E1C16] hover:bg-[#EFF2EC]"
+                        : "font-medium text-[#0E1C16] hover:bg-[#F3EFE6]"
                     }`}
                   >
                     <span className="truncate">{opt.label}</span>

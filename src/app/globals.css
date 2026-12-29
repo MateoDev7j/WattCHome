@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Paleta Cuadro Eléctrico & Libro Técnico Ibérico (WCAG AA >= 4,5:1) */
-  --color-canvas: #EFF2EC;
-  --color-surface: #FCFDFB;
-  --color-subtle: #E3E8DF;
+  /* Paleta Cuadro Eléctrico & Libro Técnico Ibérico — Crema cálido + Azul contador (WCAG AA >= 4,5:1) */
+  --color-canvas: #F3EFE6;
+  --color-surface: #FFFDF8;
+  --color-subtle: #EAE4D7;
   --color-meter: #07142E;
   --color-ink: #0E1C16;
   --color-ink-secondary: #3F5249;
@@ -21,6 +21,10 @@
   --color-filament-ink: #9A5B04;
   --color-positive: #117A4B;
 
+  /* Radios del sistema: tarjetas 14px, inputs 10px */
+  --radius-card: 14px;
+  --radius-input: 10px;
+
   /* Tipografías con carácter técnico europeo */
   --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -32,10 +36,10 @@
   --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-in-cubic: cubic-bezier(0.32, 0, 0.67, 0);
 
-  /* Sombras arquitectónicas con desplazamiento y desenfoque limpio */
-  --shadow-card: 0 1px 2px rgba(11, 26, 21, 0.05), 0 6px 16px -8px rgba(11, 26, 21, 0.06);
-  --shadow-float: 0 12px 32px -8px rgba(11, 26, 21, 0.12), 0 2px 6px rgba(11, 26, 21, 0.05);
-  --shadow-meter: 0 20px 44px -16px rgba(6, 18, 52, 0.48), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  /* Sombras suaves y cortas con borde 1px visible */
+  --shadow-card: 0 1px 2px rgba(18, 32, 26, 0.05), 0 3px 8px -4px rgba(18, 32, 26, 0.07);
+  --shadow-float: 0 4px 12px -4px rgba(18, 32, 26, 0.10), 0 1px 3px rgba(18, 32, 26, 0.06);
+  --shadow-meter: 0 6px 18px -8px rgba(7, 20, 46, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.14);
 }
 
 :root {
@@ -108,6 +112,64 @@ body {
   image-rendering: pixelated;
   border: 1px solid rgba(125, 211, 252, 0.28);
   box-shadow: var(--shadow-meter);
+}
+
+.flames-panel-framed {
+  position: relative;
+  background-color: #07142E;
+  background-image:
+    radial-gradient(
+      ellipse 76% 70% at 50% 50%,
+      rgba(7, 20, 46, 0.82) 0%,
+      rgba(7, 20, 46, 0.78) 54%,
+      rgba(7, 20, 46, 0.28) 84%,
+      rgba(7, 20, 46, 0.14) 100%
+    ),
+    url("/images/textures/blue-flames-pixel.png");
+  background-repeat: no-repeat, repeat;
+  background-position: center, center 64%;
+  background-size: 100% 100%, 260px auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  box-shadow: var(--shadow-meter);
+}
+
+/* Gradación uniforme para todas las fotos del catálogo: -15% saturación + tono cálido sutil */
+.catalog-photo-grade {
+  filter: saturate(0.85) sepia(0.08) contrast(1.02);
+}
+
+/* Placeholder con patrón dither pixelado para evitar cajas vacías en carga */
+@keyframes dither-pulse {
+  0%, 100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.dither-placeholder {
+  background-color: #EAE4D7;
+  background-image:
+    radial-gradient(rgba(7, 20, 46, 0.13) 1px, transparent 0),
+    radial-gradient(rgba(11, 110, 91, 0.09) 1px, transparent 0);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
+  image-rendering: pixelated;
+  animation: dither-pulse 1.8s ease-in-out infinite;
+}
+
+.dither-placeholder-dark {
+  background-color: #0A182E;
+  background-image:
+    radial-gradient(rgba(125, 211, 252, 0.16) 1px, transparent 0),
+    radial-gradient(rgba(253, 224, 71, 0.08) 1px, transparent 0);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
+  image-rendering: pixelated;
+  animation: dither-pulse 1.8s ease-in-out infinite;
 }
 
 .flames-text-shadow {
@@ -203,7 +265,7 @@ input[type="range"].watt-range {
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: #D5DDD2;
+  background: #DCD5C6;
   outline: none;
   cursor: pointer;
 }
@@ -215,8 +277,8 @@ input[type="range"].watt-range::-webkit-slider-thumb {
   height: 18px;
   border-radius: 999px;
   background: #0B6E5B;
-  border: 2.5px solid #FCFDFB;
-  box-shadow: 0 1px 4px rgba(11, 26, 21, 0.28);
+  border: 2.5px solid #FFFDF8;
+  box-shadow: 0 1px 3px rgba(18, 32, 26, 0.24);
   transition: transform 150ms var(--ease-out-quint), background-color 150ms ease;
 }
 
@@ -234,8 +296,8 @@ input[type="range"].watt-range::-moz-range-thumb {
   height: 18px;
   border-radius: 999px;
   background: #0B6E5B;
-  border: 2.5px solid #FCFDFB;
-  box-shadow: 0 1px 4px rgba(11, 26, 21, 0.28);
+  border: 2.5px solid #FFFDF8;
+  box-shadow: 0 1px 3px rgba(18, 32, 26, 0.24);
   transition: transform 150ms var(--ease-out-quint), background-color 150ms ease;
 }
 
@@ -323,7 +385,7 @@ html[data-vt-mode="simulate-to-trial"]::view-transition-old(simulate-appliance-c
 html[data-vt-mode="simulate-to-trial"]::view-transition-new(simulate-appliance-card) {
   animation-duration: 580ms;
   animation-timing-function: var(--ease-out-quint);
-  border-radius: 1rem;
+  border-radius: 14px;
   overflow: hidden;
   object-fit: cover;
 }
@@ -344,6 +406,11 @@ html[data-vt-mode="reduced-fade"]::view-transition-new(root) {
   .lightning-marquee-track {
     animation: none;
     transform: translate3d(-25%, 0, 0);
+  }
+
+  .dither-placeholder,
+  .dither-placeholder-dark {
+    animation: none;
   }
 
   .press-tactile:active:not(:disabled) {

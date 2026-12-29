@@ -174,8 +174,8 @@ export function CatalogView() {
 
   return (
     <div className="space-y-7">
-      {/* Cabecera directa sobre lienzo + barra de búsqueda y categorías con layoutId */}
-      <section className="border-b border-[#0E1C16]/12 pb-6">
+      {/* Cabecera directa sobre lienzo crema + barra de búsqueda y chips de categorías */}
+      <section className="border-b border-[#12201A]/14 pb-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#0E1C16] sm:text-4xl">
@@ -192,7 +192,7 @@ export function CatalogView() {
 
           <Link
             href="/primera-prueba"
-            className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#0B6E5B] px-5 text-sm font-semibold text-white hover:bg-[#085747] sm:self-auto"
+            className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#0B6E5B] px-5 text-sm font-semibold text-white hover:bg-[#085747] sm:self-auto"
           >
             <span>Abrir simulador</span>
             <ArrowRight
@@ -203,7 +203,7 @@ export function CatalogView() {
           </Link>
         </div>
 
-        {/* Buscador y ordenación (select personalizado sin fallo de alineación en Chromium) */}
+        {/* Buscador y ordenación (inputs 10px con borde 1px visible) */}
         <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-8">
             <label htmlFor="catalog-search" className="sr-only">
@@ -220,14 +220,14 @@ export function CatalogView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar aparato, categoría o consejo (ej. horno, ECO)"
-              className="h-11 w-full rounded-xl border border-[#0E1C16]/14 bg-[#FCFDFB] pl-10 pr-10 text-sm text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:ring-2 focus:ring-[#0B6E5B]/18"
+              className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#FFFDF8] pl-10 pr-10 text-sm text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:ring-2 focus:ring-[#0B6E5B]/18"
             />
             {query.length > 0 && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Limpiar búsqueda"
-                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#5A6D64] hover:bg-[#E3E8DF] hover:text-[#0E1C16]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#5A6D64] hover:bg-[#EAE4D7] hover:text-[#0E1C16]"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
@@ -252,7 +252,7 @@ export function CatalogView() {
           </div>
         </div>
 
-        {/* Categorías en rail horizontal fluido en móvil (cero muros de 5 filas) + layoutId */}
+        {/* Categorías como chips (rounded-full) en rail horizontal fluido en móvil + layoutId */}
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <LayoutGroup id="catalog-category-tabs">
             <div
@@ -269,18 +269,18 @@ export function CatalogView() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setSelectedCategory(category.id)}
-                    className={`relative min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3.5 text-xs transition-colors duration-150 sm:min-h-[36px] sm:text-sm ${
+                    className={`relative min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs transition-colors duration-150 sm:min-h-[36px] sm:text-sm ${
                       isActive
-                        ? "font-semibold text-[#F3F6F1]"
-                        : "bg-[#E3E8DF]/80 font-medium text-[#3F5249] hover:bg-[#D5DDD2] hover:text-[#0E1C16]"
+                        ? "font-semibold text-[#FFFDF8]"
+                        : "border border-[#12201A]/16 bg-[#FFFDF8] font-medium text-[#3F5249] hover:border-[#12201A]/28 hover:bg-[#EAE4D7]/70 hover:text-[#0E1C16]"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="catalog-category-pill"
                         transition={SPRING_SNAPPY}
-                        style={{ borderRadius: 12 }}
-                        className="absolute inset-0 bg-[#0B1A15]"
+                        style={{ borderRadius: 9999 }}
+                        className="absolute inset-0 bg-[#07142E]"
                         aria-hidden="true"
                       />
                     )}
@@ -297,7 +297,7 @@ export function CatalogView() {
         </div>
       </section>
 
-      {/* Rejilla de tarjetas limpias con fotografía a sangre y consejos con altura animada */}
+      {/* Rejilla de tarjetas (14px, borde 1px visible, superficie #FFFDF8) */}
       {catalogEntries.length > 0 ? (
         <section
           aria-label="Listado de electrodomésticos"
@@ -314,11 +314,11 @@ export function CatalogView() {
                 <article
                   key={item.id}
                   data-catalog-card={item.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#0E1C16]/10 bg-[#FCFDFB] shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-[#0B6E5B]/35"
+                  className="group flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-[#0B6E5B]/45"
                 >
                   <div>
-                    {/* Cabecera multimedia a sangre con placa de vatios */}
-                    <div className="relative">
+                    {/* Cabecera multimedia a sangre con chip de vatios de alto contraste */}
+                    <div className="relative border-b border-[#12201A]/12">
                       <AppliancePhoto
                         id={item.id}
                         imageUrl={item.imageUrl}
@@ -326,7 +326,7 @@ export function CatalogView() {
                         variant="card"
                         priority={idx < 8}
                       />
-                      <span className="absolute bottom-2.5 right-2.5 rounded-lg bg-[#0B1A15]/88 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#F3F6F1] backdrop-blur-xs">
+                      <span className="absolute bottom-2.5 right-2.5 rounded-full border border-[#7DD3FC]/25 bg-[#07142E]/88 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#FFFDF8] backdrop-blur-xs">
                         {formatWatts(item.avgWatts)}
                       </span>
                     </div>
@@ -337,7 +337,7 @@ export function CatalogView() {
                           {item.categoryLabel}
                         </span>
                         {isHighConsumption && (
-                          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#C93B2B]/12 px-1.5 py-0.5 text-[11px] font-semibold text-[#C93B2B]">
+                          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C93B2B]/25 bg-[#C93B2B]/10 px-2 py-0.5 text-[11px] font-semibold text-[#C93B2B]">
                             Alto consumo
                           </span>
                         )}
@@ -353,8 +353,8 @@ export function CatalogView() {
                         {item.name}
                       </h2>
 
-                      {/* Lectura de coste mensual directa (sin caja anidada innecesaria) */}
-                      <div className="mt-3 border-y border-[#0E1C16]/8 py-2.5">
+                      {/* Lectura de coste mensual directa */}
+                      <div className="mt-3 border-y border-[#12201A]/12 py-2.5">
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-[11px] font-medium text-[#5A6D64]">
                             Estimado
@@ -410,16 +410,16 @@ export function CatalogView() {
                   </div>
 
                   {/* Acciones simétricas */}
-                  <div className="grid grid-cols-2 gap-2 border-t border-[#0E1C16]/8 bg-[#EFF2EC]/45 p-3">
+                  <div className="grid grid-cols-2 gap-2 border-t border-[#12201A]/12 bg-[#F3EFE6]/70 p-3">
                     <button
                       type="button"
                       onClick={() => handleSaveToHome(item)}
-                      className={`press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-semibold sm:min-h-[38px] ${
+                      className={`press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-xs font-semibold sm:min-h-[38px] ${
                         isJustAdded
                           ? "bg-[#117A4B] text-white"
                           : isSaved
-                            ? "bg-[#E3E8DF] text-[#0E1C16] hover:bg-[#D5DDD2]"
-                            : "bg-[#0E1C16] text-white hover:bg-[#193026]"
+                            ? "border border-[#12201A]/18 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8]"
+                            : "bg-[#07142E] text-white hover:bg-[#0D2147]"
                       }`}
                     >
                       {isJustAdded ? (
@@ -449,7 +449,7 @@ export function CatalogView() {
                         const cardEl = e.currentTarget.closest("article");
                         triggerSimulateTransition(item.id, cardEl);
                       }}
-                      className="press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#0E1C16]/14 bg-[#FCFDFB] px-2.5 text-xs font-semibold text-[#0B6E5B] hover:border-[#0B6E5B]/45 hover:bg-[#0B6E5B]/6 sm:min-h-[38px]"
+                      className="press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#12201A]/20 bg-[#FFFDF8] px-2.5 text-xs font-semibold text-[#0B6E5B] hover:border-[#0B6E5B]/55 hover:bg-[#0B6E5B]/6 sm:min-h-[38px]"
                     >
                       <span>Simular</span>
                       <ArrowRight
@@ -465,7 +465,7 @@ export function CatalogView() {
           )}
         </section>
       ) : (
-        <section className="rounded-2xl border border-[#0E1C16]/10 bg-[#FCFDFB] p-10 text-center shadow-[var(--shadow-card)]">
+        <section className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-10 text-center shadow-[var(--shadow-card)]">
           <p className="font-display text-base font-semibold text-[#0E1C16]">
             No hay electrodomésticos que coincidan con “{query}”
           </p>
@@ -479,7 +479,7 @@ export function CatalogView() {
               setSelectedCategory("all");
               setSortBy("default");
             }}
-            className="press-tactile mt-5 inline-flex h-11 cursor-pointer items-center rounded-xl bg-[#0E1C16] px-5 text-sm font-semibold text-white hover:bg-[#193026]"
+            className="press-tactile mt-5 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#07142E] px-6 text-sm font-semibold text-white hover:bg-[#0D2147]"
           >
             Mostrar todo el catálogo
           </button>

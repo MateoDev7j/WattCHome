@@ -97,7 +97,7 @@ export function WhatIfSimulator({
     <section
       id="simulador-y-si"
       aria-labelledby="whatif-heading"
-      className="rounded-2xl border border-[#0E1C16]/10 bg-[#FCFDFB] p-6 shadow-[var(--shadow-card)] sm:p-8"
+      className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-6 shadow-[var(--shadow-card)] sm:p-8"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -117,7 +117,7 @@ export function WhatIfSimulator({
           <button
             type="button"
             onClick={resetSimulation}
-            className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 self-start rounded-xl border border-[#0E1C16]/14 bg-white px-3.5 text-xs font-semibold text-[#0E1C16] hover:bg-[#EFF2EC] sm:self-auto"
+            className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 self-start rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-3.5 text-xs font-semibold text-[#0E1C16] hover:bg-[#F3EFE6] sm:self-auto"
           >
             <RotateCcw
               className="h-3.5 w-3.5 text-[#5A6D64]"
@@ -129,16 +129,16 @@ export function WhatIfSimulator({
       </div>
 
       {appliances.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-[#0E1C16]/16 bg-[#EFF2EC]/70 p-8 text-center">
+        <div className="mt-6 rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#F3EFE6]/80 p-8 text-center">
           <p className="font-display text-sm font-semibold text-[#0E1C16]">
             Guarda tus electrodomésticos para probar escenarios de ahorro
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#0E1C16]/10 pt-6 lg:grid-cols-12">
-          {/* Controles unificados sin tarjetas doblemente anidadas */}
+        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#12201A]/12 pt-6 lg:grid-cols-12">
+          {/* Controles unificados */}
           <div className="space-y-5 lg:col-span-7">
-            <div className="flex items-center justify-between gap-4 rounded-xl bg-[#EFF2EC] px-4 py-3.5">
+            <div className="flex items-center justify-between gap-4 rounded-[14px] border border-[#12201A]/14 bg-[#F3EFE6] px-4 py-3.5">
               <div>
                 <h3 className="text-sm font-semibold text-[#0E1C16]">
                   Apagar todo el consumo en stand-by
@@ -157,7 +157,7 @@ export function WhatIfSimulator({
               />
             </div>
 
-            <div className="rounded-xl bg-[#EFF2EC] p-4">
+            <div className="rounded-[14px] border border-[#12201A]/14 bg-[#F3EFE6] p-4">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="whatif-global-slider"
@@ -193,7 +193,7 @@ export function WhatIfSimulator({
                 <h3 className="text-xs font-semibold text-[#3F5249]">
                   Ajuste individual en tus mayores consumidores
                 </h3>
-                <ul className="divide-y divide-[#0E1C16]/10 rounded-xl border border-[#0E1C16]/10 bg-[#EFF2EC]/55 px-4">
+                <ul className="divide-y divide-[#12201A]/12 rounded-[14px] border border-[#12201A]/14 bg-[#F3EFE6]/70 px-4">
                   {topAppliances.map((entry) => {
                     const pct = deviceReductionPct[entry.appliance.id] ?? 0;
                     const simMinutes = Math.round(
@@ -238,7 +238,7 @@ export function WhatIfSimulator({
           </div>
 
           {/* Panel de ahorro en vivo con AnimatedNumber */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#117A4B]/20 bg-[#117A4B]/[0.05] p-5 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-[14px] border border-[#117A4B]/24 bg-[#117A4B]/[0.06] p-5 lg:col-span-5">
             <div>
               <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#117A4B]">
                 Resultado simulado
@@ -292,7 +292,7 @@ export function WhatIfSimulator({
                   />
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#D5DDD2]">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#DDD6C7]">
                 <motion.div
                   initial={false}
                   animate={{

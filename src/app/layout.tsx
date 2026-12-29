@@ -28,7 +28,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-[#EFF2EC] text-[#0E1C16] antialiased selection:bg-[#0B6E5B]/18 selection:text-[#0E1C16]">
+      <body className="min-h-screen bg-[#F3EFE6] text-[#0E1C16] antialiased selection:bg-[#0B6E5B]/18 selection:text-[#0E1C16]">
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>
