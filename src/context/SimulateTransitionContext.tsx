@@ -164,10 +164,10 @@ export function SimulateTransitionProvider({
         const root = document.documentElement;
         root.setAttribute("data-vt-mode", "simulate-to-trial");
 
-        // Asignamos view-transition-name a la tarjeta/imagen del electrodoméstico pulsado
+        // Asignamos view-transition-name a la imagen del electrodoméstico pulsado (700ms cubic-bezier)
         if (sourceCardEl) {
           activeSourceElRef.current = sourceCardEl;
-          sourceCardEl.style.viewTransitionName = "simulate-appliance-card";
+          sourceCardEl.style.viewTransitionName = "simulate-appliance-photo";
           void sourceCardEl.offsetWidth;
         }
 
@@ -207,7 +207,7 @@ export function SimulateTransitionProvider({
 
           highlightTimerRef.current = window.setTimeout(() => {
             setHighlightedApplianceId(null);
-          }, 1600);
+          }, 1700);
         } catch {
           root.removeAttribute("data-vt-mode");
           if (sourceCardEl) {
@@ -222,22 +222,21 @@ export function SimulateTransitionProvider({
         return;
       }
 
-      // Fallback con motion/react (650ms cubic-bezier) si el navegador no soporta View Transitions
+      // Fallback con motion/react (700ms cubic-bezier(0.22, 1, 0.36, 1)) si no hay View Transitions API
       const appliance = getApplianceById(applianceId);
       const fromRect = sourceCardEl
         ? sourceCardEl.getBoundingClientRect()
         : {
-            left: window.innerWidth / 2 - 120,
-            top: window.innerHeight / 2 - 90,
-            width: 240,
-            height: 180,
+            left: window.innerWidth / 2 - 90,
+            top: window.innerHeight / 2 - 60,
+            width: 180,
+            height: 112,
           };
 
-      const targetWidth = Math.min(window.innerWidth - 32, 540);
       const targetLeft =
         window.innerWidth >= 1024
-          ? Math.max(24, (window.innerWidth - 1152) / 2 + 32)
-          : 16;
+          ? Math.max(36, (window.innerWidth - 1152) / 2 + 44)
+          : 36;
 
       setIsSimulating(true);
       setFallbackFadeIn(true);
@@ -258,9 +257,9 @@ export function SimulateTransitionProvider({
           },
           to: {
             left: targetLeft,
-            top: 260,
-            width: targetWidth,
-            height: 150,
+            top: 390,
+            width: 56,
+            height: 56,
           },
         });
       }
@@ -271,15 +270,15 @@ export function SimulateTransitionProvider({
       window.setTimeout(() => {
         setFallbackCard(null);
         setIsSimulating(false);
-      }, 650);
+      }, 720);
 
       window.setTimeout(() => {
         setFallbackFadeIn(false);
-      }, 450);
+      }, 280);
 
       highlightTimerRef.current = window.setTimeout(() => {
         setHighlightedApplianceId(null);
-      }, 1600);
+      }, 1700);
     },
     [router]
   );
@@ -311,7 +310,7 @@ export function SimulateTransitionProvider({
     <SimulateTransitionContext.Provider value={value}>
       {children}
 
-      {/* Tarjeta flotante de continuidad espacial (fallback sin View Transitions API) */}
+      {/* Imagen flotante de continuidad espacial (fallback sin View Transitions API) */}
       <AnimatePresence>
         {fallbackCard && (
           <motion.div
@@ -322,33 +321,32 @@ export function SimulateTransitionProvider({
               top: fallbackCard.from.top,
               width: fallbackCard.from.width,
               height: fallbackCard.from.height,
-              opacity: 0.96,
-              borderRadius: 16,
+              opacity: 0.98,
+              borderRadius: 12,
             }}
             animate={{
               left: fallbackCard.to.left,
               top: fallbackCard.to.top,
               width: fallbackCard.to.width,
               height: fallbackCard.to.height,
-              opacity: [0.96, 1, 0],
-              borderRadius: 16,
+              opacity: [0.98, 1, 0],
+              borderRadius: 10,
             }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.58, ease: [0.23, 1, 0.32, 1] }}
-            className="pointer-events-none fixed z-[100] overflow-hidden border border-[#0B6E5B] bg-[#FCFDFB] shadow-[var(--shadow-float)]"
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed z-[100] overflow-hidden border border-[#0B6E5B] bg-[#FFFDF8] shadow-[var(--shadow-float)]"
           >
-            <div className="flex h-full items-center gap-3 p-3">
-              {fallbackCard.imageUrl && (
-                <img
-                  src={fallbackCard.imageUrl}
-                  alt=""
-                  className="h-full w-24 shrink-0 rounded-lg object-cover"
-                />
-              )}
-              <span className="truncate text-sm font-semibold text-[#0E1C16]">
+            {fallbackCard.imageUrl ? (
+              <img
+                src={fallbackCard.imageUrl}
+                alt=""
+                className="catalog-photo-grade h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center px-2 text-xs font-semibold text-[#0E1C16]">
                 {fallbackCard.name}
-              </span>
-            </div>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

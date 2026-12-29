@@ -11,21 +11,28 @@ import {
 } from "react";
 import { FirebaseError } from "firebase/app";
 import {
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
   getRedirectResult,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
   signOut,
+  updatePassword,
   updateProfile,
   type User,
 } from "firebase/auth";
 import type { Appliance } from "@/data/appliances";
+import { deleteAllUserBills } from "@/lib/bills";
 import { auth, googleProvider } from "@/lib/firebase";
 import {
   createDefaultHomeState,
+  deleteUserHomeDocument,
   ensureUserHomeDocument,
   mergeCatalogApplianceIntoState,
   mergeTrialBatchIntoState,
@@ -134,6 +141,13 @@ export function formatFirebaseAuthError(error: unknown): AuthErrorDetails {
         message: "La contraseña debe tener al menos 6 caracteres.",
         isPopupBlocked: false,
       };
+    case "auth/requires-recent-login":
+      return {
+        code,
+        message:
+          "Por seguridad necesitas volver a autenticarte recientemente antes de realizar esta acción.",
+        isPopupBlocked: false,
+      };
     case "auth/too-many-requests":
       return {
         code,
@@ -179,6 +193,12 @@ interface AuthContextValue {
     displayName?: string
   ) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  hasPasswordProvider: boolean;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<void>;
+  deleteAccount: (currentPassword?: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
   persistHomeState: (nextState: HomeState) => Promise<void>;
@@ -365,6 +385,70 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await sendPasswordResetEmail(auth, email.trim());
   }, []);
 
+  const hasPasswordProvider = useMemo(
+    () =>
+      Boolean(
+        user?.providerData.some((provider) => provider.providerId === "password")
+      ),
+    [user]
+  );
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      const currentUser = auth.currentUser;
+      if (!currentUser || !currentUser.email) {
+        throw new Error("No hay una sesión activa con correo y contraseña.");
+      }
+      const credential = EmailAuthProvider.credential(
+        currentUser.email,
+        currentPassword
+      );
+      await reauthenticateWithCredential(currentUser, credential);
+      await updatePassword(currentUser, newPassword);
+    },
+    []
+  );
+
+  const deleteAccount = useCallback(async (currentPassword?: string) => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) return;
+
+    const usesPassword = currentUser.providerData.some(
+      (provider) => provider.providerId === "password"
+    );
+    const usesGoogle = currentUser.providerData.some(
+      (provider) => provider.providerId === "google.com"
+    );
+
+    if (usesPassword && currentUser.email && currentPassword) {
+      const credential = EmailAuthProvider.credential(
+        currentUser.email,
+        currentPassword
+      );
+      await reauthenticateWithCredential(currentUser, credential);
+    } else if (usesGoogle && !usesPassword) {
+      await reauthenticateWithPopup(currentUser, googleProvider);
+    }
+
+    const uid = currentUser.uid;
+    try {
+      await deleteAllUserBills(uid);
+      await deleteUserHomeDocument(uid);
+    } catch {
+      // Continuar con el borrado del usuario si ya no existía el documento
+    }
+
+    await deleteUser(currentUser);
+    setIsGuest(false);
+    setGuestPromptReason(null);
+    setHomeState(createDefaultHomeState());
+    try {
+      window.sessionStorage.removeItem(GUEST_STORAGE_KEY);
+    } catch {
+      // Ignorar
+    }
+  }, []);
+
   const loginWithGoogle = useCallback(() => {
     // Llamada directa y síncrona en el stack del evento onClick; fallback automático a redirect si el popup se bloquea
     const popupPromise = signInWithPopup(auth, googleProvider);
@@ -498,6 +582,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithEmail,
       registerWithEmail,
       resetPassword,
+      hasPasswordProvider,
+      changePassword,
+      deleteAccount,
       loginWithGoogle,
       logout,
       persistHomeState,
@@ -519,6 +606,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithEmail,
       registerWithEmail,
       resetPassword,
+      hasPasswordProvider,
+      changePassword,
+      deleteAccount,
       loginWithGoogle,
       logout,
       persistHomeState,

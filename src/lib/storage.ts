@@ -1,4 +1,5 @@
 import {
+  deleteDoc,
   doc,
   getDoc,
   onSnapshot,
@@ -200,6 +201,11 @@ export async function saveUserHomeState(
 ): Promise<void> {
   const userRef = doc(db, "users", uid);
   await setDoc(userRef, homeStateToFirestoreDoc(state), { merge: true });
+}
+
+export async function deleteUserHomeDocument(uid: string): Promise<void> {
+  const userRef = doc(db, "users", uid);
+  await deleteDoc(userRef);
 }
 
 export function catalogToSavedAppliance(

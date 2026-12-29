@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
+import { PixelBoltGlyph } from "@/components/BrandMark";
+import { SparkTrigger } from "@/components/ui/SparkEffect";
 import {
   deleteUserBill,
   formatBillMonthLabel,
@@ -41,6 +42,12 @@ export function BillsHistorySection({
   const [emptyImgLoaded, setEmptyImgLoaded] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const setEmptyImgRef = useCallback((node: HTMLImageElement | null) => {
+    if (node && node.complete && node.naturalWidth > 0) {
+      setEmptyImgLoaded(true);
+    }
+  }, []);
 
   const latestBill = bills[0] ?? null;
   const diffEur = latestBill
@@ -119,9 +126,10 @@ export function BillsHistorySection({
       <div>
         <h2
           id="bills-heading"
-          className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
+          className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
         >
-          Historial real de facturas (Luz y Agua)
+          <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+          <span>Historial real de facturas (Luz y Agua)</span>
         </h2>
         <p className="mt-1 text-sm text-[#3F5249]">
           Registra tus recibos mensuales para comparar la estimación de tus
@@ -300,13 +308,15 @@ export function BillsHistorySection({
             />
           </div>
           <div className="sm:col-span-3">
-            <button
-              type="submit"
-              disabled={saving}
-              className="press-tactile h-11 w-full cursor-pointer rounded-full bg-[#0B6E5B] px-5 text-sm font-semibold text-white hover:bg-[#085747] disabled:bg-[#EAE4D7] disabled:text-[#5A6D64]"
-            >
-              {saving ? "Guardando…" : "Guardar mes"}
-            </button>
+            <SparkTrigger className="w-full">
+              <button
+                type="submit"
+                disabled={saving}
+                className="press-tactile h-11 w-full cursor-pointer rounded-full bg-[#0B6E5B] px-5 text-sm font-semibold text-white hover:bg-[#085747] disabled:bg-[#EAE4D7] disabled:text-[#5A6D64]"
+              >
+                {saving ? "Guardando…" : "Guardar mes"}
+              </button>
+            </SparkTrigger>
           </div>
         </div>
 
@@ -421,20 +431,22 @@ export function BillsHistorySection({
           </table>
         </div>
       ) : (
-        <div className="mt-6 flex flex-col items-center rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#F3EFE6]/80 px-6 py-8 text-center">
-          <div className="relative h-32 w-32 overflow-hidden rounded-[14px] sm:h-36 sm:w-36">
-            {!emptyImgLoaded && (
-              <div
-                aria-hidden="true"
-                className="dither-placeholder absolute inset-0 rounded-[14px]"
-              />
-            )}
-            <Image
+        <div className="mt-6 flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#F3EFE6]/90 px-6 py-8 text-center">
+          <div className="relative h-36 w-36 overflow-hidden rounded-[14px] bg-[#F8EBDA] sm:h-40 sm:w-40">
+            <div
+              aria-hidden="true"
+              className={`dither-placeholder pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+                emptyImgLoaded ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <img
+              ref={setEmptyImgRef}
               src="/images/empty-bills-pixel.jpg"
               alt="Ilustración pixel-art de un rayo dormido desenchufado"
               width={512}
               height={512}
-              sizes="144px"
+              loading="eager"
+              decoding="async"
               onLoad={() => setEmptyImgLoaded(true)}
               style={{
                 maskImage:
@@ -442,18 +454,19 @@ export function BillsHistorySection({
                 WebkitMaskImage:
                   "radial-gradient(circle at center, black 64%, transparent 98%)",
               }}
-              className={`pixel-art h-full w-full object-contain transition-opacity duration-500 ease-[var(--ease-out-quint)] ${
+              className={`pixel-art h-full w-full object-contain transition-opacity duration-400 ease-[var(--ease-out-quint)] ${
                 emptyImgLoaded ? "opacity-100" : "opacity-0"
               }`}
             />
           </div>
 
-          <p className="font-display mt-3 text-base font-semibold text-[#0E1C16]">
-            Aún no has registrado facturas
+          <p className="font-display mt-3 inline-flex items-center gap-1.5 text-base font-semibold text-[#0E1C16]">
+            <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+            <span>Aún no has registrado facturas</span>
           </p>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#3F5249] sm:text-sm">
             Añade tu primera lectura mensual de luz o agua para compararla con
-            el gasto estimado de tus electrodomésticos.
+            el gasto estimado (mes de 30 días) de tus electrodomésticos.
           </p>
         </div>
       )}

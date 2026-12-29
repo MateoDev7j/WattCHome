@@ -9,26 +9,32 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  AlertTriangle,
   ArrowRight,
   Check,
   Download,
   FileText,
+  KeyRound,
   LogOut,
   Minus,
   Plus,
+  Trash2,
   Zap,
 } from "lucide-react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
+import { PixelBoltGlyph } from "@/components/BrandMark";
 import {
   AnimatedHeight,
   AnimatedNumber,
   TactileSwitch,
 } from "@/components/motion/MotionPrimitives";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+import { InteriorHeaderBand } from "@/components/ui/InteriorHeaderBand";
+import { SparkTrigger } from "@/components/ui/SparkEffect";
 import { BillsHistorySection } from "@/components/profile/BillsHistorySection";
 import { HomeAnalyticsCharts } from "@/components/profile/HomeAnalyticsCharts";
 import { WhatIfSimulator } from "@/components/profile/WhatIfSimulator";
-import { useAuth } from "@/context/AuthContext";
+import { formatFirebaseAuthError, useAuth } from "@/context/AuthContext";
 import {
   APPLIANCE_CATEGORIES,
   getApplianceById,
@@ -100,6 +106,9 @@ export function MiHogarView() {
     openGuestPrompt,
     exitGuestMode,
     logout,
+    hasPasswordProvider,
+    changePassword,
+    deleteAccount,
   } = useAuth();
 
   const [activeTab, setActiveTab] = useState<HomeTabId>("resumen");
@@ -130,6 +139,22 @@ export function MiHogarView() {
   const [customMinutes, setCustomMinutes] = useState("0");
   const [customDaysPerWeek, setCustomDaysPerWeek] = useState(7);
   const [customError, setCustomError] = useState<string | null>(null);
+
+  // Cambio de contraseña en Mi Hogar
+  const [passwordPanelOpen, setPasswordPanelOpen] = useState(false);
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+  const [pwdSubmitting, setPwdSubmitting] = useState(false);
+  const [pwdError, setPwdError] = useState<string | null>(null);
+  const [pwdSuccess, setPwdSuccess] = useState<string | null>(null);
+
+  // Eliminación definitiva de cuenta en Mi Hogar
+  const [deletePanelOpen, setDeletePanelOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deletePwd, setDeletePwd] = useState("");
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   function selectTab(nextTab: HomeTabId) {
     if (nextTab === activeTab) return;
@@ -324,6 +349,62 @@ export function MiHogarView() {
     setCustomFormOpen(false);
   }
 
+  async function handleChangePasswordSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setPwdError(null);
+    setPwdSuccess(null);
+
+    if (!currentPwd) {
+      setPwdError("Introduce tu contraseña actual.");
+      return;
+    }
+    if (newPwd.length < 6) {
+      setPwdError("La nueva contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      setPwdError("La confirmación no coincide con la nueva contraseña.");
+      return;
+    }
+
+    setPwdSubmitting(true);
+    try {
+      await changePassword(currentPwd, newPwd);
+      setPwdSuccess("Contraseña actualizada correctamente.");
+      setCurrentPwd("");
+      setNewPwd("");
+      setConfirmPwd("");
+    } catch (error) {
+      const details = formatFirebaseAuthError(error);
+      setPwdError(details.message);
+    } finally {
+      setPwdSubmitting(false);
+    }
+  }
+
+  async function handleDeleteAccountSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setDeleteError(null);
+
+    if (deleteConfirmText.trim().toUpperCase() !== "ELIMINAR") {
+      setDeleteError("Escribe ELIMINAR para confirmar el borrado definitivo.");
+      return;
+    }
+    if (hasPasswordProvider && !deletePwd) {
+      setDeleteError("Introduce tu contraseña actual para verificar tu cuenta.");
+      return;
+    }
+
+    setDeleteSubmitting(true);
+    try {
+      await deleteAccount(hasPasswordProvider ? deletePwd : undefined);
+    } catch (error) {
+      const details = formatFirebaseAuthError(error);
+      setDeleteError(details.message);
+      setDeleteSubmitting(false);
+    }
+  }
+
   const periodLabel =
     period === "diario"
       ? "Diario (1 día)"
@@ -332,31 +413,25 @@ export function MiHogarView() {
         : "Mensual (30 días)";
 
   return (
-    <div className="space-y-7">
-      {/* Cabecera directa sobre lienzo crema + Subnavegación en 4 pestañas */}
-      <section className="border-b border-[#12201A]/14 pb-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#0E1C16] sm:text-4xl">
-              {homeLoading ? "Cargando tu hogar…" : homeState.profile.name}
-            </h1>
-
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#5A6D64]">
-              {user?.email ? (
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#3F5249]">
-                  <span className="h-2 w-2 rounded-full bg-[#117A4B]" />
-                  <span>{user.email}</span>
-                </span>
-              ) : isGuest ? (
-                <span className="font-medium text-[#3F5249]">Modo Invitado</span>
-              ) : null}
-              <span aria-hidden="true">·</span>
-              <span className="font-mono font-medium tabular-nums text-[#0E1C16]">
-                {formatPricePerKwh(homeState.profile.pricePerKwh)}
-              </span>
-            </div>
+    <div className="bg-[#F3EFE6]">
+      {/* Banda azul marino de cabecera difuminada en dither hacia #F3EFE6 */}
+      <InteriorHeaderBand
+        eyebrow="Mi Hogar · mes de 30 días"
+        title={homeLoading ? "Cargando tu hogar…" : homeState.profile.name}
+        subtitle={
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#CBE0F5]">
+            {user?.email ? (
+              <span className="font-medium text-[#FFFDF8]">{user.email}</span>
+            ) : isGuest ? (
+              <span className="font-medium text-[#FFFDF8]">Modo Invitado</span>
+            ) : null}
+            <span aria-hidden="true">·</span>
+            <span className="font-mono font-semibold tabular-nums text-[#FDE047]">
+              {formatPricePerKwh(homeState.profile.pricePerKwh)}
+            </span>
           </div>
-
+        }
+        action={
           <button
             type="button"
             onClick={() =>
@@ -369,20 +444,81 @@ export function MiHogarView() {
                 bills,
               })
             }
-            className="press-tactile inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-4 text-sm font-semibold text-[#0E1C16] shadow-[var(--shadow-card)] hover:border-[#0B6E5B]/45 hover:bg-[#F3EFE6]/60 sm:self-auto"
+            className="press-tactile inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#7DD3FC]/28 bg-[#0C203B] px-4 text-sm font-semibold text-[#FFFDF8] hover:border-[#6EE7B7]/55 hover:bg-[#122B4E]"
           >
             <FileText
-              className="h-4 w-4 text-[#0B6E5B]"
+              className="h-4 w-4 text-[#6EE7B7]"
               strokeWidth={1.7}
               aria-hidden="true"
             />
             <span>Descargar resumen familiar</span>
           </button>
-        </div>
+        }
+        bottomSlot={
+          <LayoutGroup id="mi-hogar-main-tabs">
+            <div
+              role="tablist"
+              aria-label="Secciones de Mi Hogar"
+              className="grid grid-cols-4 gap-1 rounded-[14px] border border-[#7DD3FC]/22 bg-[#0C203B] p-1"
+            >
+              {HOME_TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                const badgeCount =
+                  tab.id === "aparatos"
+                    ? homeState.appliances.length
+                    : tab.id === "facturas"
+                      ? bills.length
+                      : null;
 
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => selectTab(tab.id)}
+                    className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-1.5 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] sm:px-3 sm:text-sm ${
+                      isActive
+                        ? "font-semibold text-[#0E1C16]"
+                        : "font-medium text-[#CBE0F5] hover:text-white"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="mi-hogar-tab-pill"
+                        transition={SPRING_SNAPPY}
+                        style={{ borderRadius: 10 }}
+                        className="absolute inset-0 bg-[#FFFDF8] shadow-[0_1px_3px_rgba(7,19,36,0.22)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10 md:hidden">
+                      {tab.shortLabel}
+                    </span>
+                    <span className="relative z-10 hidden md:inline">
+                      {tab.label}
+                    </span>
+                    {badgeCount !== null && (
+                      <span
+                        className={`relative z-10 font-mono text-[11px] tabular-nums ${
+                          isActive ? "text-[#5A6D64]" : "text-[#9CC0E2]"
+                        }`}
+                      >
+                        {badgeCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+        }
+      />
+
+      <div className="mx-auto max-w-6xl space-y-6 px-4 pb-20 pt-4 sm:px-6 lg:px-8">
         {/* Aviso limpio en Modo Invitado */}
         {isGuest && !user && (
-          <div className="mt-5 flex flex-col gap-3 rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-4 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-4 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-[#3F5249]">
               Estás en{" "}
               <span className="font-semibold text-[#0E1C16]">Modo Invitado</span>.
@@ -406,67 +542,11 @@ export function MiHogarView() {
         {syncError && (
           <p
             role="alert"
-            className="mt-4 rounded-[10px] border border-[#C93B2B]/25 bg-[#C93B2B]/8 px-4 py-2.5 text-xs text-[#C93B2B]"
+            className="rounded-[10px] border border-[#C93B2B]/25 bg-[#C93B2B]/8 px-4 py-2.5 text-xs text-[#C93B2B]"
           >
             {syncError}
           </p>
         )}
-
-        {/* Subnavegación en 4 pestañas con layoutId */}
-        <LayoutGroup id="mi-hogar-main-tabs">
-          <div
-            role="tablist"
-            aria-label="Secciones de Mi Hogar"
-            className="mt-6 grid grid-cols-4 gap-1 rounded-[14px] border border-[#12201A]/14 bg-[#EAE4D7] p-1"
-          >
-            {HOME_TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              const badgeCount =
-                tab.id === "aparatos"
-                  ? homeState.appliances.length
-                  : tab.id === "facturas"
-                    ? bills.length
-                    : null;
-
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => selectTab(tab.id)}
-                  className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-1.5 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B] sm:px-3 sm:text-sm ${
-                    isActive
-                      ? "font-semibold text-[#0E1C16]"
-                      : "font-medium text-[#3F5249] hover:text-[#0E1C16]"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="mi-hogar-tab-pill"
-                      transition={SPRING_SNAPPY}
-                      style={{ borderRadius: 10 }}
-                      className="absolute inset-0 border border-[#12201A]/14 bg-[#FFFDF8] shadow-[0_1px_2px_rgba(18,32,26,0.06)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10 md:hidden">
-                    {tab.shortLabel}
-                  </span>
-                  <span className="relative z-10 hidden md:inline">
-                    {tab.label}
-                  </span>
-                  {badgeCount !== null && (
-                    <span className="relative z-10 font-mono text-[11px] tabular-nums text-[#5A6D64]">
-                      {badgeCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
-      </section>
 
       {/* Contenido de pestañas con transición direccional */}
       <AnimatePresence mode="wait" initial={false} custom={tabDirection}>
@@ -488,8 +568,9 @@ export function MiHogarView() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
-                      Resumen de consumo · {periodLabel}
+                    <h2 className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
+                      <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                      <span>Resumen de consumo · {periodLabel}</span>
                     </h2>
                     {summary.projectionBadge && (
                       <span className="rounded-full border border-[#12201A]/14 bg-[#EAE4D7] px-2.5 py-0.5 text-xs font-medium text-[#3F5249]">
@@ -727,10 +808,13 @@ export function MiHogarView() {
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
-                  Mis electrodomésticos guardados{" "}
-                  <span className="font-mono text-base tabular-nums text-[#5A6D64]">
-                    ({homeState.appliances.length})
+                <h2 className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
+                  <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                  <span>
+                    Mis electrodomésticos guardados{" "}
+                    <span className="font-mono text-base tabular-nums text-[#5A6D64]">
+                      ({homeState.appliances.length})
+                    </span>
                   </span>
                 </h2>
                 <p className="mt-1 text-sm text-[#3F5249]">
@@ -740,24 +824,26 @@ export function MiHogarView() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCustomFormOpen((prev) => !prev)}
-                  className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#0B6E5B] px-5 text-xs font-semibold text-white hover:bg-[#085747] sm:text-sm"
-                >
-                  <Plus
-                    className={`h-4 w-4 transition-transform duration-200 ${
-                      customFormOpen ? "rotate-45" : "rotate-0"
-                    }`}
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {customFormOpen
-                      ? "Cerrar formulario"
-                      : "Crear personalizado"}
-                  </span>
-                </button>
+                <SparkTrigger>
+                  <button
+                    type="button"
+                    onClick={() => setCustomFormOpen((prev) => !prev)}
+                    className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#0B6E5B] px-5 text-xs font-semibold text-white hover:bg-[#085747] sm:text-sm"
+                  >
+                    <Plus
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        customFormOpen ? "rotate-45" : "rotate-0"
+                      }`}
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {customFormOpen
+                        ? "Cerrar formulario"
+                        : "Crear personalizado"}
+                    </span>
+                  </button>
+                </SparkTrigger>
                 <Link
                   href="/catalogo"
                   className="press-tactile inline-flex h-10 items-center rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-4 text-xs font-semibold text-[#0E1C16] hover:bg-[#EAE4D7]/60 sm:text-sm"
@@ -1165,7 +1251,8 @@ export function MiHogarView() {
                 })}
               </ul>
             ) : (
-              <div className="rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#FFFDF8]/85 p-8 text-center sm:p-10">
+              <div className="flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-8 text-center shadow-[var(--shadow-card)] sm:p-10">
+                <PixelBoltGlyph className="mb-2.5 h-6 w-5" />
                 <h3 className="font-display text-base font-semibold text-[#0E1C16]">
                   Todavía no tienes electrodomésticos guardados
                 </h3>
@@ -1235,8 +1322,9 @@ export function MiHogarView() {
             className="space-y-6"
           >
             <section className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-6 shadow-[var(--shadow-card)] sm:p-8">
-              <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
-                ¿Qué precio por kWh debo poner?
+              <h2 className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
+                <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                <span>¿Qué precio por kWh debo poner?</span>
               </h2>
               <p className="mt-1 text-sm text-[#3F5249]">
                 Puedes consultarlo en tu última factura dentro del apartado{" "}
@@ -1278,8 +1366,9 @@ export function MiHogarView() {
             </section>
 
             <section className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-6 shadow-[var(--shadow-card)] sm:p-8">
-              <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
-                Datos de tu hogar y tarifa
+              <h2 className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]">
+                <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                <span>Datos de tu hogar y tarifa</span>
               </h2>
               <p className="mt-1 text-sm text-[#3F5249]">
                 Estos valores se aplican en todos los cálculos del catálogo y tu
@@ -1384,12 +1473,14 @@ export function MiHogarView() {
                 </div>
 
                 <div className="md:col-span-2">
-                  <button
-                    type="submit"
-                    className="press-tactile h-11 w-full cursor-pointer rounded-full bg-[#0B6E5B] px-4 text-sm font-semibold text-white hover:bg-[#085747]"
-                  >
-                    Guardar cambios
-                  </button>
+                  <SparkTrigger className="w-full">
+                    <button
+                      type="submit"
+                      className="press-tactile h-11 w-full cursor-pointer rounded-full bg-[#0B6E5B] px-4 text-sm font-semibold text-white hover:bg-[#085747]"
+                    >
+                      Guardar cambios
+                    </button>
+                  </SparkTrigger>
                 </div>
               </form>
 
@@ -1410,12 +1501,13 @@ export function MiHogarView() {
             </section>
 
             <section className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-6 shadow-[var(--shadow-card)] sm:p-8">
-              <h2 className="font-display text-lg font-semibold text-[#0E1C16]">
-                Tus datos y cuenta
+              <h2 className="font-display inline-flex items-center gap-2 text-lg font-semibold text-[#0E1C16]">
+                <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                <span>Tus datos y cuenta</span>
               </h2>
               <p className="mt-1 text-sm text-[#3F5249]">
-                Descarga una copia de seguridad en JSON o gestiona tu sesión
-                actual.
+                Descarga una copia de seguridad en JSON, actualiza tu contraseña
+                o gestiona tu cuenta.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -1432,11 +1524,30 @@ export function MiHogarView() {
                   <span>Exportar datos (.json)</span>
                 </button>
 
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPasswordPanelOpen((prev) => !prev);
+                      setPwdError(null);
+                      setPwdSuccess(null);
+                    }}
+                    className="press-tactile inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-4 text-sm font-semibold text-[#0E1C16] hover:bg-[#F3EFE6]"
+                  >
+                    <KeyRound
+                      className="h-4 w-4 text-[#0B6E5B]"
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                    />
+                    <span>Cambiar contraseña</span>
+                  </button>
+                )}
+
                 {user ? (
                   <button
                     type="button"
                     onClick={() => void logout()}
-                    className="press-tactile inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-[#C93B2B]/30 bg-[#FFFDF8] px-4 text-sm font-semibold text-[#C93B2B] hover:bg-[#C93B2B]/8"
+                    className="press-tactile inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-4 text-sm font-semibold text-[#3F5249] hover:bg-[#F3EFE6] hover:text-[#0E1C16]"
                   >
                     <LogOut
                       className="h-4 w-4"
@@ -1454,11 +1565,239 @@ export function MiHogarView() {
                     Crear cuenta o iniciar sesión
                   </button>
                 )}
+
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeletePanelOpen((prev) => !prev);
+                      setDeleteError(null);
+                    }}
+                    className="press-tactile inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-[#C93B2B]/30 bg-[#FFFDF8] px-4 text-sm font-semibold text-[#C93B2B] hover:bg-[#C93B2B]/8"
+                  >
+                    <Trash2
+                      className="h-4 w-4"
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                    />
+                    <span>Borrar cuenta</span>
+                  </button>
+                )}
               </div>
+
+              {/* Panel de cambio de contraseña */}
+              {user && (
+                <AnimatedHeight isOpen={passwordPanelOpen}>
+                  <div className="mt-5 rounded-[14px] border border-[#12201A]/16 bg-[#F3EFE6]/85 p-5">
+                    <h3 className="font-display text-sm font-semibold text-[#0E1C16]">
+                      Cambiar contraseña de acceso
+                    </h3>
+                    {hasPasswordProvider ? (
+                      <form
+                        onSubmit={handleChangePasswordSubmit}
+                        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
+                      >
+                        <div>
+                          <label
+                            htmlFor="pwd-current"
+                            className="mb-1.5 block text-xs font-medium text-[#3F5249]"
+                          >
+                            Contraseña actual
+                          </label>
+                          <input
+                            id="pwd-current"
+                            type="password"
+                            autoComplete="current-password"
+                            value={currentPwd}
+                            onChange={(e) => setCurrentPwd(e.target.value)}
+                            className="h-10 w-full rounded-[10px] border border-[#12201A]/20 bg-[#FFFDF8] px-3 text-sm text-[#0E1C16] outline-none focus:border-[#0B6E5B]"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="pwd-new"
+                            className="mb-1.5 block text-xs font-medium text-[#3F5249]"
+                          >
+                            Nueva contraseña
+                          </label>
+                          <input
+                            id="pwd-new"
+                            type="password"
+                            autoComplete="new-password"
+                            value={newPwd}
+                            onChange={(e) => setNewPwd(e.target.value)}
+                            placeholder="Mínimo 6 caracteres"
+                            className="h-10 w-full rounded-[10px] border border-[#12201A]/20 bg-[#FFFDF8] px-3 text-sm text-[#0E1C16] outline-none focus:border-[#0B6E5B]"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="pwd-confirm"
+                            className="mb-1.5 block text-xs font-medium text-[#3F5249]"
+                          >
+                            Repetir nueva contraseña
+                          </label>
+                          <input
+                            id="pwd-confirm"
+                            type="password"
+                            autoComplete="new-password"
+                            value={confirmPwd}
+                            onChange={(e) => setConfirmPwd(e.target.value)}
+                            className="h-10 w-full rounded-[10px] border border-[#12201A]/20 bg-[#FFFDF8] px-3 text-sm text-[#0E1C16] outline-none focus:border-[#0B6E5B]"
+                          />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
+                          <button
+                            type="submit"
+                            disabled={pwdSubmitting}
+                            className="press-tactile h-10 cursor-pointer rounded-full bg-[#0B6E5B] px-5 text-xs font-semibold text-white hover:bg-[#085747] disabled:opacity-50"
+                          >
+                            {pwdSubmitting
+                              ? "Actualizando…"
+                              : "Actualizar contraseña"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPasswordPanelOpen(false)}
+                            className="h-10 cursor-pointer rounded-[10px] px-3 text-xs font-medium text-[#3F5249] hover:text-[#0E1C16]"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+
+                        {pwdError && (
+                          <p
+                            role="alert"
+                            className="text-xs font-medium text-[#C93B2B] sm:col-span-3"
+                          >
+                            {pwdError}
+                          </p>
+                        )}
+                        {pwdSuccess && (
+                          <p
+                            role="status"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#117A4B] sm:col-span-3"
+                          >
+                            <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                            <span>{pwdSuccess}</span>
+                          </p>
+                        )}
+                      </form>
+                    ) : (
+                      <p className="mt-2 text-xs leading-relaxed text-[#3F5249]">
+                        Tu cuenta accede mediante Google. Puedes gestionar tu
+                        contraseña directamente desde los ajustes de seguridad
+                        de tu cuenta de Google.
+                      </p>
+                    )}
+                  </div>
+                </AnimatedHeight>
+              )}
+
+              {/* Panel de borrado definitivo de cuenta */}
+              {user && (
+                <AnimatedHeight isOpen={deletePanelOpen}>
+                  <form
+                    onSubmit={handleDeleteAccountSubmit}
+                    className="mt-5 rounded-[14px] border border-[#C93B2B]/30 bg-[#C93B2B]/[0.05] p-5"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#C93B2B]"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <h3 className="font-display text-sm font-semibold text-[#C93B2B]">
+                          Eliminar cuenta permanentemente
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-[#3F5249]">
+                          Esta acción borra tu perfil, tus electrodomésticos
+                          guardados y todo el historial de facturas. Exporta una
+                          copia en JSON antes si quieres conservarla.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="delete-confirm-word"
+                          className="mb-1.5 block text-xs font-medium text-[#3F5249]"
+                        >
+                          Escribe <span className="font-mono font-semibold text-[#0E1C16]">ELIMINAR</span> para confirmar
+                        </label>
+                        <input
+                          id="delete-confirm-word"
+                          type="text"
+                          value={deleteConfirmText}
+                          onChange={(e) => setDeleteConfirmText(e.target.value)}
+                          placeholder="ELIMINAR"
+                          className="h-10 w-full rounded-[10px] border border-[#C93B2B]/30 bg-[#FFFDF8] px-3 font-mono text-sm text-[#0E1C16] outline-none focus:border-[#C93B2B]"
+                        />
+                      </div>
+
+                      {hasPasswordProvider && (
+                        <div>
+                          <label
+                            htmlFor="delete-current-pwd"
+                            className="mb-1.5 block text-xs font-medium text-[#3F5249]"
+                          >
+                            Tu contraseña actual
+                          </label>
+                          <input
+                            id="delete-current-pwd"
+                            type="password"
+                            autoComplete="current-password"
+                            value={deletePwd}
+                            onChange={(e) => setDeletePwd(e.target.value)}
+                            className="h-10 w-full rounded-[10px] border border-[#C93B2B]/30 bg-[#FFFDF8] px-3 text-sm text-[#0E1C16] outline-none focus:border-[#C93B2B]"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {deleteError && (
+                      <p
+                        role="alert"
+                        className="mt-3 text-xs font-medium text-[#C93B2B]"
+                      >
+                        {deleteError}
+                      </p>
+                    )}
+
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <button
+                        type="submit"
+                        disabled={deleteSubmitting}
+                        className="press-tactile h-10 cursor-pointer rounded-full bg-[#C93B2B] px-5 text-xs font-semibold text-white hover:bg-[#A82E20] disabled:opacity-50"
+                      >
+                        {deleteSubmitting
+                          ? "Eliminando cuenta…"
+                          : "Eliminar mi cuenta definitivamente"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeletePanelOpen(false);
+                          setDeleteConfirmText("");
+                          setDeletePwd("");
+                          setDeleteError(null);
+                        }}
+                        className="h-10 cursor-pointer rounded-[10px] px-3 text-xs font-medium text-[#3F5249] hover:text-[#0E1C16]"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                </AnimatedHeight>
+              )}
             </section>
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

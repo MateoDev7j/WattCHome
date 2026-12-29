@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { PixelBoltGlyph } from "@/components/BrandMark";
 import { AnimatedNumber } from "@/components/motion/MotionPrimitives";
 import {
   formatDecimalEs,
@@ -239,19 +240,21 @@ export function HomeAnalyticsCharts({
         <div>
           <h2
             id="analytics-heading"
-            className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
+            className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
           >
-            Proyección a 30 días y reparto por categorías
+            <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+            <span>Proyección a 30 días y reparto por categorías</span>
           </h2>
           <p className="mt-1 text-sm text-[#3F5249]">
-            Evolución acumulada frente a la estimación mensual y peso de cada
-            bloque.
+            Evolución acumulada frente a la estimación mensual (30 días) y peso
+            de cada bloque.
           </p>
         </div>
       </div>
 
       {!hasDevices ? (
-        <div className="mt-6 rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#F3EFE6]/80 p-8 text-center">
+        <div className="mt-6 flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#F3EFE6]/85 p-8 text-center">
+          <PixelBoltGlyph className="mb-2 h-6 w-5" />
           <p className="font-display text-sm font-semibold text-[#0E1C16]">
             Añade electrodomésticos para activar las gráficas de consumo
           </p>
@@ -276,11 +279,17 @@ export function HomeAnalyticsCharts({
               </div>
               <div className="flex items-center gap-4 text-xs text-[#3F5249]">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#0B6E5B]" />
+                  <span
+                    className="h-0.5 w-3.5 bg-[#0B6E5B]"
+                    aria-hidden="true"
+                  />
                   Acumulado
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#C87A08]" />
+                  <span
+                    className="h-0 w-3.5 border-t-2 border-dashed border-[#C87A08]"
+                    aria-hidden="true"
+                  />
                   Proyección
                 </span>
               </div>

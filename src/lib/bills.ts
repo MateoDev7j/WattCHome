@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   setDoc,
   type Unsubscribe,
@@ -97,6 +98,12 @@ export async function deleteUserBill(
 ): Promise<void> {
   const billRef = doc(db, "users", uid, "facturas", billId);
   await deleteDoc(billRef);
+}
+
+export async function deleteAllUserBills(uid: string): Promise<void> {
+  const billsRef = collection(db, "users", uid, "facturas");
+  const snapshot = await getDocs(billsRef);
+  await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)));
 }
 
 export function formatBillMonthLabel(mes: string): string {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2, Home, Leaf, type LucideIcon } from "lucide-react";
+import { PixelBoltGlyph } from "@/components/BrandMark";
 
 interface ProfileItem {
   id: string;
@@ -49,6 +50,10 @@ export function UsefulProfilesAside() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 border-t border-[#12201A]/14 pt-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
+            <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0B6E5B]">
+              <PixelBoltGlyph className="h-3.5 w-3 shrink-0" />
+              <span>Casos de uso</span>
+            </p>
             <h2
               id="useful-heading"
               className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#0E1C16] sm:text-[30px]"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApplianceIcon } from "@/components/ApplianceIcon";
 import type { ApplianceIconId } from "@/data/appliances";
 
@@ -16,9 +16,9 @@ interface AppliancePhotoProps {
 }
 
 /**
- * Fotografía de producto con gradación uniforme (-15 % saturación + tono cálido),
- * tratamiento pixel-art en assets dither, placeholder dither y fundido de entrada
- * que evita cajas vacías durante la carga.
+ * Fotografía de producto con gradación uniforme (-15 % saturación + tono cálido
+ * + velo duotono azul al 15 %), tratamiento pixel-art en assets dither,
+ * placeholder dither y fundido de entrada sin cajas vacías.
  */
 export function AppliancePhoto({
   id,
@@ -35,6 +35,13 @@ export function AppliancePhoto({
   const trimmedUrl = imageUrl.trim();
   const isPixelAsset = trimmedUrl.includes("-pixel.");
   const showFallback = !trimmedUrl || hasError;
+
+  const setImgNode = useCallback((node: HTMLImageElement | null) => {
+    imgRef.current = node;
+    if (node && node.complete && node.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, []);
 
   useEffect(() => {
     setHasError(false);
@@ -89,7 +96,7 @@ export function AppliancePhoto({
           </div>
 
           <img
-            ref={imgRef}
+            ref={setImgNode}
             src={trimmedUrl}
             alt={alt}
             loading={priority ? "eager" : "lazy"}
@@ -107,10 +114,14 @@ export function AppliancePhoto({
             } ${loaded ? "opacity-100" : "opacity-0"}`}
           />
 
-          {/* Matiz cálido sutil compartido en todas las fotografías del catálogo */}
+          {/* Velo duotono azul al 15 % + matiz cálido sutil compartido en todo el catálogo */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#E6C89B]/[0.07] mix-blend-multiply"
+            className="pointer-events-none absolute inset-0 bg-[#0B2A5B]/[0.15] mix-blend-multiply"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#E6C89B]/[0.06] mix-blend-soft-light"
           />
         </>
       )}

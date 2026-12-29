@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { RotateCcw } from "lucide-react";
+import { PixelBoltGlyph } from "@/components/BrandMark";
 import {
   AnimatedNumber,
   TactileSwitch,
@@ -103,13 +104,14 @@ export function WhatIfSimulator({
         <div>
           <h2
             id="whatif-heading"
-            className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
+            className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
           >
-            ¿Y si…? Simula escenarios de ahorro
+            <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+            <span>¿Y si…? Simula escenarios de ahorro</span>
           </h2>
           <p className="mt-1 text-sm text-[#3F5249]">
-            Prueba reducciones de uso o apagado de stand-by sin modificar tus
-            datos guardados.
+            Prueba reducciones de uso o apagado de stand-by (mes de 30 días) sin
+            modificar tus datos guardados.
           </p>
         </div>
 
@@ -129,7 +131,8 @@ export function WhatIfSimulator({
       </div>
 
       {appliances.length === 0 ? (
-        <div className="mt-6 rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#F3EFE6]/80 p-8 text-center">
+        <div className="mt-6 flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#F3EFE6]/85 p-8 text-center">
+          <PixelBoltGlyph className="mb-2 h-6 w-5" />
           <p className="font-display text-sm font-semibold text-[#0E1C16]">
             Guarda tus electrodomésticos para probar escenarios de ahorro
           </p>

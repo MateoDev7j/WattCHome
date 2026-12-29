@@ -1,10 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { AlertCircle, ArrowRight, Check } from "lucide-react";
-import { ApplianceIcon } from "@/components/ApplianceIcon";
-import { BrandGlyph, BrandMark } from "@/components/BrandMark";
+import {
+  BrandGlyph,
+  BrandMark,
+  PixelBoltGlyph,
+} from "@/components/BrandMark";
 import { InteractiveBulb } from "@/components/auth/InteractiveBulb";
 import {
   AnimatedHeight,
@@ -14,13 +18,13 @@ import { formatFirebaseAuthError, useAuth } from "@/context/AuthContext";
 import { APPLIANCES, getApplianceById } from "@/data/appliances";
 import {
   DEFAULT_PRICE_PER_KWH,
-  formatDecimalEs,
+  formatPricePerKwh,
   formatWatts,
 } from "@/lib/calculator";
 import { EASE_EXIT, EASE_OUT_QUINT, SPRING_SNAPPY } from "@/lib/motion";
 
 type AuthMode = "login" | "register";
-type SampleTariff = "media" | "valle";
+type SampleTariff = "punta" | "valle";
 
 const VALLE_PRICE_PER_KWH = 0.1;
 const LOGIN_SAMPLE_APPLIANCE = getApplianceById("horno") ?? APPLIANCES[0];
@@ -28,14 +32,9 @@ const LOGIN_SAMPLE_ACTIVE_HOURS = Math.max(
   0,
   Math.min(24, LOGIN_SAMPLE_APPLIANCE.recommendedDailyHours)
 );
-const LOGIN_SAMPLE_STANDBY_HOURS = Math.max(0, 24 - LOGIN_SAMPLE_ACTIVE_HOURS);
+// Mes exacto de 30 días: 2.000 W × 0,5 h/día × 30 días = 30 kWh/mes
 const LOGIN_SAMPLE_MONTHLY_KWH =
-  ((LOGIN_SAMPLE_APPLIANCE.avgWatts * LOGIN_SAMPLE_ACTIVE_HOURS +
-    LOGIN_SAMPLE_APPLIANCE.standbyWatts * LOGIN_SAMPLE_STANDBY_HOURS) /
-    1000) *
-  30;
-const LOGIN_SAMPLE_VALLE_YEARLY_SAVINGS =
-  LOGIN_SAMPLE_MONTHLY_KWH * (DEFAULT_PRICE_PER_KWH - VALLE_PRICE_PER_KWH) * 12;
+  ((LOGIN_SAMPLE_APPLIANCE.avgWatts * LOGIN_SAMPLE_ACTIVE_HOURS) / 1000) * 30;
 
 function formatEurSimple(val: number) {
   return `${new Intl.NumberFormat("es-ES", {
@@ -54,7 +53,7 @@ export function AuthScreen() {
   } = useAuth();
 
   const [mode, setMode] = useState<AuthMode>("login");
-  const [sampleTariff, setSampleTariff] = useState<SampleTariff>("media");
+  const [sampleTariff, setSampleTariff] = useState<SampleTariff>("punta");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -222,7 +221,7 @@ export function AuthScreen() {
 
   const busy = submitting || googleSubmitting || resetSending;
   const sampleTariffRate =
-    sampleTariff === "media" ? DEFAULT_PRICE_PER_KWH : VALLE_PRICE_PER_KWH;
+    sampleTariff === "punta" ? DEFAULT_PRICE_PER_KWH : VALLE_PRICE_PER_KWH;
   const sampleMonthlyCost = LOGIN_SAMPLE_MONTHLY_KWH * sampleTariffRate;
   const sampleYearlyCost = sampleMonthlyCost * 12;
 
@@ -288,112 +287,88 @@ export function AuthScreen() {
             </div>
           </div>
 
-          {/* Tarjeta interactiva del Horno sobre textura pixel-art de llamas azules */}
-          <div className="flames-panel overflow-hidden rounded-2xl p-5 text-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#7DD3FC]/20 pb-3.5">
-              <span className="flames-text-shadow font-mono text-[11px] font-medium text-[#CFE6FF]">
-                Ejemplo real · {formatDecimalEs(LOGIN_SAMPLE_MONTHLY_KWH, 1)}{" "}
-                kWh/mes
-              </span>
-
-              <LayoutGroup id="auth-tariff-toggle">
-                <div
-                  role="group"
-                  aria-label="Selector de tarifa de ejemplo"
-                  className="inline-flex rounded-lg border border-[#7DD3FC]/24 bg-[#06122E]/72 p-0.5 backdrop-blur-[2px]"
-                >
-                  {(
-                    [
-                      { id: "media", label: "0,15 €/kWh" },
-                      { id: "valle", label: "0,10 € valle" },
-                    ] as const
-                  ).map((opt) => {
-                    const active = sampleTariff === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setSampleTariff(opt.id)}
-                        className={`relative cursor-pointer rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors duration-150 ${
-                          active
-                            ? "font-semibold text-[#07142E]"
-                            : "text-[#CFE6FF] hover:text-white"
-                        }`}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="auth-tariff-pill"
-                            transition={SPRING_SNAPPY}
-                            style={{ borderRadius: 6 }}
-                            className="absolute inset-0 bg-white"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="relative z-10">{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </LayoutGroup>
+          {/* Recibo arrancado de lectura de contador: papel crema #FFFDF8, -1°, borde punteado y sello ⚡ */}
+          <div className="relative -rotate-1 overflow-hidden rounded-t-[14px] border border-b-0 border-[#12201A]/20 bg-[#FFFDF8] text-[#0E1C16] shadow-[0_14px_28px_-14px_rgba(3,15,44,0.58)]">
+            <div className="p-5">
+            {/* Sello de rayo pixel amarillo en esquina superior derecha */}
+            <div
+              aria-hidden="true"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#07142E]/20 bg-[#07142E]"
+            >
+              <PixelBoltGlyph className="h-4 w-3.5" />
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/95 ring-1 ring-[#7DD3FC]/30">
-                  <ApplianceIcon
-                    id={LOGIN_SAMPLE_APPLIANCE.id}
-                    className="h-8 w-8"
-                  />
-                </div>
-                <div>
-                  <p className="flames-text-shadow font-display text-base font-semibold text-white">
-                    {LOGIN_SAMPLE_APPLIANCE.name}
-                  </p>
-                  <p className="flames-text-shadow mt-0.5 font-mono text-xs tabular-nums text-[#CFE6FF]">
-                    {formatDecimalEs(
-                      LOGIN_SAMPLE_ACTIVE_HOURS,
-                      LOGIN_SAMPLE_ACTIVE_HOURS % 1 === 0 ? 0 : 1
-                    )}{" "}
-                    h/día · {formatWatts(LOGIN_SAMPLE_APPLIANCE.avgWatts)}
-                  </p>
-                </div>
-              </div>
+            {/* Nivel 1: Título humano y específico */}
+            <p className="font-display pr-12 text-base font-bold tracking-[-0.02em] text-[#0E1C16]">
+              El horno de casa
+            </p>
 
-              <div className="shrink-0 text-right">
-                <span className="flames-text-shadow block font-mono text-xl font-semibold tabular-nums text-[#6EE7B7] sm:text-2xl">
-                  <AnimatedNumber
-                    value={sampleMonthlyCost}
-                    formatter={formatEurSimple}
-                  />
-                </span>
-                <span className="flames-text-shadow block text-xs font-medium text-[#CFE6FF]">
-                  al mes
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#7DD3FC]/20 bg-[#06122E]/68 px-3.5 py-2 font-mono text-[11px] tabular-nums backdrop-blur-[2px]">
-              <span className="text-[#DBEAFE]">
-                Proyección anual:{" "}
-                <strong className="font-semibold text-white">
-                  <AnimatedNumber
-                    value={sampleYearlyCost}
-                    formatter={formatEurSimple}
-                  />
-                </strong>
+            {/* Nivel 2: Único número protagonista */}
+            <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2 text-lg font-semibold leading-snug text-[#0E1C16] sm:text-xl">
+              <span>media hora al día →</span>
+              <span className="font-mono text-2xl font-bold tracking-[-0.03em] tabular-nums text-[#0B6E5B] sm:text-[26px]">
+                <AnimatedNumber
+                  value={sampleMonthlyCost}
+                  formatter={(v) => `${formatEurSimple(v)}/mes`}
+                />
               </span>
-              <span
-                className={`font-semibold ${
-                  sampleTariff === "valle"
-                    ? "text-[#6EE7B7]"
-                    : "text-[#FDE047]"
-                }`}
+            </p>
+
+            {/* Nivel 3: Nota al pie en mono pequeño + interruptor discreto punta/valle */}
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#12201A]/12 pt-2.5">
+              <p className="font-mono text-[11px] leading-relaxed tabular-nums text-[#465950]">
+                {formatWatts(LOGIN_SAMPLE_APPLIANCE.avgWatts)} ·{" "}
+                {Math.round(LOGIN_SAMPLE_MONTHLY_KWH)} kWh/mes · a{" "}
+                {formatPricePerKwh(sampleTariffRate)} ·{" "}
+                {formatEurSimple(sampleYearlyCost)} al año
+              </p>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={sampleTariff === "valle"}
+                aria-label="Cambiar entre tarifa punta y valle en el ejemplo"
+                onClick={() =>
+                  setSampleTariff((prev) =>
+                    prev === "punta" ? "valle" : "punta"
+                  )
+                }
+                className="inline-flex min-h-[30px] shrink-0 cursor-pointer items-center gap-2 font-mono text-[11px] text-[#3F5249] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B]"
               >
-                {sampleTariff === "valle"
-                  ? `Ahorras ${formatEurSimple(LOGIN_SAMPLE_VALLE_YEARLY_SAVINGS)}/año en valle`
-                  : "Tarifa media estándar"}
-              </span>
+                <span
+                  className={
+                    sampleTariff === "punta"
+                      ? "font-semibold text-[#0E1C16]"
+                      : "text-[#5A6D64]"
+                  }
+                >
+                  punta
+                </span>
+                <span
+                  className={`flex h-4 w-8 items-center rounded-full border border-[#12201A]/20 p-0.5 transition-colors duration-150 ${
+                    sampleTariff === "valle"
+                      ? "justify-end bg-[#0B6E5B]"
+                      : "justify-start bg-[#EAE4D7]"
+                  }`}
+                >
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FFFDF8] shadow-xs" />
+                </span>
+                <span
+                  className={
+                    sampleTariff === "valle"
+                      ? "font-semibold text-[#0B6E5B]"
+                      : "text-[#5A6D64]"
+                  }
+                >
+                  valle
+                </span>
+              </button>
             </div>
+            </div>
+            <div
+              aria-hidden="true"
+              className="h-0 w-full border-b-2 border-dashed border-[#12201A]/40"
+            />
           </div>
         </section>
 
@@ -693,6 +668,24 @@ export function AuthScreen() {
               {googleSubmitting ? "Abriendo Google…" : "Continuar con Google"}
             </span>
           </button>
+
+          <p className="mt-4 text-center text-[11px] text-[#5A6D64]">
+            Al continuar aceptas los{" "}
+            <Link
+              href="/terminos"
+              className="font-medium text-[#0B6E5B] underline-offset-4 hover:underline"
+            >
+              Términos
+            </Link>{" "}
+            y la{" "}
+            <Link
+              href="/privacidad"
+              className="font-medium text-[#0B6E5B] underline-offset-4 hover:underline"
+            >
+              Privacidad
+            </Link>
+            .
+          </p>
         </section>
       </motion.div>
     </div>

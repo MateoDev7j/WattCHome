@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, BarChart3, Search, SlidersHorizontal } from "lucide-react";
+import { PixelBoltGlyph } from "@/components/BrandMark";
+import { SparkTrigger } from "@/components/ui/SparkEffect";
 import { EASE_OUT_QUINT } from "@/lib/motion";
 
 const WORKFLOW_STAGES = [
@@ -97,6 +99,10 @@ export function WhySection() {
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8">
         <div className="flex flex-col gap-5 border-b border-[#7DD3FC]/20 pb-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
+            <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#BAE6FD]">
+              <PixelBoltGlyph className="h-3.5 w-3 shrink-0" />
+              <span>En tres pasos</span>
+            </p>
             <h2
               id="why-heading"
               className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#FFFDF8] sm:text-[32px]"
@@ -110,17 +116,19 @@ export function WhySection() {
             </p>
           </div>
 
-          <Link
-            href="/primera-prueba"
-            className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#FDE047] px-6 text-sm font-semibold text-[#071324] shadow-[0_4px_14px_-4px_rgba(253,224,71,0.45)] hover:bg-[#FEF08A] lg:self-auto"
-          >
-            <span>Probar el simulador</span>
-            <ArrowRight
-              className="h-4 w-4"
-              strokeWidth={1.9}
-              aria-hidden="true"
-            />
-          </Link>
+          <SparkTrigger className="self-start lg:self-auto">
+            <Link
+              href="/primera-prueba"
+              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#FDE047] px-6 text-sm font-semibold text-[#071324] shadow-[0_4px_14px_-4px_rgba(253,224,71,0.45)] hover:bg-[#FEF08A]"
+            >
+              <span>Probar el simulador</span>
+              <ArrowRight
+                className="h-4 w-4"
+                strokeWidth={1.9}
+                aria-hidden="true"
+              />
+            </Link>
+          </SparkTrigger>
         </div>
 
         <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3">

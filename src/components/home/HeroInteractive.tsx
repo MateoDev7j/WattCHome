@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import { PixelBoltGlyph } from "@/components/BrandMark";
+import { SparkTrigger } from "@/components/ui/SparkEffect";
 import {
   AnimatedNumber,
   TactileSwitch,
@@ -86,11 +88,8 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
         {/* Hero asimétrico: propuesta a la izquierda + contador eléctrico dither/pixel a la derecha */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#7DD3FC]/25 bg-[#0C203B]/90 px-3.5 py-1 font-mono text-[11px] font-medium text-[#CFE6FF]">
-              <span
-                className="h-2 w-2 rounded-full bg-[#FDE047]"
-                aria-hidden="true"
-              />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7DD3FC]/25 bg-[#0C203B]/90 px-3.5 py-1 font-mono text-[11px] font-medium text-[#CFE6FF]">
+              <PixelBoltGlyph className="h-3.5 w-3 shrink-0" />
               <span>Tarifa base 0,15 €/kWh · España</span>
             </span>
 
@@ -104,17 +103,19 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <Link
-                href="/primera-prueba"
-                className="press-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(13,125,103,0.55)] hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
-              >
-                <span>Haz tu primera prueba</span>
-                <ArrowRight
-                  className="h-4 w-4"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </Link>
+              <SparkTrigger className="w-full sm:w-auto">
+                <Link
+                  href="/primera-prueba"
+                  className="press-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(13,125,103,0.55)] hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
+                >
+                  <span>Haz tu primera prueba</span>
+                  <ArrowRight
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </SparkTrigger>
 
               <Link
                 href="/catalogo"
@@ -153,12 +154,8 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
                 }}
               />
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-[10px] border border-[#7DD3FC]/22 bg-[#07142E]/82 px-3 py-2 backdrop-blur-[2px]">
-                <span className="flex items-center gap-2 font-mono text-[11px] font-medium text-[#E2F1FF]">
-                  <span
-                    className="h-2 w-2 rounded-full bg-[#6EE7B7]"
-                    aria-hidden="true"
-                  />
-                  Cuadro doméstico · 230 V
+                <span className="font-mono text-[11px] font-medium text-[#E2F1FF]">
+                  Cuadro eléctrico · 230 V
                 </span>
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-[#FDE047]">
                   kWh
@@ -173,15 +170,10 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
           <div className="rounded-[10px] border border-[#7DD3FC]/18 bg-[#07142E]/80 p-4 shadow-[0_0_24px_rgba(7,20,46,0.7)] sm:p-6">
             {/* Cabecera de lectura */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#7DD3FC]/20 pb-3.5">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full transition-colors duration-200 ${
-                    cutStandby ? "bg-[#6EE7B7]" : "bg-[#FDE047]"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="text-xs font-semibold tracking-[0.01em] text-[#F0F7FF] sm:text-sm">
-                  Lectura de ejemplo · Hogar medio
+              <div className="flex items-center gap-2">
+                <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#F0F7FF] sm:text-sm">
+                  Lectura de ejemplo
                 </span>
               </div>
               <span className="font-mono text-[11px] font-medium tabular-nums text-[#BAE6FD]">

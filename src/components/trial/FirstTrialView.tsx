@@ -8,14 +8,19 @@ import {
   ArrowDown,
   ArrowRight,
   Check,
+  Copy,
   Minus,
   Plus,
   Search,
+  Share2,
   X,
 } from "lucide-react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
+import { PixelBoltGlyph } from "@/components/BrandMark";
 import { AnimatedNumber } from "@/components/motion/MotionPrimitives";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+import { InteriorHeaderBand } from "@/components/ui/InteriorHeaderBand";
+import { SparkTrigger } from "@/components/ui/SparkEffect";
 import { useAuth } from "@/context/AuthContext";
 import { useSimulateTransition } from "@/context/SimulateTransitionContext";
 import {
@@ -164,6 +169,7 @@ export function FirstTrialView({
 
   const [isSavedSnapshot, setIsSavedSnapshot] = useState(false);
   const [savedCount, setSavedCount] = useState<number>(0);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
   const pickerRef = useRef<HTMLDivElement | null>(null);
   const summaryRef = useRef<HTMLElement | null>(null);
@@ -400,135 +406,184 @@ export function FirstTrialView({
   const topConsumer = simulation.breakdown[0] ?? null;
   const hasExampleItems = items.some((entry) => entry.isExample);
 
+  async function handleShareOrCopyResult() {
+    if (items.length === 0) return;
+
+    const lines = [
+      `WattCHome · Estimación a 30 días (${formatNumberEs(pricePerKwh, 2)} €/kWh)`,
+      `Coste mensual: ${formatEuroEs(simulation.totalMonthlyCost)} (${formatNumberEs(simulation.totalMonthlyKwh, 1)} kWh/mes · ≈ ${formatEuroEs(simulation.totalYearlyCost)}/año)`,
+      `Stand-by incluido: ${formatEuroEs(simulation.standbyMonthlyCost)}/mes`,
+      ...(topConsumer
+        ? [
+            `Mayor consumo: ${topConsumer.appliance.name} (${formatEuroEs(topConsumer.monthlyCost)}/mes)`,
+          ]
+        : []),
+      "",
+      "Desglose:",
+      ...simulation.breakdown.map(
+        (b) =>
+          `- ${b.appliance.name}${b.quantity > 1 ? ` ×${b.quantity}` : ""}: ${formatEuroEs(b.monthlyCost)}/mes (${formatNumberEs(b.monthlyKwh, 1)} kWh)`
+      ),
+    ];
+    const summaryText = lines.join("\n");
+
+    try {
+      if (
+        typeof navigator !== "undefined" &&
+        typeof navigator.share === "function" &&
+        window.matchMedia("(max-width: 768px)").matches
+      ) {
+        await navigator.share({
+          title: "Mi simulación eléctrica en WattCHome",
+          text: summaryText,
+        });
+        setShareFeedback("Resultado compartido");
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summaryText);
+        setShareFeedback("Resultado copiado");
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = summaryText;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        setShareFeedback("Resultado copiado");
+      }
+    } catch {
+      return;
+    }
+
+    window.setTimeout(() => {
+      setShareFeedback(null);
+    }, 2400);
+  }
+
   return (
     <motion.div
       initial={fallbackFadeIn ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       transition={{
-        duration: 0.24,
-        delay: fallbackFadeIn ? 0.14 : 0,
-        ease: EASE_OUT_QUINT,
+        duration: 0.25,
+        ease: [0.22, 1, 0.36, 1],
       }}
-      className="space-y-7 pb-16 lg:pb-0"
+      className="bg-[#F3EFE6] pb-16 lg:pb-0"
     >
-      {/* Cabecera flush con tarifa inline animada y packs rápidos */}
-      <section className="border-b border-[#12201A]/14 pb-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#0E1C16] sm:text-4xl">
-              Haz tu primera prueba
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#3F5249]">
-              Añade electrodomésticos, ajusta usos semanales o horas diarias y
-              comprueba su coste al mes, al año y por ciclo sin guardar nada
-              todavía.
-            </p>
-          </div>
-
-          {/* Tarifa editable inline con transición limpia */}
-          <div className="shrink-0">
-            <AnimatePresence mode="wait" initial={false}>
-              {!editingTariff ? (
-                <motion.div
-                  key="tariff-read"
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.97,
-                    transition: { duration: 0.12, ease: EASE_EXIT },
+      {/* Banda azul marino de cabecera difuminada en dither hacia #F3EFE6 */}
+      <InteriorHeaderBand
+        eyebrow="Simulador · mes de 30 días"
+        title="Haz tu primera prueba"
+        subtitle={
+          <p>
+            Añade electrodomésticos, ajusta usos semanales o horas diarias y
+            calcula su coste a 30 días, al año y por ciclo sin guardar nada
+            todavía.
+          </p>
+        }
+        action={
+          <AnimatePresence mode="wait" initial={false}>
+            {!editingTariff ? (
+              <motion.div
+                key="tariff-read"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.97,
+                  transition: { duration: 0.12, ease: EASE_EXIT },
+                }}
+                transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
+                className="inline-flex h-11 items-center gap-2.5 rounded-[10px] border border-[#7DD3FC]/25 bg-[#0C203B] px-3.5 text-xs text-[#CFE6FF]"
+              >
+                <span>Tarifa</span>
+                <span className="font-mono font-semibold tabular-nums text-[#FDE047]">
+                  {formatNumberEs(pricePerKwh, 2)} €/kWh
+                </span>
+                <span className="text-[#7DD3FC]/25" aria-hidden="true">
+                  |
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTariffDraft(formatNumberEs(pricePerKwh, 2));
+                    setEditingTariff(true);
                   }}
-                  transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
-                  className="inline-flex h-11 items-center gap-2.5 rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-3.5 text-xs text-[#3F5249] shadow-[var(--shadow-card)]"
+                  className="cursor-pointer font-semibold text-[#6EE7B7] underline-offset-4 hover:underline"
                 >
-                  <span>Tarifa</span>
-                  <span className="font-mono font-semibold tabular-nums text-[#0E1C16]">
-                    {formatNumberEs(pricePerKwh, 2)} €/kWh
-                  </span>
-                  <span className="text-[#12201A]/20" aria-hidden="true">
-                    |
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTariffDraft(formatNumberEs(pricePerKwh, 2));
-                      setEditingTariff(true);
-                    }}
-                    className="cursor-pointer font-semibold text-[#0B6E5B] underline-offset-4 hover:text-[#085747] hover:underline"
-                  >
-                    Cambiar
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="tariff-edit"
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.97,
-                    transition: { duration: 0.12, ease: EASE_EXIT },
-                  }}
-                  transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
-                  onSubmit={applyInlineTariff}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-[#0B6E5B] bg-[#FFFDF8] px-2.5 shadow-[var(--shadow-card)]"
+                  Cambiar
+                </button>
+              </motion.div>
+            ) : (
+              <motion.form
+                key="tariff-edit"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.97,
+                  transition: { duration: 0.12, ease: EASE_EXIT },
+                }}
+                transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
+                onSubmit={applyInlineTariff}
+                className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-[#6EE7B7]/60 bg-[#0C203B] px-2.5"
+              >
+                <label
+                  htmlFor="inline-tariff-input"
+                  className="text-xs font-medium text-[#CFE6FF]"
                 >
-                  <label
-                    htmlFor="inline-tariff-input"
-                    className="text-xs font-medium text-[#3F5249]"
-                  >
-                    Tarifa
-                  </label>
-                  <input
-                    id="inline-tariff-input"
-                    type="text"
-                    inputMode="decimal"
-                    value={tariffDraft}
-                    onChange={(e) => setTariffDraft(e.target.value)}
-                    autoFocus
-                    className="h-8 w-16 rounded-[10px] border border-[#12201A]/20 bg-[#F3EFE6] px-2 text-center font-mono text-xs font-semibold tabular-nums text-[#0E1C16] outline-none focus:border-[#0B6E5B] focus:bg-[#FFFDF8]"
-                  />
-                  <span className="font-mono text-xs text-[#5A6D64]">
-                    €/kWh
-                  </span>
-                  <button
-                    type="submit"
-                    className="press-tactile h-8 cursor-pointer rounded-full bg-[#0B6E5B] px-3 text-xs font-semibold text-white hover:bg-[#085747]"
-                  >
-                    Aplicar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingTariff(false)}
-                    aria-label="Cancelar edición de tarifa"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#5A6D64] hover:bg-[#EAE4D7] hover:text-[#0E1C16]"
-                  >
-                    <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  </button>
-                </motion.form>
-              )}
-            </AnimatePresence>
+                  Tarifa
+                </label>
+                <input
+                  id="inline-tariff-input"
+                  type="text"
+                  inputMode="decimal"
+                  value={tariffDraft}
+                  onChange={(e) => setTariffDraft(e.target.value)}
+                  autoFocus
+                  className="h-8 w-16 rounded-[10px] border border-[#7DD3FC]/30 bg-[#071324] px-2 text-center font-mono text-xs font-semibold tabular-nums text-[#FFFDF8] outline-none focus:border-[#6EE7B7]"
+                />
+                <span className="font-mono text-xs text-[#BAE6FD]">€/kWh</span>
+                <button
+                  type="submit"
+                  className="press-tactile h-8 cursor-pointer rounded-full bg-[#0D7D67] px-3 text-xs font-semibold text-white hover:bg-[#0B6E5B]"
+                >
+                  Aplicar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingTariff(false)}
+                  aria-label="Cancelar edición de tarifa"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#BAE6FD] hover:bg-[#122B4E] hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        }
+        bottomSlot={
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#9CC0E2]">
+              Packs rápidos
+            </span>
+            {QUICK_STARTERS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => applyPreset(preset.ids)}
+                className="press-tactile min-h-[38px] cursor-pointer whitespace-nowrap rounded-full border border-[#7DD3FC]/25 bg-[#0C203B] px-4 text-xs font-semibold text-[#FFFDF8] hover:border-[#6EE7B7]/55 hover:bg-[#122B4E] sm:min-h-[34px]"
+              >
+                {preset.label}
+              </button>
+            ))}
           </div>
-        </div>
+        }
+      />
 
-        {/* Packs rápidos como chips (rounded-full) */}
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#5A6D64]">
-            Packs rápidos
-          </span>
-          {QUICK_STARTERS.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => applyPreset(preset.ids)}
-              className="press-tactile min-h-[40px] cursor-pointer whitespace-nowrap rounded-full border border-[#12201A]/18 bg-[#FFFDF8] px-4 text-xs font-semibold text-[#0E1C16] shadow-[var(--shadow-card)] hover:border-[#0B6E5B]/50 hover:bg-[#EAE4D7]/60 sm:min-h-[34px]"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6 lg:px-8">
       {/* Zona interactiva en 2 columnas */}
       <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
         {/* Columna izquierda: selector + lista de aparatos */}
@@ -538,8 +593,9 @@ export function FirstTrialView({
               dropdownOpen ? "z-50" : "z-30"
             }`}
           >
-            <h2 className="font-display text-base font-semibold text-[#0E1C16]">
-              Añade electrodomésticos a la prueba
+            <h2 className="font-display inline-flex items-center gap-2 text-base font-semibold text-[#0E1C16]">
+              <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+              <span>Añade electrodomésticos a la prueba</span>
             </h2>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
@@ -667,8 +723,9 @@ export function FirstTrialView({
           <section className="relative z-10 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-lg font-semibold text-[#0E1C16]">
-                  Ajusta tu uso real
+                <h2 className="font-display inline-flex items-center gap-2 text-lg font-semibold text-[#0E1C16]">
+                  <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                  <span>Ajusta tu uso real</span>
                 </h2>
                 <span className="rounded-full border border-[#12201A]/14 bg-[#EAE4D7] px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-[#3F5249]">
                   {items.length}
@@ -730,11 +787,6 @@ export function FirstTrialView({
                           cardRefs.current.set(entry.appliance.id, el);
                         }}
                         tabIndex={-1}
-                        style={
-                          isSharedVtCard
-                            ? { viewTransitionName: "simulate-appliance-card" }
-                            : undefined
-                        }
                         className={`rounded-[14px] border bg-[#FFFDF8] p-4 shadow-[var(--shadow-card)] outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B] sm:p-5 ${
                           isPreloadedHighlight
                             ? "animate-circuit-focus-ring border-[#0B6E5B]"
@@ -743,13 +795,25 @@ export function FirstTrialView({
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex min-w-0 items-center gap-3.5">
-                            <AppliancePhoto
-                              id={entry.appliance.id}
-                              imageUrl={entry.appliance.imageUrl}
-                              alt={entry.appliance.imageAlt}
-                              variant="preview"
+                            <div
+                              style={
+                                isSharedVtCard
+                                  ? {
+                                      viewTransitionName:
+                                        "simulate-appliance-photo",
+                                    }
+                                  : undefined
+                              }
                               className="shrink-0"
-                            />
+                            >
+                              <AppliancePhoto
+                                id={entry.appliance.id}
+                                imageUrl={entry.appliance.imageUrl}
+                                alt={entry.appliance.imageAlt}
+                                variant="preview"
+                                priority={isSharedVtCard}
+                              />
+                            </div>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <h3 className="font-display text-[15px] font-semibold text-[#0E1C16]">
@@ -928,13 +992,14 @@ export function FirstTrialView({
                 </AnimatePresence>
               </ul>
             ) : (
-              <div className="rounded-[14px] border border-dashed border-[#12201A]/24 bg-[#FFFDF8]/85 p-8 text-center">
+              <div className="flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-8 text-center shadow-[var(--shadow-card)]">
+                <PixelBoltGlyph className="mb-2.5 h-6 w-5" />
                 <p className="font-display text-base font-semibold text-[#0E1C16]">
                   Tu prueba está vacía
                 </p>
                 <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#3F5249]">
                   Busca arriba cualquier aparato de tu vivienda o carga uno de
-                  los packs para ver cuánto cuesta al mes y al año.
+                  los packs para ver cuánto cuesta al mes (30 días) y al año.
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   {QUICK_STARTERS.map((preset) => (
@@ -959,8 +1024,9 @@ export function FirstTrialView({
           className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-24 lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-2 text-xs text-[#5A6D64]">
-            <span className="font-display font-semibold text-[#0E1C16]">
-              Simulación en vivo
+            <span className="font-display inline-flex items-center gap-1.5 font-semibold text-[#0E1C16]">
+              <PixelBoltGlyph className="h-3.5 w-3 shrink-0" />
+              <span>Cálculo a 30 días</span>
             </span>
             <span className="font-mono tabular-nums">
               {formatNumberEs(pricePerKwh, 2)} €/kWh
@@ -1093,45 +1159,84 @@ export function FirstTrialView({
             </div>
           )}
 
-          {/* Acciones inferiores */}
+          {/* Acciones inferiores: guardar, copiar/compartir resultado y navegación */}
           <div className="mt-5 flex flex-col gap-2.5">
-            <button
-              type="button"
-              disabled={items.length === 0 || isSavedSnapshot}
-              onClick={() => {
-                if (items.length === 0 || isSavedSnapshot) return;
-                if (!user) {
-                  openGuestPrompt(
-                    "Crea una cuenta gratuita o entra con Google para guardar estos electrodomésticos en Mi Hogar y conservar tus cálculos en la nube."
-                  );
-                  return;
-                }
-                const batchPayload = items.map((entry) => ({
-                  appliance: entry.appliance,
-                  dailyHours: getEffectiveDailyHours(entry),
-                  quantity: entry.quantity,
-                }));
-                void addTrialBatch(batchPayload, pricePerKwh);
-                setSavedCount(items.length);
-                setIsSavedSnapshot(true);
-              }}
-              className={`press-tactile inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold ${
-                isSavedSnapshot
-                  ? "cursor-default bg-[#117A4B] text-white"
-                  : items.length === 0
-                    ? "cursor-not-allowed bg-[#EAE4D7] text-[#5A6D64]"
-                    : "cursor-pointer bg-[#0B6E5B] text-white hover:bg-[#085747]"
-              }`}
-            >
-              {isSavedSnapshot && (
-                <Check className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              )}
-              <span>
-                {isSavedSnapshot
-                  ? `Guardado en Mi Hogar (${savedCount})`
-                  : "Guardar en Mi Hogar"}
-              </span>
-            </button>
+            <SparkTrigger className="w-full">
+              <button
+                type="button"
+                disabled={items.length === 0 || isSavedSnapshot}
+                onClick={() => {
+                  if (items.length === 0 || isSavedSnapshot) return;
+                  if (!user) {
+                    openGuestPrompt(
+                      "Crea una cuenta gratuita o entra con Google para guardar estos electrodomésticos en Mi Hogar y conservar tus cálculos en la nube."
+                    );
+                    return;
+                  }
+                  const batchPayload = items.map((entry) => ({
+                    appliance: entry.appliance,
+                    dailyHours: getEffectiveDailyHours(entry),
+                    quantity: entry.quantity,
+                  }));
+                  void addTrialBatch(batchPayload, pricePerKwh);
+                  setSavedCount(items.length);
+                  setIsSavedSnapshot(true);
+                }}
+                className={`press-tactile inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold ${
+                  isSavedSnapshot
+                    ? "cursor-default bg-[#117A4B] text-white"
+                    : items.length === 0
+                      ? "cursor-not-allowed bg-[#EAE4D7] text-[#5A6D64]"
+                      : "cursor-pointer bg-[#0B6E5B] text-white hover:bg-[#085747]"
+                }`}
+              >
+                {isSavedSnapshot && (
+                  <Check
+                    className="h-4 w-4"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>
+                  {isSavedSnapshot
+                    ? `Guardado en Mi Hogar (${savedCount})`
+                    : "Guardar en Mi Hogar"}
+                </span>
+              </button>
+            </SparkTrigger>
+
+            {items.length > 0 && (
+              <button
+                type="button"
+                onClick={() => void handleShareOrCopyResult()}
+                className="press-tactile inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#12201A]/18 bg-[#F3EFE6] px-4 text-xs font-semibold text-[#0E1C16] hover:border-[#0B6E5B]/45 hover:bg-[#EAE4D7]"
+              >
+                {shareFeedback ? (
+                  <>
+                    <Check
+                      className="h-3.5 w-3.5 text-[#117A4B]"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[#117A4B]">{shareFeedback}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy
+                      className="hidden h-3.5 w-3.5 text-[#0B6E5B] sm:inline"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <Share2
+                      className="h-3.5 w-3.5 text-[#0B6E5B] sm:hidden"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>Copiar o compartir resultado</span>
+                  </>
+                )}
+              </button>
+            )}
 
             <div className="grid grid-cols-2 gap-2">
               <Link
@@ -1154,6 +1259,7 @@ export function FirstTrialView({
             </div>
           </div>
         </aside>
+      </div>
       </div>
 
       {/* Barra móvil fija en vivo (390px) */}

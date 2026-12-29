@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { LogOut, Menu, X } from "lucide-react";
-import { BrandGlyph, BrandMark } from "@/components/BrandMark";
+import { BrandMark, PixelBulbGlyph } from "@/components/BrandMark";
 import { AnimatedHeight } from "@/components/motion/MotionPrimitives";
 import { useAuth } from "@/context/AuthContext";
 import { useSimulateTransition } from "@/context/SimulateTransitionContext";
@@ -46,7 +46,7 @@ export function Header() {
           className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B]"
           aria-label="WattCHome Inicio"
         >
-          <BrandGlyph className="h-5 w-5 shrink-0" />
+          <PixelBulbGlyph className="h-6 w-6 shrink-0" />
           <BrandMark className="text-[17px] sm:text-lg" />
         </Link>
 
@@ -190,12 +190,6 @@ export function Header() {
                     }`}
                   >
                     <span>{item.label}</span>
-                    {active && (
-                      <span
-                        className="h-2 w-2 rounded-full bg-[#0B6E5B]"
-                        aria-hidden="true"
-                      />
-                    )}
                   </Link>
                 );
               })}

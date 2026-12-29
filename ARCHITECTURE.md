@@ -3,16 +3,19 @@
 ## 1. Sistema de Diseño y Movimiento Vigente (Impeccable + `animate` Emil Kowalski)
 Rediseño integral bajo la dirección **Cuadro Eléctrico & Libro Técnico Ibérico** (documentado normativamente en `DESIGN.md` y `PRODUCT.md`), erradicando cualquier patrón genérico de plantilla SaaS e incorporando físicas naturales de producto real:
 
-- **Paleta cromática verificada (WCAG AA/AAA):**
-  - **Superficies crema cálido e instrumentos:** Lienzo `#F3EFE6`, tarjetas `#FFFDF8`, carriles `#EAE4D7`, borde `1px` visible `rgba(18, 32, 26, 0.16)` y sombras cortas y suaves. Radios calibrados: tarjetas `14px`, inputs/selects `10px`, `rounded-full` reservado a botones principales y chips.
-  - **Secciones azul oscuro y transición suave:** El Hero de Inicio y la banda *¿Por qué hacemos esto?* usan azul contador `#071324` a ancho completo y se funden con degradado continuo hacia `#F3EFE6`, sin cortes duros.
+- **Identidad y reglas anti-IA (en `AGENTS.md` y `CLAUDE.md`):**
+  - Cero puntos de color decorativos ni etiquetas ficticias («EN VIVO», «Ejemplo real», «Estimado con IA»); el glifo de marca `<PixelBoltGlyph />` (⚡) encabeza secciones, sellos y estados vacíos, y `<PixelBulbGlyph />` (bombilla pixel-art) acompaña a `BrandMark` en navegación y pie.
+  - Mes de cálculo uniforme de **30 días** en toda la web y ejemplos.
+  - **Superficies crema cálido e instrumentos:** Lienzo `#F3EFE6`, tarjetas `#FFFDF8`, carriles `#EAE4D7`, borde `1px` visible `rgba(18, 32, 26, 0.16)` y sombras cortas. Radios: tarjetas `14px`, inputs/selects `10px`, `rounded-full` solo en botones principales y chips.
+  - **Bandas de cabecera azul marino con dither:** Inicio (`HeroInteractive` + `WhySection`) y las vistas interiores (`InteriorHeaderBand` en Catálogo, Simulador, Mi Hogar y páginas legales) usan azul marino `#071324` difuminado en dither (`.dither-navy-fade`) hacia `#F3EFE6`.
   - **Identidad visual dither/pixel (`public/images/`, `image-rendering: pixelated`):**
-    - `hero-meter-pixel.jpg`: primer plano del contador eléctrico y cuadro de diferenciales en el panel derecho del Hero de Inicio (`next/image` con `priority`), con paleta azul oscuro, verde y dígitos amarillos.
-    - `stage-descubre-pixel.jpg`, `stage-compara-pixel.jpg`, `stage-ahorra-pixel.jpg`: cabeceras duotono (`21:9`) en las tarjetas *Descubre*, *Compara* y *Ahorra*.
-    - `catalog/` (`induccion-pixel.jpg`, `lavavajillas-pixel.jpg`, `microondas-pixel.jpg`, `termo-electrico-pixel.jpg`, `deshumidificador-pixel.jpg`): ilustraciones dither/pixel locales integradas en el catálogo junto a una gradación común (`.catalog-photo-grade`: saturación `-15 %` + tono cálido sutil) y placeholder dither con fundido de entrada (`.dither-placeholder`).
-    - `empty-bills-pixel.jpg`: ilustración pixel del rayo dormido desenchufado en el estado vacío de facturas.
-    - `textures/blue-flames-pixel.png`: `.flames-panel` intacta en Login; `.flames-panel-framed` en Inicio, Simulador y Mi Hogar manteniendo la textura solo en los bordes con capa central azul oscuro al `80 %` (`bg-[#07142E]/80`) tras las cifras.
-    - `textures/pool-water-pixel.png` (`.pool-water-bg`) y `textures/lightning-pixel.png` (`.lightning-marquee-track`): intactos en Login/Registro detrás de la bombilla pixel-art interactiva.
+    - `hero-meter-pixel.jpg`: contador eléctrico en panel derecho del Hero (`next/image` `priority`).
+    - `stage-descubre-pixel.jpg`, `stage-compara-pixel.jpg`, `stage-ahorra-pixel.jpg`: cabeceras duotono (`21:9`) en *Descubre*, *Compara* y *Ahorra*.
+    - `catalog/` (`induccion-pixel.jpg`, `lavavajillas-pixel.jpg`, `microondas-pixel.jpg`, `termo-electrico-pixel.jpg`, `deshumidificador-pixel.jpg`): assets locales del catálogo con gradación uniforme (`.catalog-photo-grade`: saturación `-15 %` + tono cálido + velo duotono azul al `15 %`), placeholder dither y fundido de entrada sin cajas vacías.
+    - `empty-bills-pixel.jpg`: ilustración pixel del rayo dormido desenchufado en estado vacío de facturas (tarjeta sólida).
+    - `creator-avatar.png`: avatar pixel-art Dev7J (`w-8 h-8 rounded-lg border`) junto al crédito de autor en `Footer`.
+    - `textures/blue-flames-pixel.png`: `.flames-panel-framed` con textura solo en bordes y capa central azul marino `80 %` (`bg-[#07142E]/80`) tras las cifras en Inicio, Simulador y Mi Hogar.
+    - `textures/pool-water-pixel.png` y `textures/lightning-pixel.png`: precargadas en `layout.tsx` (`<link rel="preload" as="image">`) e intactas en Login/Registro.
   - **Roles de texto:** Primario `#0E1C16`, secundario `#3F5249`, atenuado `#5A6D64` (`>= 4,6:1` sobre lienzo y tarjetas).
   - **Acento único de operación:** Verde Circuito `#0B6E5B` (`hover: #085747`) para acciones primarias, foco, barras líderes y sliders `.watt-range`.
   - **Identidad y semántica eléctrica:** Bermellón diferencial `#C93B2B` (`C` de **WattCHome**, errores y *Alto consumo*), cobalto técnico `#1E56A0` (`Home`), ámbar cobre `#C87A08` / `#9A5B04` (bombilla, proyección 30 d y stand-by) y verde ahorro `#117A4B`.
@@ -35,13 +38,15 @@ Rediseño integral bajo la dirección **Cuadro Eléctrico & Libro Técnico Ibér
 - `src/lib/motion.ts`: Constantes compartidas de curvas (`EASE_OUT_QUINT`, `EASE_EXIT`), física de resortes (`SPRING_SNAPPY`, `SPRING_SMOOTH`) y variantes direccionales de pestañas (`DIRECTIONAL_TAB_VARIANTS` / `REDUCED_TAB_VARIANTS`).
 - `src/components/motion/MotionPrimitives.tsx`: Primitivas reutilizables `AnimatedHeight` (medición `ResizeObserver`), `AnimatedNumber` (`useSpring` sobre texto DOM directo) y `TactileSwitch` (`role="switch"` táctil `>= 44px`).
 - `src/components/ui/CustomSelect.tsx`: Selector desplegable accesible de `44px` con popover animado (`AnimatePresence`), chevron giratorio y cierre por `Escape` / clic exterior.
-- `src/components/AppShell.tsx`: Envoltorio raíz con `<MotionConfig reducedMotion="user">` y `AnimatePresence`, pantalla de comprobación de sesión con barra indeterminada, `<AuthScreen />` y shell autenticado.
-- `src/components/BrandMark.tsx`: Logotipo oficial **WattCHome** en 3 tonos (`Bricolage Grotesque`) + `<BrandGlyph />`.
-- `src/components/Header.tsx`: Cabecera fija (`64px`), navegación desktop con píldora compartida `layoutId="header-nav-pill"`, accesos móviles legibles (`390px`) y panel desplegable animado con `AnimatedHeight`.
-- `src/components/Footer.tsx`: Pie global minimalista (`© 2026 WattCHome`, Mateo Ortuño y enlace `mailto:`).
+- `src/components/ui/InteriorHeaderBand.tsx` y `src/components/ui/SparkEffect.tsx`: Banda de cabecera azul marino difuminada en dither para vistas interiores y chispa ⚡ breve al pulsar botones principales (`prefers-reduced-motion`).
+- `src/components/AppShell.tsx`: Envoltorio raíz con `<MotionConfig reducedMotion="user">`, rutas legales públicas (`/privacidad`, `/terminos`), pantalla de comprobación de sesión, `<AuthScreen />` y shell autenticado a ancho completo.
+- `src/components/BrandMark.tsx`: Logotipo **WattCHome** en 3 tonos, `<BrandGlyph />`, `<PixelBulbGlyph />` (bombilla pixel-art en menú/pie) y `<PixelBoltGlyph />` (rayo ⚡ del sistema).
+- `src/components/Header.tsx`: Cabecera fija (`64px`) con bombilla pixel-art, píldora `layoutId="header-nav-pill"` y menú móvil sin puntos decorativos.
+- `src/components/Footer.tsx`: Pie global con bombilla pixel-art, enlaces legales (`/privacidad`, `/terminos`), avatar pixel-art Dev7J (`creator-avatar.png`) y contacto de Mateo Ortuño.
 
-### Acceso protegido (Login / Registro)
-- `src/components/auth/AuthScreen.tsx`: Diseño visual intacto sobre `.pool-water-bg` (`pool-water-pixel.png`), bloque izquierdo translúcido azul marino, **Modo Invitado**, consola de acceso con `layoutId` y `AnimatedHeight`, y tarjeta de ejemplo calculada directamente desde `src/data/appliances.ts` (`getApplianceById`) para mantener coherencia exacta de kWh y € entre Login, Catálogo y Simulador.
+### Acceso protegido (Login / Registro) y páginas legales
+- `src/components/auth/AuthScreen.tsx`: Fondo `.pool-water-bg`, rayos infinitos e interactividad del foco intactos; la caja de ejemplo es ahora un recibo de papel crema (`#FFFDF8`, `-rotate-1`, borde inferior punteado, sello ⚡) con *El horno de casa* (`media hora al día → 4,50 €/mes`, `2.000 W · 30 kWh/mes · a 0,15 €/kWh · 54,00 € al año`) y conmutador discreto `punta / valle` (`3,00 €/mes`), más enlaces discretos a Términos y Privacidad.
+- `src/app/privacidad/page.tsx` y `src/app/terminos/page.tsx`: Páginas legales mínimas accesibles con y sin sesión.
 - `src/components/auth/InteractiveBulb.tsx`: Bombilla **Pixel-Art** nítida (`crispEdges`) centrada sobre flujo infinito de `lightning-pixel.png` desplazándose suavemente de izquierda a derecha detrás de la bombilla, sin textos superiores de estado (`REPOSO` / `0 W`), preservando encendido progresivo con 5 rayos pixelados y cortocircuito en errores.
 - `src/components/auth/GuestPromptModal.tsx`: Modal accesible con entrada `220ms` y salida rápida `150ms`.
 
@@ -52,26 +57,25 @@ Rediseño integral bajo la dirección **Cuadro Eléctrico & Libro Técnico Ibér
   - `src/components/home/UsefulProfilesAside.tsx`: Índice editorial 4+8 sobre lienzo `#F3EFE6` con cajas de icono `#FFFDF8` y borde `1px` visible.
   - `src/components/home/WhySection.tsx`: Banda azul oscuro con degradado superior e inferior hacia `#F3EFE6`, botón principal `rounded-full` y 3 tarjetas (*Descubre*, *Compara*, *Ahorra*) con cabecera dither duotono (`stage-*-pixel.jpg`).
 - **Vista 2 · Catálogo (`/catalogo`)**:
-  - `src/app/catalogo/page.tsx` y `src/components/catalog/CatalogView.tsx`: Cabecera flush sobre `#F3EFE6`, buscador `10px`, `CustomSelect`, chips de categorías `rounded-full` (`layoutId="catalog-category-pill"`), tarjetas `#FFFDF8` (`14px`, borde `1px`), consejos desplegables `AnimatedHeight` y transición **View Transitions** hacia Simulador.
-  - `src/components/AppliancePhoto.tsx` y `src/components/ApplianceIcon.tsx`: Gradación común (`.catalog-photo-grade`: saturación `-15 %` + tono cálido), `pixel-art` en assets locales (`induccion`, `lavavajillas`, `microondas`, `termo-electrico`, `deshumidificador`), placeholder dither (`.dither-placeholder`) y fundido de entrada sin cajas vacías.
+  - `src/app/catalogo/page.tsx` y `src/components/catalog/CatalogView.tsx`: Banda azul marino con dither (`InteriorHeaderBand`), buscador `10px`, `CustomSelect`, chips `rounded-full` (`layoutId`), tarjetas `#FFFDF8` (`14px`, sello ⚡ en hover), consejos `AnimatedHeight` y transición **View Transitions** de la imagen (`700ms cubic-bezier(0.22, 1, 0.36, 1)`) hacia Simulador.
+  - `src/components/AppliancePhoto.tsx` y `src/components/ApplianceIcon.tsx`: Gradación común (`-15 %` saturación + tono cálido + velo duotono azul `15 %`), `pixel-art` en los 5 assets locales, placeholder dither y fundido de entrada sin cajas vacías.
 - **Vista 3 · Simulador (`/primera-prueba`)**:
-  - `src/app/primera-prueba/page.tsx` y `src/components/trial/FirstTrialView.tsx`: Cabecera flush sobre `#F3EFE6`, chips de packs rápidos `rounded-full`, inputs `10px`, tarjetas `#FFFDF8` (`14px`), lista `AnimatePresence mode="popLayout"`, panel sticky *Coste mensual estimado* y barra flotante móvil en `.flames-panel-framed` con centro azul oscuro al `80 %`.
+  - `src/app/primera-prueba/page.tsx` y `src/components/trial/FirstTrialView.tsx`: Banda azul marino con tarifa inline y packs rápidos, tarjetas `#FFFDF8` (`14px`), anillo verde `900ms` al aterrizar desde Catálogo, panel *Cálculo a 30 días* en `.flames-panel-framed` (`80 %` azul marino central), botón de copiar/compartir resultado y barra flotante móvil.
 - **Vista 4 · Mi Hogar (`/mi-hogar`)**:
-  - `src/app/mi-hogar/page.tsx` y `src/components/profile/MiHogarView.tsx`: Cabecera flush + 4 pestañas con `layoutId`, tarjetas `#FFFDF8` (`14px`), inputs `10px`, tarjeta de *Gasto proyectado* en `.flames-panel-framed` (textura en bordes + capa central `80 %` azul oscuro) y resolución actualizada de imágenes de catálogo en aparatos guardados.
-  - `src/components/profile/HomeAnalyticsCharts.tsx`: Jerarquía **8+4** sobre `#FFFDF8` — curva SVG con `pathLength`, inspector por día con `.watt-range` + `AnimatedNumber` y barras por categoría (`100 %` exacto).
-  - `src/components/profile/WhatIfSimulator.tsx`: Simulador *¿Y si...?* sobre `#FFFDF8` / `#F3EFE6` con `TactileSwitch`, sliders `.watt-range` y contadores `AnimatedNumber`.
-  - `src/components/profile/BillsHistorySection.tsx`: Registro de facturas sobre `#FFFDF8`, inputs `10px`, botón principal `rounded-full` y estado vacío ilustrado con `empty-bills-pixel.jpg` (rayo dormido desenchufado).
+  - `src/app/mi-hogar/page.tsx` y `src/components/profile/MiHogarView.tsx`: Banda azul marino con las 4 pestañas (`layoutId`) sin puntos decorativos, tarjeta *Gasto proyectado* en `.flames-panel-framed`, resolución de fotos del catálogo y gestión completa de cuenta (exportar JSON, cambiar contraseña con reautenticación y borrado definitivo de cuenta + datos en Firestore).
+  - `src/components/profile/HomeAnalyticsCharts.tsx`: Jerarquía **8+4** sobre `#FFFDF8` con trazos de línea en leyenda, curva `pathLength`, inspector por día y barras por categoría (`100 %`).
+  - `src/components/profile/WhatIfSimulator.tsx`: Simulador *¿Y si...?* con `TactileSwitch`, sliders `.watt-range` y contadores `AnimatedNumber`.
+  - `src/components/profile/BillsHistorySection.tsx`: Registro de facturas sobre `#FFFDF8`, inputs `10px`, botón principal `rounded-full` con chispa ⚡ y estado vacío sólido ilustrado con `empty-bills-pixel.jpg`.
 
 ### Motor de cálculo, transiciones e informes
-- `src/lib/calculator.ts`: Motor puro de consumo (`kWh`), coste (`€`), stand-by, proyección inteligente y formateadores `es-ES` (intacto).
-- `src/context/SimulateTransitionContext.tsx`: Coordinador **View Transitions API** (`flushSync`) y fallback `motion/react`.
-- `src/lib/familyReport.ts`: Generador HTML imprimible/descargable del *Resumen Familiar*, armonizado con la tipografía y paleta final (`© 2026 WattCHome`).
+- `src/lib/calculator.ts`: Motor puro de consumo (`kWh`), coste (`€`), stand-by, proyección a 30 días y formateadores `es-ES` (intacto).
+- `src/context/SimulateTransitionContext.tsx`: Coordinador **View Transitions API** (`simulate-appliance-photo`, `700ms cubic-bezier(0.22, 1, 0.36, 1)`, `150ms` con `prefers-reduced-motion`) y fallback `motion/react`.
+- `src/lib/familyReport.ts`: Generador HTML imprimible/descargable del *Resumen Familiar* (`© 2026 WattCHome`).
 
 ---
 
-## 3. Lógica de Firebase Mantenida Intacta (Sin Modificaciones)
-Toda la capa de autenticación y persistencia en la nube permanece 100 % intacta:
+## 3. Capa de Firebase (Autenticación, Persistencia y Gestión de Cuenta)
 - `src/lib/firebase.ts`: Inicialización singleton de Firebase App, `auth`, `googleProvider` y `db`.
-- `src/context/AuthContext.tsx`: Correo/Contraseña, recuperación de contraseña, Google Sign-In con fallback `signInWithRedirect`, Modo Invitado y sincronización en `users/{uid}`.
-- `src/lib/storage.ts`: Persistencia de `HomeState`, creación de aparatos personalizados y copia `.json`.
-- `src/lib/bills.ts`: Suscripción en tiempo real (`subscribeUserBills`) y operaciones CRUD sobre `users/{uid}/facturas`.
+- `src/context/AuthContext.tsx`: Correo/Contraseña, recuperación de contraseña, Google Sign-In con fallback `signInWithRedirect`, Modo Invitado, cambio de contraseña (`reauthenticateWithCredential` + `updatePassword`), borrado definitivo de cuenta y sincronización en `users/{uid}`.
+- `src/lib/storage.ts`: Persistencia y borrado (`deleteUserHomeDocument`) de `HomeState`, aparatos personalizados y copia `.json`.
+- `src/lib/bills.ts`: Suscripción en tiempo real (`subscribeUserBills`), CRUD y borrado completo (`deleteAllUserBills`) en `users/{uid}/facturas`.

@@ -18,15 +18,9 @@ import { EASE_EXIT, EASE_OUT_QUINT } from "@/lib/motion";
 
 function ShellMainContent({ children }: { children: ReactNode }) {
   const { instantTrialApplianceId } = useSimulateTransition();
-  const pathname = usePathname();
-  const isHomeFlush = pathname === "/" && !instantTrialApplianceId;
-
-  if (isHomeFlush) {
-    return <main className="w-full flex-1">{children}</main>;
-  }
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-8 sm:px-6 lg:px-8">
+    <main className="w-full flex-1">
       {instantTrialApplianceId ? (
         <Suspense fallback={null}>
           <FirstTrialView preloadedApplianceId={instantTrialApplianceId} />
@@ -40,7 +34,21 @@ function ShellMainContent({ children }: { children: ReactNode }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, isGuest, loading } = useAuth();
+  const pathname = usePathname();
+  const isPublicLegalRoute =
+    pathname === "/privacidad" || pathname === "/terminos";
   const canAccessApp = Boolean(user) || isGuest;
+
+  if (isPublicLegalRoute) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F3EFE6]">
+          <main className="w-full flex-1">{children}</main>
+          <Footer />
+        </div>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
