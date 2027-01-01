@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { PixelBoltGlyph } from "@/components/BrandMark";
+import { HeroRetroPlayer } from "@/components/home/HeroRetroPlayer";
 import { SparkTrigger } from "@/components/ui/SparkEffect";
 import {
   AnimatedNumber,
@@ -81,7 +81,10 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
     : Math.round((STANDBY_MONTHLY_COST / totalCost) * 100);
 
   return (
-    <section aria-label="Portada de WattCHome" className="relative bg-[#F3EFE6]">
+    <section
+      aria-label="Portada de WattCHome"
+      className="relative overflow-x-clip bg-[#F3EFE6]"
+    >
       {/* Fondo azul oscuro de sección que se funde con degradado hacia el crema #F3EFE6 sin cortes duros */}
       <div
         aria-hidden="true"
@@ -93,9 +96,9 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6 sm:pt-12 lg:px-8 lg:pt-14">
-        {/* Hero asimétrico: propuesta a la izquierda + contador eléctrico dither/pixel a la derecha */}
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
+        {/* Hero asimétrico: propuesta a la izquierda + reproductor de vídeo retro 16:9 a la derecha */}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,5.3fr)_minmax(0,6.7fr)] lg:gap-8 xl:gap-10">
+          <div>
             <div className="badge-pixel badge-inicio">
               <PixelBoltGlyph
                 className="h-3.5 w-3 shrink-0"
@@ -149,36 +152,9 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
             </div>
           </div>
 
-          {/* Panel derecho: contador eléctrico / cuadro de diferenciales dither/pixel precargado */}
-          <div className="lg:col-span-5">
-            <div className="dither-placeholder-dark relative mx-auto aspect-[4/5] w-full max-w-[360px] overflow-hidden rounded-[14px] border border-[#7DD3FC]/22 bg-[#071324] shadow-[var(--shadow-meter)] lg:ml-auto lg:mr-0 lg:max-w-[400px]">
-              <Image
-                src="/images/hero-meter-pixel.jpg"
-                alt="Primer plano en estilo pixel-art de un contador eléctrico y cuadro de diferenciales con dígitos iluminados en amarillo"
-                width={1000}
-                height={1250}
-                priority
-                sizes="(max-width: 1024px) 92vw, 400px"
-                className="pixel-art h-full w-full object-cover object-center"
-              />
-              {/* Fusión suave perimetral hacia el azul oscuro de la sección */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(7, 19, 36, 0.22) 0%, transparent 24%, transparent 72%, rgba(7, 19, 36, 0.72) 100%)",
-                }}
-              />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-[10px] border border-[#7DD3FC]/22 bg-[#07142E]/82 px-3 py-2 backdrop-blur-[2px]">
-                <span className="font-mono text-[11px] font-medium text-[#E2F1FF]">
-                  Cuadro eléctrico · 230 V
-                </span>
-                <span className="font-mono text-[11px] font-semibold tabular-nums text-[#FDE047]">
-                  kWh
-                </span>
-              </div>
-            </div>
+          {/* Panel derecho: reproductor de vídeo retro 16:9 de WattCHome */}
+          <div className="w-full">
+            <HeroRetroPlayer />
           </div>
         </div>
 

@@ -51,6 +51,12 @@ typography:
     fontWeight: 500
     lineHeight: 1.3
     fontFeature: "tnum"
+  retro-mono:
+    fontFamily: "JetBrains Mono, Azeret Mono, ui-monospace, SFMono-Regular, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    fontFeature: "tnum"
 rounded:
   md: "8px"
   lg: "12px"

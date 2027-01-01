@@ -192,6 +192,171 @@ body {
   }
 }
 
+/* Reproductor de vídeo retro 16:9 del Hero de Inicio */
+.font-retro-mono {
+  font-family: 'JetBrains Mono', var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.retro-player-frame {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 10px;
+  border-image-source: url("/images/badges/retro-player-frame.svg");
+  border-image-slice: 5 fill;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(5px 5px 0 #040914);
+}
+
+.retro-titlebar {
+  background: linear-gradient(90deg, #09183B 0%, #153673 52%, #1E56A0 100%);
+  box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.26);
+}
+
+.retro-btn {
+  background-color: #162F59;
+  border: 1px solid #050B16;
+  box-shadow:
+    inset 1px 1px 0 #33598E,
+    inset -1px -1px 0 #0A162D,
+    0 3px 0 #050B16;
+  cursor: pointer;
+  transition: transform 70ms steps(2), box-shadow 70ms steps(2), background-color 110ms ease;
+}
+
+.retro-btn:hover:not(:disabled) {
+  background-color: #1D3D72;
+}
+
+.retro-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 1px 1px 0 #0A162D,
+    inset -1px -1px 0 #2A4D82,
+    0 1px 0 #050B16;
+}
+
+.retro-btn:focus-visible {
+  outline: 2px solid #FDE047;
+  outline-offset: 2px;
+}
+
+.retro-btn-active {
+  background-color: #1B3B6E;
+  box-shadow:
+    inset 0 2px 0 #F6D54A,
+    inset 1px 0 0 #33598E,
+    inset -1px -1px 0 #0A162D,
+    0 3px 0 #050B16;
+}
+
+.retro-btn-story {
+  background: linear-gradient(180deg, #1B386A 0%, #102344 100%);
+  border: 2px solid #F6D54A;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.35),
+    0 3px 0 #050B16;
+  cursor: pointer;
+  transition: transform 70ms steps(2), box-shadow 70ms steps(2), background 110ms ease, opacity 140ms ease;
+}
+
+.retro-btn-story:hover:not(:disabled) {
+  background: linear-gradient(180deg, #224683 0%, #142D57 100%);
+}
+
+.retro-btn-story:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(5, 11, 22, 0.45),
+    0 1px 0 #050B16;
+}
+
+.retro-btn-story:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-color: rgba(246, 213, 74, 0.48);
+  box-shadow: 0 1px 0 #050B16;
+}
+
+.retro-btn-story:focus-visible {
+  outline: 2px solid #FDE047;
+  outline-offset: 2px;
+}
+
+@keyframes retro-pixel-wipe-sweep {
+  0% {
+    opacity: 0.92;
+    transform: translateX(-100%);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translateX(0%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.retro-pixel-wipe {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(7, 19, 36, 0) 0%,
+      rgba(7, 19, 36, 0.92) 32%,
+      rgba(16, 35, 68, 0.96) 78%,
+      rgba(246, 213, 74, 0.9) 92%,
+      rgba(254, 240, 138, 0) 100%
+    ),
+    radial-gradient(rgba(253, 224, 71, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 6px 6px;
+  image-rendering: pixelated;
+  animation: retro-pixel-wipe-sweep 340ms steps(9) forwards;
+}
+
+@keyframes retro-osd-pause-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes retro-osd-play-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  28% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+.retro-osd-pause {
+  animation: retro-osd-pause-fade 660ms var(--ease-out-quint) forwards;
+}
+
+.retro-osd-play {
+  animation: retro-osd-play-fade 440ms var(--ease-out-quint) forwards;
+}
+
+.retro-osd-reduced {
+  animation: vt-origin-fade-out 180ms linear forwards;
+}
+
 /* Banda de cabecera con difuminado azul + dither sutil estilo Inicio para vistas interiores */
 .interior-header-glow {
   background-color: #071324;
@@ -663,6 +828,16 @@ html[data-vt-mode="reduced-fade"]::view-transition-new(root) {
 
   .press-tactile:active:not(:disabled) {
     transform: none;
+  }
+
+  .retro-btn:active:not(:disabled),
+  .retro-btn-story:active:not(:disabled) {
+    transform: none;
+  }
+
+  .retro-pixel-wipe {
+    animation: none;
+    opacity: 0;
   }
 
   .animate-cobalt-focus-ring,
