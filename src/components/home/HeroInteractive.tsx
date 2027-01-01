@@ -123,7 +123,7 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
               <SparkTrigger className="w-full sm:w-auto">
                 <Link
                   href="/primera-prueba"
-                  className="press-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(13,125,103,0.55)] hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
+                  className="press-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#0D7D67] px-6 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(13,125,103,0.55)] hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
                 >
                   <span>Haz tu primera prueba</span>
                   <ArrowRight
@@ -136,7 +136,7 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
 
               <Link
                 href="/catalogo"
-                className="press-tactile inline-flex h-12 w-full items-center justify-center rounded-full border border-[#93C5FD]/30 bg-[#0D213D]/85 px-6 text-sm font-semibold text-[#FFFDF8] hover:border-[#6EE7B7]/55 hover:bg-[#122B4E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
+                className="press-tactile inline-flex h-12 w-full items-center justify-center rounded-[10px] border border-[#93C5FD]/30 bg-[#0D213D]/85 px-6 text-sm font-semibold text-[#FFFDF8] hover:border-[#6EE7B7]/55 hover:bg-[#122B4E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
               >
                 Ver catálogo ({applianceCount})
               </Link>
@@ -219,33 +219,38 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
                   </p>
                 </div>
 
-                {/* Reparto limpio en píldoras de telemetría */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-[10px] border border-[#7DD3FC]/22 bg-[#06122B]/80 px-3.5 py-2.5">
-                    <span className="block text-[11px] font-medium text-[#BAE6FD]">
-                      Uso activo
-                    </span>
-                    <span className="mt-0.5 block font-mono text-sm font-semibold tabular-nums text-[#6EE7B7]">
-                      {100 - standbySharePct} % · {formatEur(activeCost)}
-                    </span>
+                {/* Líneas de recibo dentro de la misma tarjeta (sin mini cajas KPI) */}
+                <dl className="divide-y divide-dotted divide-[#7DD3FC]/30 border-y border-dashed border-[#7DD3FC]/25 text-sm">
+                  <div className="flex items-baseline justify-between gap-3 py-2.5">
+                    <dt className="text-xs text-[#D4ECFF] sm:text-sm">
+                      Uso activo ({100 - standbySharePct} %)
+                    </dt>
+                    <dd className="shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-[#6EE7B7]">
+                      {formatEur(activeCost)}
+                    </dd>
                   </div>
-                  <div className="rounded-[10px] border border-[#7DD3FC]/22 bg-[#06122B]/80 px-3.5 py-2.5">
-                    <span className="block text-[11px] font-medium text-[#BAE6FD]">
-                      Stand-by
-                    </span>
-                    <span
-                      className={`mt-0.5 block font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
+                  <div className="flex items-baseline justify-between gap-3 py-2.5">
+                    <dt
+                      className={`text-xs transition-colors duration-200 sm:text-sm ${
+                        cutStandby
+                          ? "text-[#93C5FD]/65 line-through"
+                          : "text-[#D4ECFF]"
+                      }`}
+                    >
+                      Stand-by ({standbySharePct} %)
+                    </dt>
+                    <dd
+                      className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
                         cutStandby ? "text-[#6EE7B7]" : "text-[#FDE047]"
                       }`}
                     >
-                      {standbySharePct} % ·{" "}
                       {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}
-                    </span>
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
                 {/* Conmutador físico de corte de stand-by */}
-                <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#7DD3FC]/24 bg-[#06122B]/80 px-4 py-1.5">
+                <div className="flex items-center justify-between gap-3 pt-1">
                   <div className="min-w-0 flex-1 overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
@@ -278,8 +283,8 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
                 </div>
               </div>
 
-              {/* Desglose por aparatos */}
-              <ul className="divide-y divide-[#7DD3FC]/16 rounded-[10px] border border-[#7DD3FC]/20 bg-[#06122B]/78 px-4 lg:col-span-7">
+              {/* Desglose por aparatos como líneas de recibo */}
+              <ul className="divide-y divide-dotted divide-[#7DD3FC]/25 border-t border-dashed border-[#7DD3FC]/25 pt-2 lg:col-span-7 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
                 {SAMPLE_ITEMS.map((item) => (
                   <li
                     key={item.id}
@@ -291,7 +296,7 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
                           {item.name}
                         </span>
                         {item.highImpact && (
-                          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#C93B2B]/90 px-2 py-0.5 text-[11px] font-semibold text-white">
+                          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[6px] bg-[#C93B2B]/90 px-2 py-0.5 text-[11px] font-semibold text-white">
                             Alto consumo
                           </span>
                         )}

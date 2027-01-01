@@ -491,7 +491,7 @@ export function MiHogarView() {
                   "Crea una cuenta gratuita o entra con Google para guardar tu hogar, tus aparatos y tu historial de facturas."
                 )
               }
-              className="press-tactile h-10 shrink-0 cursor-pointer rounded-full bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B]"
+              className="press-tactile h-10 shrink-0 cursor-pointer rounded-[10px] bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B]"
             >
               Crear cuenta gratis
             </button>
@@ -526,21 +526,14 @@ export function MiHogarView() {
             <section className="rounded-[14px] border border-[#7DD3FC]/18 bg-[#0B192E] p-6 shadow-[0_10px_24px_-12px_rgba(2,8,22,0.75)] sm:p-8">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#F7F3E8]">
-                      <PixelBoltGlyph
-                        className="h-4 w-3.5 shrink-0"
-                        fill="#F6D54A"
-                        outline="#050E1C"
-                      />
-                      <span>Resumen de consumo · {periodLabel}</span>
-                    </h2>
-                    {summary.projectionBadge && (
-                      <span className="rounded-full border border-[#7DD3FC]/20 bg-[#071324] px-2.5 py-0.5 text-xs font-medium text-[#B8CEE6]">
-                        {summary.projectionBadge}
-                      </span>
-                    )}
-                  </div>
+                  <h2 className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#F7F3E8]">
+                    <PixelBoltGlyph
+                      className="h-4 w-3.5 shrink-0"
+                      fill="#F6D54A"
+                      outline="#050E1C"
+                    />
+                    <span>Resumen de consumo · {periodLabel}</span>
+                  </h2>
                   <p className="mt-1.5 text-sm text-[#B8CEE6]">
                     {summary.isProjection
                       ? `Llevas ${summary.elapsedDays} ${
@@ -595,157 +588,164 @@ export function MiHogarView() {
                 </LayoutGroup>
               </div>
 
-              {/* 3 bloques: total protagonista en tarjeta crema tipo recibo + consumo kWh + Top 3 */}
-              <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="receipt-card-cream flex flex-col justify-between rounded-[14px] p-5 lg:col-span-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#3F5249]">
-                        {summary.isProjection
-                          ? "Gasto proyectado"
-                          : "Gasto total"}{" "}
-                        ({period})
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#0A0E17]"
-                      >
-                        <PixelBoltGlyph
-                          className="h-3.5 w-3"
-                          fill="#F6D54A"
-                          outline="#0A0E17"
-                        />
-                      </span>
-                    </div>
-                    <p className="mt-2 font-mono text-3xl font-bold tracking-[-0.03em] tabular-nums text-[#0E1C16] sm:text-4xl">
-                      <AnimatedNumber
-                        value={summary.totalCost}
-                        formatter={formatEuro}
-                      />
-                    </p>
-                  </div>
-                  <div className="mt-4 space-y-1.5 border-t-2 border-dashed border-[#14213D]/25 pt-3 font-mono text-xs tabular-nums text-[#3F5249]">
-                    <p className="flex items-center justify-between gap-2">
-                      <span>Stand-by incluido</span>
-                      <span className="font-bold text-[#9A5B04]">
-                        {formatEuro(summary.totalStandbyCost)}
-                      </span>
-                    </p>
-                    {summary.isProjection && (
-                      <p className="flex items-center justify-between gap-2">
-                        <span>Acumulado ({summary.accumulatedDays} d)</span>
-                        <span className="font-bold text-[#0E1C16]">
-                          {formatEuro(summary.accumulatedCost)}
-                        </span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Consumo total kWh */}
-                <div className="flex flex-col justify-between rounded-[14px] border border-[#7DD3FC]/18 bg-[#071324] p-5 lg:col-span-3">
-                  <div>
-                    <span className="text-xs font-medium text-[#9AB5D4]">
-                      {summary.isProjection
-                        ? "Consumo proyectado"
-                        : "Consumo total"}
-                    </span>
-                    <p className="mt-2 font-mono text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[#F7F3E8]">
-                      <AnimatedNumber
-                        value={summary.totalKwh}
-                        formatter={formatKwh}
-                      />
-                    </p>
-                  </div>
-                  <div className="mt-4 space-y-1 border-t border-[#7DD3FC]/14 pt-3 font-mono text-xs tabular-nums text-[#C5D8EC]">
-                    <p className="flex justify-between gap-2">
-                      <span className="font-sans text-[#9AB5D4]">
-                        Uso activo
-                      </span>
-                      <span>{formatKwh(summary.totalActiveKwh)}</span>
-                    </p>
-                    <p className="flex justify-between gap-2">
-                      <span className="font-sans text-[#9AB5D4]">Stand-by</span>
-                      <span className="text-[#F6D54A]">
-                        {formatKwh(summary.totalStandbyKwh)}
-                      </span>
-                    </p>
-                    <p className="flex justify-between gap-2">
-                      <span className="font-sans text-[#9AB5D4]">
-                        Media diaria
-                      </span>
-                      <span>{formatKwh(summary.dailyAvgKwh)}</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Top 3 consumidores */}
-                <div className="rounded-[14px] border border-[#7DD3FC]/18 bg-[#071324] p-5 lg:col-span-5">
+              {/* Recibo único crema con líneas punteadas + Top 3 integrado sin cajas anidadas */}
+              <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="receipt-card-cream rounded-[14px] p-5 sm:p-6 lg:col-span-7">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#B8CEE6]">
-                      Top 3 que más gastan
+                    <span className="text-xs font-semibold text-[#3F5249]">
+                      {summary.isProjection
+                        ? "Gasto estimado total"
+                        : "Gasto total"}{" "}
+                      ({period})
                     </span>
-                    {summary.topConsumers.length > 0 && (
-                      <span className="rounded-full border border-[#FF6B5B]/35 bg-[#C93B2B]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
-                        Mayor impacto
-                      </span>
+                    <span
+                      aria-hidden="true"
+                      className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#0A0E17]"
+                    >
+                      <PixelBoltGlyph
+                        className="h-3.5 w-3"
+                        fill="#F6D54A"
+                        outline="#0A0E17"
+                      />
+                    </span>
+                  </div>
+                  <p className="mt-2 font-mono text-3xl font-bold tracking-[-0.03em] tabular-nums text-[#0E1C16] sm:text-4xl">
+                    <AnimatedNumber
+                      value={summary.totalCost}
+                      formatter={formatEuro}
+                    />
+                  </p>
+
+                  <dl className="mt-4 divide-y divide-dotted divide-[#14213D]/30 border-t-2 border-dashed border-[#14213D]/25 text-xs sm:text-sm">
+                    <div className="flex items-baseline justify-between gap-3 py-2.5">
+                      <dt className="text-[#3F5249]">
+                        Consumo {period}
+                      </dt>
+                      <dd className="shrink-0 whitespace-nowrap font-mono text-sm font-bold tabular-nums text-[#0E1C16] sm:text-base">
+                        <AnimatedNumber
+                          value={summary.totalKwh}
+                          formatter={formatKwh}
+                        />
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 py-2.5">
+                      <dt className="text-[#3F5249]">Uso activo</dt>
+                      <dd className="shrink-0 whitespace-nowrap font-mono font-semibold tabular-nums text-[#0E1C16]">
+                        {formatKwh(summary.totalActiveKwh)}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 py-2.5">
+                      <dt className="text-[#3F5249]">Stand-by {period}</dt>
+                      <dd className="shrink-0 whitespace-nowrap font-mono font-bold tabular-nums text-[#9A5B04]">
+                        {formatEuro(summary.totalStandbyCost)} ·{" "}
+                        {formatKwh(summary.totalStandbyKwh)}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 py-2.5">
+                      <dt className="text-[#3F5249]">Aparatos guardados</dt>
+                      <dd className="shrink-0 whitespace-nowrap font-mono font-semibold tabular-nums text-[#0E1C16]">
+                        {homeState.appliances.length}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 py-2.5">
+                      <dt className="text-[#3F5249]">Media diaria</dt>
+                      <dd className="shrink-0 whitespace-nowrap font-mono font-medium tabular-nums text-[#3F5249]">
+                        {formatKwh(summary.dailyAvgKwh)} / día
+                      </dd>
+                    </div>
+                    {summary.isProjection && (
+                      <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                        <dt className="text-[#3F5249]">
+                          Acumulado ({summary.accumulatedDays} d)
+                        </dt>
+                        <dd className="shrink-0 whitespace-nowrap font-mono font-bold tabular-nums text-[#0B6E5B]">
+                          {formatEuro(summary.accumulatedCost)}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+
+                {/* Top 3 consumidores integrado directamente sin caja anidada ni pastilla decorativa */}
+                <div className="flex flex-col justify-between border-t border-dashed border-[#7DD3FC]/20 pt-5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                  <div>
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#B8CEE6]">
+                      Top 3 que más gastan
+                    </h3>
+
+                    {summary.topConsumers.length > 0 ? (
+                      <ul className="mt-4 divide-y divide-dotted divide-[#7DD3FC]/20">
+                        {summary.topConsumers.map((entry, idx) => (
+                          <li
+                            key={entry.appliance.id}
+                            className="space-y-1.5 py-3 first:pt-0 last:pb-0"
+                          >
+                            <div className="flex items-baseline justify-between gap-2 text-xs">
+                              <span
+                                className={`truncate ${
+                                  idx === 0
+                                    ? "text-sm font-bold text-[#F7F3E8]"
+                                    : "font-semibold text-[#E2EEF9]"
+                                }`}
+                              >
+                                <span className="mr-2 font-mono text-[#9AB5D4]">
+                                  {idx + 1}.
+                                </span>
+                                {entry.appliance.name}
+                                {entry.appliance.quantity > 1
+                                  ? ` ×${entry.appliance.quantity}`
+                                  : ""}
+                              </span>
+                              <span
+                                className={`shrink-0 whitespace-nowrap font-mono tabular-nums ${
+                                  idx === 0
+                                    ? "text-sm font-bold text-[#4ADE80]"
+                                    : "text-[#C5D8EC]"
+                                }`}
+                              >
+                                {formatEuro(entry.periodCost)} (
+                                {Math.round(entry.sharePercent)} %)
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#172B4A]">
+                              <motion.div
+                                initial={false}
+                                animate={{
+                                  width: `${Math.max(5, Math.round(entry.sharePercent))}%`,
+                                }}
+                                transition={{
+                                  duration: 0.32,
+                                  ease: EASE_OUT_QUINT,
+                                }}
+                                className={`h-full rounded-full ${
+                                  idx === 0 ? "bg-[#4ADE80]" : "bg-[#60A5FA]/70"
+                                }`}
+                              />
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="mt-4 space-y-3.5">
+                        <p className="text-xs leading-relaxed text-[#B8CEE6]">
+                          Añade tus primeros electrodomésticos desde el catálogo
+                          o crea uno personalizado para identificar cuáles pesan
+                          más en tu recibo.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => selectTab("aparatos")}
+                          className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0D7D67] px-4 text-xs font-semibold text-white hover:bg-[#0B6E5B]"
+                        >
+                          <span>Ir a Mis Aparatos</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5"
+                            strokeWidth={1.75}
+                          />
+                        </button>
+                      </div>
                     )}
                   </div>
-
-                  {summary.topConsumers.length > 0 ? (
-                    <ul className="mt-4 space-y-3">
-                      {summary.topConsumers.map((entry, idx) => (
-                        <li key={entry.appliance.id} className="space-y-1">
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate font-semibold text-[#F7F3E8]">
-                              <span className="mr-2 font-mono text-[#9AB5D4]">
-                                {idx + 1}.
-                              </span>
-                              {entry.appliance.name}
-                              {entry.appliance.quantity > 1
-                                ? ` ×${entry.appliance.quantity}`
-                                : ""}
-                            </span>
-                            <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#C5D8EC]">
-                              {formatEuro(entry.periodCost)} (
-                              {Math.round(entry.sharePercent)} %)
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#172B4A]">
-                            <motion.div
-                              initial={false}
-                              animate={{
-                                width: `${Math.max(5, Math.round(entry.sharePercent))}%`,
-                              }}
-                              transition={{
-                                duration: 0.32,
-                                ease: EASE_OUT_QUINT,
-                              }}
-                              className={`h-full rounded-full ${
-                                idx === 0 ? "bg-[#4ADE80]" : "bg-[#60A5FA]/70"
-                              }`}
-                            />
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="mt-4 space-y-3.5">
-                      <p className="text-xs leading-relaxed text-[#B8CEE6]">
-                        Añade tus primeros electrodomésticos desde el catálogo o
-                        crea uno personalizado para identificar cuáles pesan más
-                        en tu recibo.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => selectTab("aparatos")}
-                        className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#0D7D67] px-4 text-xs font-semibold text-white hover:bg-[#0B6E5B]"
-                      >
-                        <span>Ir a Mis Aparatos</span>
-                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
             </section>
@@ -805,7 +805,7 @@ export function MiHogarView() {
                   <button
                     type="button"
                     onClick={() => setCustomFormOpen((prev) => !prev)}
-                    className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B] sm:text-sm"
+                    className="press-tactile inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B] sm:text-sm"
                   >
                     <Plus
                       className={`h-4 w-4 transition-transform duration-200 ${
@@ -980,7 +980,7 @@ export function MiHogarView() {
                     </button>
                     <button
                       type="submit"
-                      className="press-tactile h-10 cursor-pointer rounded-full bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B] sm:text-sm"
+                      className="press-tactile h-10 cursor-pointer rounded-[10px] bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B] sm:text-sm"
                     >
                       Guardar aparato
                     </button>
@@ -1041,12 +1041,12 @@ export function MiHogarView() {
                                 {item.categoryLabel}
                               </span>
                               {item.isCustom && (
-                                <span className="rounded-full border border-[#7DD3FC]/20 bg-[#071324] px-2 py-0.5 text-[11px] font-medium text-[#C5D8EC]">
+                                <span className="rounded-[6px] border border-[#7DD3FC]/20 bg-[#071324] px-2 py-0.5 text-[11px] font-medium text-[#C5D8EC]">
                                   Personalizado
                                 </span>
                               )}
                               {(metrics?.sharePercent ?? 0) >= 30 && (
-                                <span className="rounded-full border border-[#FF6B5B]/35 bg-[#C93B2B]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
+                                <span className="rounded-[6px] border border-[#FF6B5B]/35 bg-[#C93B2B]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
                                   Alto consumo
                                 </span>
                               )}
@@ -1246,7 +1246,7 @@ export function MiHogarView() {
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                   <Link
                     href="/catalogo"
-                    className="press-tactile inline-flex h-11 items-center rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
+                    className="press-tactile inline-flex h-11 items-center rounded-[10px] bg-[#0D7D67] px-6 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
                   >
                     Explorar catálogo
                   </Link>
@@ -1467,7 +1467,7 @@ export function MiHogarView() {
                   <SparkTrigger className="w-full">
                     <button
                       type="submit"
-                      className="press-tactile h-11 w-full cursor-pointer rounded-full bg-[#0D7D67] px-4 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
+                      className="press-tactile h-11 w-full cursor-pointer rounded-[10px] bg-[#0D7D67] px-4 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
                     >
                       Guardar cambios
                     </button>
@@ -1482,7 +1482,7 @@ export function MiHogarView() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     role="status"
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#4ADE80]/30 bg-[#0D7D67]/25 px-3 py-1.5 text-xs font-semibold text-[#6EE7B7]"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] border border-[#4ADE80]/30 bg-[#0D7D67]/25 px-3 py-1.5 text-xs font-semibold text-[#6EE7B7]"
                   >
                     <Check className="h-3.5 w-3.5" strokeWidth={2} />
                     <span>Configuración guardada</span>
@@ -1555,7 +1555,7 @@ export function MiHogarView() {
                   <button
                     type="button"
                     onClick={exitGuestMode}
-                    className="press-tactile inline-flex h-11 cursor-pointer items-center rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
+                    className="press-tactile inline-flex h-11 cursor-pointer items-center rounded-[10px] bg-[#0D7D67] px-6 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
                   >
                     Crear cuenta o iniciar sesión
                   </button>
@@ -1646,7 +1646,7 @@ export function MiHogarView() {
                           <button
                             type="submit"
                             disabled={pwdSubmitting}
-                            className="press-tactile h-10 cursor-pointer rounded-full bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B] disabled:opacity-50"
+                            className="press-tactile h-10 cursor-pointer rounded-[10px] bg-[#0D7D67] px-5 text-xs font-semibold text-white hover:bg-[#0B6E5B] disabled:opacity-50"
                           >
                             {pwdSubmitting
                               ? "Actualizando…"
@@ -1770,7 +1770,7 @@ export function MiHogarView() {
                       <button
                         type="submit"
                         disabled={deleteSubmitting}
-                        className="press-tactile h-10 cursor-pointer rounded-full bg-[#C93B2B] px-5 text-xs font-semibold text-white hover:bg-[#A82E20] disabled:opacity-50"
+                        className="press-tactile h-10 cursor-pointer rounded-[10px] bg-[#C93B2B] px-5 text-xs font-semibold text-white hover:bg-[#A82E20] disabled:opacity-50"
                       >
                         {deleteSubmitting
                           ? "Eliminando cuenta…"

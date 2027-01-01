@@ -119,7 +119,7 @@ export function WhySection() {
           <SparkTrigger className="self-start lg:self-auto">
             <Link
               href="/primera-prueba"
-              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#FDE047] px-6 text-sm font-semibold text-[#071324] shadow-[0_4px_14px_-4px_rgba(253,224,71,0.45)] hover:bg-[#FEF08A]"
+              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#FDE047] px-6 text-sm font-semibold text-[#071324] shadow-[0_4px_14px_-4px_rgba(253,224,71,0.45)] hover:bg-[#FEF08A]"
             >
               <span>Probar el simulador</span>
               <ArrowRight

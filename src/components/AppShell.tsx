@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isPublicLegalRoute) {
     return (
       <MotionConfig reducedMotion="user">
-        <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F3EFE6]">
+        <div className="flex min-h-screen flex-col overflow-x-clip bg-[#071324] text-[#F7F3E8]">
           <main className="w-full flex-1">{children}</main>
           <Footer />
         </div>
@@ -60,15 +60,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.14, ease: EASE_EXIT } }}
             transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
-            className="flex min-h-screen flex-col items-center justify-center gap-3.5 bg-[#F3EFE6] px-4"
+            className="flex min-h-screen flex-col items-center justify-center gap-3.5 bg-[#071324] px-4 text-[#F7F3E8]"
           >
             <div className="flex items-center gap-2.5">
-              <BrandGlyph className="h-6 w-6" />
-              <BrandMark className="text-xl" />
+              <BrandGlyph variant="dark" className="h-6 w-6" />
+              <BrandMark variant="dark" className="text-xl" />
             </div>
-            <div className="h-1 w-28 overflow-hidden rounded-full bg-[#DDD6C7]">
+            <div className="h-1 w-28 overflow-hidden rounded-[4px] bg-[#142542]">
               <motion.div
-                className="h-full w-1/2 rounded-full bg-[#0B6E5B]"
+                className="h-full w-1/2 rounded-[4px] bg-[#4ADE80]"
                 animate={{ x: ["-100%", "220%"] }}
                 transition={{
                   repeat: Infinity,
@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 }}
               />
             </div>
-            <p className="font-mono text-xs text-[#5A6D64]">
+            <p className="font-mono text-xs text-[#B8CEE6]">
               Comprobando sesión…
             </p>
           </motion.div>
@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               transition: { duration: 0.18, ease: EASE_EXIT },
             }}
             transition={{ duration: 0.28, ease: EASE_OUT_QUINT }}
-            className="flex min-h-screen flex-col overflow-x-clip bg-[#F3EFE6]"
+            className="flex min-h-screen flex-col overflow-x-clip bg-[#071324]"
           >
             <SimulateTransitionProvider>
               <Header />

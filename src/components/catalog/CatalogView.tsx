@@ -195,7 +195,7 @@ export function CatalogView() {
           <SparkTrigger>
             <Link
               href="/primera-prueba"
-              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0D7D67] px-5 text-sm font-semibold text-white hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324]"
+              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#0D7D67] px-5 text-sm font-semibold text-white hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324]"
             >
               <span>Abrir simulador</span>
               <ArrowRight
@@ -260,7 +260,7 @@ export function CatalogView() {
             </div>
           </div>
 
-          {/* Categorías como chips (rounded-full) en rail horizontal fluido en móvil + layoutId */}
+          {/* Categorías con radio 10px en rail horizontal fluido en móvil + layoutId */}
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <LayoutGroup id="catalog-category-tabs">
               <div
@@ -277,7 +277,7 @@ export function CatalogView() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setSelectedCategory(category.id)}
-                      className={`relative min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] sm:min-h-[36px] sm:text-sm ${
+                      className={`relative min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-[10px] px-3.5 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] sm:min-h-[36px] sm:text-sm ${
                         isActive
                           ? "font-semibold text-[#0E1C16]"
                           : "border border-[#7DD3FC]/20 bg-[#0D1C33] font-medium text-[#C5D8EC] hover:border-[#7DD3FC]/40 hover:bg-[#13294B] hover:text-[#F7F3E8]"
@@ -287,7 +287,7 @@ export function CatalogView() {
                         <motion.span
                           layoutId="catalog-category-pill"
                           transition={SPRING_SNAPPY}
-                          style={{ borderRadius: 9999 }}
+                          style={{ borderRadius: 10 }}
                           className="absolute inset-0 bg-[#F7F3E8]"
                           aria-hidden="true"
                         />
@@ -348,7 +348,7 @@ export function CatalogView() {
                             outline="#071324"
                           />
                         </span>
-                        <span className="absolute bottom-2.5 right-2.5 rounded-full border border-[#7DD3FC]/28 bg-[#07142E]/90 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#F7F3E8] backdrop-blur-xs">
+                        <span className="absolute bottom-2.5 right-2.5 rounded-[8px] border border-[#7DD3FC]/28 bg-[#07142E]/90 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#F7F3E8] backdrop-blur-xs">
                           {formatWatts(item.avgWatts)}
                         </span>
                       </div>
@@ -359,7 +359,7 @@ export function CatalogView() {
                             {item.categoryLabel}
                           </span>
                           {isHighConsumption && (
-                            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#FF6B5B]/35 bg-[#C93B2B]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
+                            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[6px] border border-[#FF6B5B]/35 bg-[#C93B2B]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
                               Alto consumo
                             </span>
                           )}
@@ -510,7 +510,7 @@ export function CatalogView() {
                 setSelectedCategory("all");
                 setSortBy("default");
               }}
-              className="press-tactile mt-5 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
+              className="press-tactile mt-5 inline-flex h-11 cursor-pointer items-center rounded-[10px] bg-[#0D7D67] px-6 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
             >
               Mostrar todo el catálogo
             </button>

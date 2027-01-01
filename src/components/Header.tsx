@@ -96,7 +96,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={exitGuestMode}
-                className="press-tactile inline-flex h-9 cursor-pointer items-center whitespace-nowrap rounded-full bg-[#0B6E5B] px-4 text-sm font-semibold text-white hover:bg-[#085747] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3EFE6]"
+                className="press-tactile inline-flex h-9 cursor-pointer items-center whitespace-nowrap rounded-[10px] bg-[#0B6E5B] px-4 text-sm font-semibold text-white hover:bg-[#085747] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3EFE6]"
               >
                 Iniciar sesión
               </button>
@@ -203,7 +203,7 @@ export function Header() {
                     setMobileMenuOpen(false);
                     exitGuestMode();
                   }}
-                  className="press-tactile flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#0B6E5B] px-5 text-sm font-semibold text-white hover:bg-[#085747]"
+                  className="press-tactile flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[#0B6E5B] px-5 text-sm font-semibold text-white hover:bg-[#085747]"
                 >
                   Iniciar sesión o crear cuenta
                 </button>

@@ -316,7 +316,7 @@ export function BillsHistorySection({
               <button
                 type="submit"
                 disabled={saving}
-                className="press-tactile h-11 w-full cursor-pointer rounded-full bg-[#0D7D67] px-5 text-sm font-semibold text-white hover:bg-[#0B6E5B] disabled:bg-[#13243F] disabled:text-[#7D98B8]"
+                className="press-tactile h-11 w-full cursor-pointer rounded-[10px] bg-[#0D7D67] px-5 text-sm font-semibold text-white hover:bg-[#0B6E5B] disabled:bg-[#13243F] disabled:text-[#7D98B8]"
               >
                 {saving ? "Guardando…" : "Guardar mes"}
               </button>
@@ -352,7 +352,7 @@ export function BillsHistorySection({
                 transition: { duration: 0.14, ease: EASE_EXIT },
               }}
               transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#4ADE80]/30 bg-[#0D7D67]/25 px-3 py-1.5 text-xs font-semibold text-[#6EE7B7]"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] border border-[#4ADE80]/30 bg-[#0D7D67]/25 px-3 py-1.5 text-xs font-semibold text-[#6EE7B7]"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2} />
               <span>{feedback}</span>

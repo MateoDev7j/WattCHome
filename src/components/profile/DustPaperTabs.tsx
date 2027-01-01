@@ -52,14 +52,18 @@ function isInsideSteppedRect(
 function TabDustCanvas({
   mode,
   runKey,
+  onThreshold,
   onComplete,
 }: {
   mode: AnimMode;
   runKey: number;
+  onThreshold?: () => void;
   onComplete: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onThresholdRef = useRef(onThreshold);
   const onCompleteRef = useRef(onComplete);
+  onThresholdRef.current = onThreshold;
   onCompleteRef.current = onComplete;
 
   useEffect(() => {
@@ -82,6 +86,7 @@ function TabDustCanvas({
 
     const ctx = canvas.getContext("2d");
     if (!ctx) {
+      onThresholdRef.current?.();
       onCompleteRef.current();
       return;
     }
@@ -107,9 +112,10 @@ function TabDustCanvas({
         const sx = tx + Math.cos(angle) * spread;
         const sy = ty + Math.sin(angle) * spread - (Math.random() * 6 - 2);
 
+        // En entrada, el centro (bajo la etiqueta) cierra primero para respaldar el cambio de tinta
         const delay =
           mode === "enter"
-            ? (1 - distNorm) * 0.12 + Math.random() * 0.28
+            ? distNorm * 0.14 + Math.random() * 0.2
             : distNorm * 0.16 + Math.random() * 0.24;
 
         particles.push({
@@ -125,12 +131,19 @@ function TabDustCanvas({
     }
 
     const duration = mode === "enter" ? ENTER_DURATION_MS : EXIT_DURATION_MS;
+    const thresholdT = mode === "enter" ? 0.62 : 0.16;
     const startTime = performance.now();
+    let thresholdFired = false;
     let rafId = 0;
 
     const frame = (now: number) => {
       const elapsed = now - startTime;
       const rawT = Math.min(1, elapsed / duration);
+
+      if (!thresholdFired && rawT >= thresholdT) {
+        thresholdFired = true;
+        onThresholdRef.current?.();
+      }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
@@ -148,7 +161,7 @@ function TabDustCanvas({
           const eased = 1 - Math.pow(1 - localT, 4);
           const x = p.sx + (p.tx - p.sx) * eased;
           const y = p.sy + (p.ty - p.sy) * eased;
-          const alpha = Math.min(1, localT * 1.85);
+          const alpha = Math.min(1, localT * 2.2);
           const scale = 0.55 + 0.45 * eased;
           const drawSize = p.size * scale;
 
@@ -221,9 +234,17 @@ export function DustPaperTabs<T extends string>({
   const prefersReducedMotion = useReducedMotion();
   const [animState, setAnimState] = useState<{
     entering: T | null;
+    enteringPaperReady: boolean;
     exiting: T | null;
+    exitingPaperSolid: boolean;
     runKey: number;
-  }>({ entering: null, exiting: null, runKey: 0 });
+  }>({
+    entering: null,
+    enteringPaperReady: false,
+    exiting: null,
+    exitingPaperSolid: false,
+    runKey: 0,
+  });
 
   const prevTabRef = useRef<T>(activeTab);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -234,13 +255,21 @@ export function DustPaperTabs<T extends string>({
     prevTabRef.current = activeTab;
 
     if (prefersReducedMotion) {
-      setAnimState({ entering: null, exiting: null, runKey: 0 });
+      setAnimState({
+        entering: null,
+        enteringPaperReady: false,
+        exiting: null,
+        exitingPaperSolid: false,
+        runKey: 0,
+      });
       return;
     }
 
     setAnimState((cur) => ({
       entering: activeTab,
+      enteringPaperReady: false,
       exiting: prev,
+      exitingPaperSolid: true,
       runKey: cur.runKey + 1,
     }));
   }, [activeTab, prefersReducedMotion]);
@@ -280,6 +309,15 @@ export function DustPaperTabs<T extends string>({
         const isExiting = !prefersReducedMotion && animState.exiting === tab.id;
         const showSolidPaper = isActive && !isEntering;
 
+        // La tinta oscura + negrita solo aparece cuando el papel crema ya cubre la zona del texto
+        const hasCreamUnderLabel = prefersReducedMotion
+          ? isActive
+          : isEntering
+            ? animState.enteringPaperReady
+            : isExiting
+              ? animState.exitingPaperSolid
+              : isActive;
+
         return (
           <button
             key={tab.id}
@@ -292,10 +330,12 @@ export function DustPaperTabs<T extends string>({
             tabIndex={isActive ? 0 : -1}
             onClick={() => onSelect(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-[10px] px-1.5 text-xs transition-colors duration-200 focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4ADE80] sm:gap-1.5 sm:px-3 sm:text-sm ${
-              isActive
+            className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-[10px] px-1.5 text-xs transition-colors duration-150 focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4ADE80] sm:gap-1.5 sm:px-3 sm:text-sm ${
+              hasCreamUnderLabel
                 ? "font-bold text-[#0E1C16]"
-                : "bg-transparent font-medium text-[#C5D8EC] hover:text-[#F7F3E8]"
+                : isActive
+                  ? "bg-transparent font-medium text-[#F7F3E8]"
+                  : "bg-transparent font-medium text-[#C5D8EC] hover:text-[#F7F3E8]"
             }`}
           >
             {/* Hoja sólida de papel crema pixelada una vez reconstruida (o instantánea en reduced-motion) */}
@@ -312,9 +352,18 @@ export function DustPaperTabs<T extends string>({
                 key={`enter-${tab.id}-${animState.runKey}`}
                 mode="enter"
                 runKey={animState.runKey}
+                onThreshold={() =>
+                  setAnimState((cur) =>
+                    cur.entering === tab.id
+                      ? { ...cur, enteringPaperReady: true }
+                      : cur
+                  )
+                }
                 onComplete={() =>
                   setAnimState((cur) =>
-                    cur.entering === tab.id ? { ...cur, entering: null } : cur
+                    cur.entering === tab.id
+                      ? { ...cur, entering: null, enteringPaperReady: false }
+                      : cur
                   )
                 }
               />
@@ -325,9 +374,18 @@ export function DustPaperTabs<T extends string>({
                 key={`exit-${tab.id}-${animState.runKey}`}
                 mode="exit"
                 runKey={animState.runKey}
+                onThreshold={() =>
+                  setAnimState((cur) =>
+                    cur.exiting === tab.id
+                      ? { ...cur, exitingPaperSolid: false }
+                      : cur
+                  )
+                }
                 onComplete={() =>
                   setAnimState((cur) =>
-                    cur.exiting === tab.id ? { ...cur, exiting: null } : cur
+                    cur.exiting === tab.id
+                      ? { ...cur, exiting: null, exitingPaperSolid: false }
+                      : cur
                   )
                 }
               />
@@ -342,7 +400,11 @@ export function DustPaperTabs<T extends string>({
             {tab.badgeCount !== null && tab.badgeCount !== undefined && (
               <span
                 className={`relative z-10 shrink-0 font-mono text-[11px] tabular-nums ${
-                  isActive ? "font-semibold text-[#465950]" : "text-[#8CA8C8]"
+                  hasCreamUnderLabel
+                    ? "font-semibold text-[#465950]"
+                    : isActive
+                      ? "text-[#BAE6FD]"
+                      : "text-[#8CA8C8]"
                 }`}
               >
                 {tab.badgeCount}

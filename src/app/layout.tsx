@@ -39,7 +39,7 @@ export default function RootLayout({
           href="/images/textures/lightning-pixel.png"
         />
       </head>
-      <body className="min-h-screen bg-[#F3EFE6] text-[#0E1C16] antialiased selection:bg-[#0B6E5B]/18 selection:text-[#0E1C16]">
+      <body className="min-h-screen bg-[#071324] text-[#F7F3E8] antialiased selection:bg-[#0D7D67]/30 selection:text-[#F7F3E8]">
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>
