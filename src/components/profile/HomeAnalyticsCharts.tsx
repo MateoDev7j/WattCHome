@@ -234,18 +234,22 @@ export function HomeAnalyticsCharts({
     <section
       id="graficas"
       aria-labelledby="analytics-heading"
-      className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-6 shadow-[var(--shadow-card)] sm:p-8"
+      className="rounded-[14px] border border-[#7DD3FC]/18 bg-[#0B192E] p-6 text-[#F7F3E8] shadow-[0_10px_24px_-12px_rgba(2,8,22,0.75)] sm:p-8"
     >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2
             id="analytics-heading"
-            className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#0E1C16]"
+            className="font-display inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#F7F3E8]"
           >
-            <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+            <PixelBoltGlyph
+              className="h-4 w-3.5 shrink-0"
+              fill="#F6D54A"
+              outline="#050E1C"
+            />
             <span>Proyección a 30 días y reparto por categorías</span>
           </h2>
-          <p className="mt-1 text-sm text-[#3F5249]">
+          <p className="mt-1 text-sm text-[#B8CEE6]">
             Evolución acumulada frente a la estimación mensual (30 días) y peso
             de cada bloque.
           </p>
@@ -253,41 +257,45 @@ export function HomeAnalyticsCharts({
       </div>
 
       {!hasDevices ? (
-        <div className="mt-6 flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#F3EFE6]/85 p-8 text-center">
-          <PixelBoltGlyph className="mb-2 h-6 w-5" />
-          <p className="font-display text-sm font-semibold text-[#0E1C16]">
+        <div className="mt-6 flex flex-col items-center rounded-[14px] border border-[#7DD3FC]/16 bg-[#071324] p-8 text-center">
+          <PixelBoltGlyph
+            className="mb-2 h-6 w-5"
+            fill="#F6D54A"
+            outline="#050E1C"
+          />
+          <p className="font-display text-sm font-semibold text-[#F7F3E8]">
             Añade electrodomésticos para activar las gráficas de consumo
           </p>
-          <p className="mt-1 text-xs text-[#5A6D64]">
+          <p className="mt-1 text-xs text-[#9AB5D4]">
             En cuanto guardes al menos un aparato verás la curva mensual y el
             reparto por categorías.
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#12201A]/12 pt-6 lg:grid-cols-12 lg:divide-x lg:divide-[#12201A]/12">
+        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-[#7DD3FC]/16 pt-6 lg:grid-cols-12 lg:divide-x lg:divide-[#7DD3FC]/16">
           {/* Gráfica principal (2/3): Curva de proyección mensual */}
           <div className="lg:col-span-8 lg:pr-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-display text-sm font-semibold text-[#0E1C16]">
+                <h3 className="font-display text-sm font-semibold text-[#F7F3E8]">
                   Curva de gasto acumulado
                 </h3>
-                <p className="mt-0.5 text-xs text-[#5A6D64]">
+                <p className="mt-0.5 text-xs text-[#9AB5D4]">
                   Día {chartData.accumulatedDay} registrado frente a cierre a 30
                   días
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs text-[#3F5249]">
+              <div className="flex items-center gap-4 text-xs text-[#C5D8EC]">
                 <span className="flex items-center gap-1.5">
                   <span
-                    className="h-0.5 w-3.5 bg-[#0B6E5B]"
+                    className="h-0.5 w-3.5 bg-[#4ADE80]"
                     aria-hidden="true"
                   />
                   Acumulado
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span
-                    className="h-0 w-3.5 border-t-2 border-dashed border-[#C87A08]"
+                    className="h-0 w-3.5 border-t-2 border-dashed border-[#F6D54A]"
                     aria-hidden="true"
                   />
                   Proyección
@@ -310,12 +318,12 @@ export function HomeAnalyticsCharts({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#0B6E5B" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#0B6E5B" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#4ADE80" stopOpacity="0.24" />
+                    <stop offset="100%" stopColor="#4ADE80" stopOpacity="0" />
                   </linearGradient>
                   <linearGradient id="wattProjGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#C87A08" stopOpacity="0.14" />
-                    <stop offset="100%" stopColor="#C87A08" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#F6D54A" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#F6D54A" stopOpacity="0" />
                   </linearGradient>
                 </defs>
 
@@ -329,8 +337,8 @@ export function HomeAnalyticsCharts({
                         y1={y}
                         x2={chartData.w - 16}
                         y2={y}
-                        stroke="#0E1C16"
-                        strokeOpacity="0.09"
+                        stroke="#7DD3FC"
+                        strokeOpacity="0.14"
                         strokeDasharray="3 3"
                       />
                       <text
@@ -338,7 +346,7 @@ export function HomeAnalyticsCharts({
                         y={y + 4}
                         textAnchor="end"
                         style={{ fontFamily: "var(--font-mono)" }}
-                        className="fill-[#5A6D64] text-[11px]"
+                        className="fill-[#9AB5D4] text-[11px]"
                       >
                         {formatDecimalEs(val, 0)} €
                       </text>
@@ -355,7 +363,7 @@ export function HomeAnalyticsCharts({
                   <motion.path
                     d={chartData.projectedLine}
                     fill="none"
-                    stroke="#C87A08"
+                    stroke="#F6D54A"
                     strokeWidth="2.2"
                     strokeDasharray="5 5"
                     strokeLinecap="round"
@@ -369,7 +377,7 @@ export function HomeAnalyticsCharts({
                   <motion.path
                     d={chartData.actualLine}
                     fill="none"
-                    stroke="#0B6E5B"
+                    stroke="#4ADE80"
                     strokeWidth="2.6"
                     strokeLinecap="round"
                     initial={prefersReducedMotion ? false : { pathLength: 0 }}
@@ -383,16 +391,16 @@ export function HomeAnalyticsCharts({
                   y1={chartData.padT}
                   x2={chartData.todayPoint.x}
                   y2={chartData.padT + chartData.innerH}
-                  stroke="#0B6E5B"
-                  strokeOpacity="0.3"
+                  stroke="#4ADE80"
+                  strokeOpacity="0.35"
                   strokeDasharray="2 2"
                 />
                 <circle
                   cx={chartData.todayPoint.x}
                   cy={chartData.todayPoint.y}
                   r="4"
-                  fill="#0B6E5B"
-                  stroke="#FFFDF8"
+                  fill="#4ADE80"
+                  stroke="#0B192E"
                   strokeWidth="2"
                 />
 
@@ -400,8 +408,8 @@ export function HomeAnalyticsCharts({
                   cx={chartData.endPoint.x}
                   cy={chartData.endPoint.y}
                   r="4.5"
-                  fill="#C87A08"
-                  stroke="#FFFDF8"
+                  fill="#F6D54A"
+                  stroke="#0B192E"
                   strokeWidth="2"
                 />
 
@@ -410,8 +418,8 @@ export function HomeAnalyticsCharts({
                   cy={chartData.inspectedPoint.y}
                   r="7.5"
                   fill="none"
-                  stroke="#0B6E5B"
-                  strokeOpacity="0.4"
+                  stroke="#4ADE80"
+                  strokeOpacity="0.55"
                   strokeWidth="1.6"
                 />
 
@@ -422,7 +430,7 @@ export function HomeAnalyticsCharts({
                     y={chartData.h - 6}
                     textAnchor="middle"
                     style={{ fontFamily: "var(--font-mono)" }}
-                    className="fill-[#5A6D64] text-[11px]"
+                    className="fill-[#9AB5D4] text-[11px]"
                   >
                     Día {day}
                   </text>
@@ -430,20 +438,20 @@ export function HomeAnalyticsCharts({
               </svg>
             </div>
 
-            {/* Inspector interactivo por día con slider personalizado */}
-            <div className="mt-4 flex flex-col gap-3 rounded-[10px] border border-[#12201A]/14 bg-[#F3EFE6] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            {/* Inspector interactivo por día con slider de alto contraste */}
+            <div className="mt-4 flex flex-col gap-3 rounded-[10px] border border-[#7DD3FC]/18 bg-[#071324] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
-                <span className="font-semibold text-[#0E1C16]">
+                <span className="font-semibold text-[#F7F3E8]">
                   Día {chartData.inspectedPoint.day}
                 </span>
-                <span className="text-[#0E1C16]/25">|</span>
-                <span className="font-semibold text-[#0B6E5B]">
+                <span className="text-[#7DD3FC]/30">|</span>
+                <span className="font-semibold text-[#4ADE80]">
                   <AnimatedNumber
                     value={chartData.inspectedPoint.cost}
                     formatter={formatEuro}
                   />
                 </span>
-                <span className="text-[#5A6D64]">
+                <span className="text-[#9AB5D4]">
                   ({formatKwh(chartData.inspectedPoint.kwh)})
                 </span>
               </div>
@@ -454,7 +462,7 @@ export function HomeAnalyticsCharts({
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(Number(e.target.value))}
                 aria-label="Inspeccionar día de la proyección mensual"
-                className="watt-range w-full sm:w-44"
+                className="watt-range-dark w-full sm:w-44"
               />
             </div>
           </div>
@@ -463,14 +471,14 @@ export function HomeAnalyticsCharts({
           <div className="flex flex-col justify-between lg:col-span-4 lg:pl-6">
             <div>
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-display text-sm font-semibold text-[#0E1C16]">
+                <h3 className="font-display text-sm font-semibold text-[#F7F3E8]">
                   Reparto por categoría
                 </h3>
-                <span className="font-mono text-xs font-semibold tabular-nums text-[#0E1C16]">
+                <span className="font-mono text-xs font-semibold tabular-nums text-[#F6D54A]">
                   {formatEuro(periodSummary.totalCost)}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-[#5A6D64]">
+              <p className="mt-0.5 text-xs text-[#9AB5D4]">
                 Periodo {periodSummary.period}
               </p>
 
@@ -478,25 +486,25 @@ export function HomeAnalyticsCharts({
                 {slices.map((slice) => {
                   const barColor =
                     slice.id === "standby"
-                      ? "bg-[#C87A08]"
+                      ? "bg-[#F6D54A]"
                       : slice.id === topSliceId
-                        ? "bg-[#0B6E5B]"
-                        : "bg-[#8EA69B]";
+                        ? "bg-[#4ADE80]"
+                        : "bg-[#60A5FA]/70";
 
                   return (
                     <li key={slice.id} className="space-y-1.5">
                       <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#0E1C16]">
+                        <span className="font-semibold text-[#F7F3E8]">
                           {slice.label}
                         </span>
-                        <span className="whitespace-nowrap font-mono tabular-nums text-[#3F5249]">
+                        <span className="whitespace-nowrap font-mono tabular-nums text-[#C5D8EC]">
                           {formatEuro(slice.cost)}{" "}
-                          <span className="text-[#5A6D64]">
+                          <span className="text-[#9AB5D4]">
                             ({slice.displayPercent} %)
                           </span>
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE4D7]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#172B4A]">
                         <motion.div
                           initial={false}
                           animate={{
@@ -516,7 +524,7 @@ export function HomeAnalyticsCharts({
               </ul>
             </div>
 
-            <div className="mt-6 border-t border-[#12201A]/12 pt-3.5 font-mono text-xs tabular-nums text-[#5A6D64]">
+            <div className="mt-6 border-t border-[#7DD3FC]/16 pt-3.5 font-mono text-xs tabular-nums text-[#9AB5D4]">
               Total periodo: {formatKwh(periodSummary.totalKwh)}
             </div>
           </div>

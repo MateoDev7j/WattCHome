@@ -176,15 +176,16 @@ export function CatalogView() {
   ];
 
   return (
-    <div className="bg-[#F3EFE6]">
-      {/* Banda azul marino de cabecera difuminada en dither hacia #F3EFE6 */}
+    <div className="min-h-screen bg-[#071324] text-[#F7F3E8]">
+      {/* Banda de cabecera azul marino con difuminado/dither estilo Inicio */}
       <InteriorHeaderBand
+        surface="navy"
         eyebrow={`${APPLIANCES.length} aparatos · mes de 30 días`}
         title="Catálogo de electrodomésticos"
         subtitle={
           <p>
             Calculado como potencia × uso medio diario × 30 días a{" "}
-            <span className="font-mono font-semibold tabular-nums text-[#FDE047]">
+            <span className="font-mono font-semibold tabular-nums text-[#F6D54A]">
               {formatPricePerKwh(currentPricePerKwh)}
             </span>
             . Simula cualquier aparato o añádelo a Mi Hogar.
@@ -194,7 +195,7 @@ export function CatalogView() {
           <SparkTrigger>
             <Link
               href="/primera-prueba"
-              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0D7D67] px-5 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
+              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0D7D67] px-5 text-sm font-semibold text-white hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324]"
             >
               <span>Abrir simulador</span>
               <ArrowRight
@@ -208,15 +209,15 @@ export function CatalogView() {
       />
 
       <div className="mx-auto max-w-6xl space-y-7 px-4 pb-20 pt-4 sm:px-6 lg:px-8">
-        {/* Buscador, ordenación y chips de categorías sobre crema cálido */}
-        <section className="border-b border-[#12201A]/14 pb-6">
+        {/* Buscador, ordenación y chips de categorías sobre azul marino */}
+        <section className="border-b border-[#7DD3FC]/16 pb-6">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-8">
               <label htmlFor="catalog-search" className="sr-only">
                 Buscar electrodoméstico
               </label>
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5A6D64]"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8CA8C8]"
                 strokeWidth={1.7}
                 aria-hidden="true"
               />
@@ -226,14 +227,14 @@ export function CatalogView() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar aparato, categoría o consejo (ej. horno, ECO)"
-                className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#FFFDF8] pl-10 pr-10 text-sm text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:ring-2 focus:ring-[#0B6E5B]/18"
+                className="h-11 w-full rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] pl-10 pr-10 text-sm text-[#F7F3E8] placeholder:text-[#8CA8C8] outline-none transition-colors duration-150 focus:border-[#4ADE80] focus:bg-[#0D1E38] focus:ring-2 focus:ring-[#4ADE80]/22"
               />
               {query.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Limpiar búsqueda"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#5A6D64] hover:bg-[#EAE4D7] hover:text-[#0E1C16]"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#9AB5D4] hover:bg-[#13294B] hover:text-[#F7F3E8]"
                 >
                   <X className="h-4 w-4" strokeWidth={1.75} />
                 </button>
@@ -247,6 +248,7 @@ export function CatalogView() {
               <CustomSelect
                 id="catalog-sort"
                 ariaLabel="Ordenar electrodomésticos"
+                tone="dark"
                 value={sortBy}
                 onChange={(next) => setSortBy(next)}
                 options={[
@@ -275,10 +277,10 @@ export function CatalogView() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setSelectedCategory(category.id)}
-                      className={`relative min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs transition-colors duration-150 sm:min-h-[36px] sm:text-sm ${
+                      className={`relative min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] sm:min-h-[36px] sm:text-sm ${
                         isActive
-                          ? "font-semibold text-[#FFFDF8]"
-                          : "border border-[#12201A]/16 bg-[#FFFDF8] font-medium text-[#3F5249] hover:border-[#12201A]/28 hover:bg-[#EAE4D7]/70 hover:text-[#0E1C16]"
+                          ? "font-semibold text-[#0E1C16]"
+                          : "border border-[#7DD3FC]/20 bg-[#0D1C33] font-medium text-[#C5D8EC] hover:border-[#7DD3FC]/40 hover:bg-[#13294B] hover:text-[#F7F3E8]"
                       }`}
                     >
                       {isActive && (
@@ -286,7 +288,7 @@ export function CatalogView() {
                           layoutId="catalog-category-pill"
                           transition={SPRING_SNAPPY}
                           style={{ borderRadius: 9999 }}
-                          className="absolute inset-0 bg-[#07142E]"
+                          className="absolute inset-0 bg-[#F7F3E8]"
                           aria-hidden="true"
                         />
                       )}
@@ -297,13 +299,13 @@ export function CatalogView() {
               </div>
             </LayoutGroup>
 
-            <p className="shrink-0 font-mono text-xs tabular-nums text-[#5A6D64]">
+            <p className="shrink-0 font-mono text-xs tabular-nums text-[#9AB5D4]">
               {catalogEntries.length} de {APPLIANCES.length} aparatos
             </p>
           </div>
         </section>
 
-        {/* Rejilla de tarjetas (14px, borde 1px visible, superficie #FFFDF8) */}
+        {/* Rejilla de tarjetas (14px, azul más claro #0D1C33, borde visible) */}
         {catalogEntries.length > 0 ? (
           <section
             aria-label="Listado de electrodomésticos"
@@ -320,13 +322,13 @@ export function CatalogView() {
                   <article
                     key={item.id}
                     data-catalog-card={item.id}
-                    className="group flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-[#0B6E5B]/50"
+                    className="group flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#7DD3FC]/18 bg-[#0D1C33] shadow-[0_8px_22px_-12px_rgba(2,8,22,0.75)] transition-colors duration-150 hover:border-[#4ADE80]/45"
                   >
                     <div>
                       {/* Cabecera multimedia con sello de rayo en hover y chip de vatios */}
                       <div
                         data-appliance-photo={item.id}
-                        className="relative border-b border-[#12201A]/12"
+                        className="relative border-b border-[#7DD3FC]/14"
                       >
                         <AppliancePhoto
                           id={item.id}
@@ -340,46 +342,50 @@ export function CatalogView() {
                           aria-hidden="true"
                           className="pointer-events-none absolute left-2.5 top-2.5 flex h-7 w-7 scale-90 items-center justify-center rounded-[8px] border border-[#7DD3FC]/30 bg-[#07142E]/90 opacity-0 transition-[opacity,transform] duration-200 ease-[var(--ease-out-quint)] group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none"
                         >
-                          <PixelBoltGlyph className="h-3.5 w-3" />
+                          <PixelBoltGlyph
+                            className="h-3.5 w-3"
+                            fill="#F6D54A"
+                            outline="#071324"
+                          />
                         </span>
-                        <span className="absolute bottom-2.5 right-2.5 rounded-full border border-[#7DD3FC]/25 bg-[#07142E]/88 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#FFFDF8] backdrop-blur-xs">
+                        <span className="absolute bottom-2.5 right-2.5 rounded-full border border-[#7DD3FC]/28 bg-[#07142E]/90 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#F7F3E8] backdrop-blur-xs">
                           {formatWatts(item.avgWatts)}
                         </span>
                       </div>
 
                       <div className="p-4 pb-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-medium text-[#5A6D64]">
+                          <span className="truncate text-xs font-medium text-[#9AB5D4]">
                             {item.categoryLabel}
                           </span>
                           {isHighConsumption && (
-                            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#C93B2B]/25 bg-[#C93B2B]/10 px-2 py-0.5 text-[11px] font-semibold text-[#C93B2B]">
+                            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#FF6B5B]/35 bg-[#C93B2B]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
                               Alto consumo
                             </span>
                           )}
                         </div>
 
                         {matchReason && (
-                          <p className="mt-1 text-xs font-medium text-[#9A5B04]">
+                          <p className="mt-1 text-xs font-medium text-[#F6D54A]">
                             {matchReason}
                           </p>
                         )}
 
-                        <h2 className="font-display mt-1 text-[17px] font-semibold leading-snug text-[#0E1C16]">
+                        <h2 className="font-display mt-1 text-[17px] font-semibold leading-snug text-[#F7F3E8]">
                           {item.name}
                         </h2>
 
                         {/* Lectura de coste mensual directa (30 días) */}
-                        <div className="mt-3 border-y border-[#12201A]/12 py-2.5">
+                        <div className="mt-3 border-y border-[#7DD3FC]/14 py-2.5">
                           <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-[11px] font-medium text-[#5A6D64]">
+                            <span className="text-[11px] font-medium text-[#9AB5D4]">
                               30 días
                             </span>
-                            <span className="whitespace-nowrap font-mono text-[15px] font-semibold tabular-nums text-[#0B6E5B]">
+                            <span className="whitespace-nowrap font-mono text-[15px] font-semibold tabular-nums text-[#4ADE80]">
                               ≈ {formatMonthlyCost(monthlyCost)}
                             </span>
                           </div>
-                          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 font-mono text-[11px] tabular-nums text-[#5A6D64]">
+                          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 font-mono text-[11px] tabular-nums text-[#9AB5D4]">
                             <span className="whitespace-nowrap">
                               {formatDecimalEs(
                                 item.recommendedDailyHours,
@@ -400,7 +406,7 @@ export function CatalogView() {
                             type="button"
                             onClick={() => toggleTip(item.id)}
                             aria-expanded={isTipExpanded}
-                            className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-between gap-2 text-left text-xs font-semibold text-[#0B6E5B] transition-colors duration-150 hover:text-[#085747]"
+                            className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-between gap-2 text-left text-xs font-semibold text-[#6EE7B7] transition-colors duration-150 hover:text-[#A7F3D0]"
                           >
                             <span>
                               {isTipExpanded
@@ -417,7 +423,7 @@ export function CatalogView() {
                           </button>
 
                           <AnimatedHeight isOpen={isTipExpanded}>
-                            <p className="pt-1.5 text-xs leading-relaxed text-[#3F5249]">
+                            <p className="pt-1.5 text-xs leading-relaxed text-[#C5D8EC]">
                               {item.savingTip}
                             </p>
                           </AnimatedHeight>
@@ -426,7 +432,7 @@ export function CatalogView() {
                     </div>
 
                     {/* Acciones simétricas */}
-                    <div className="grid grid-cols-2 gap-2 border-t border-[#12201A]/12 bg-[#F3EFE6]/70 p-3">
+                    <div className="grid grid-cols-2 gap-2 border-t border-[#7DD3FC]/14 bg-[#09162A] p-3">
                       <button
                         type="button"
                         onClick={() => handleSaveToHome(item)}
@@ -434,8 +440,8 @@ export function CatalogView() {
                           isJustAdded
                             ? "bg-[#117A4B] text-white"
                             : isSaved
-                              ? "border border-[#12201A]/18 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8]"
-                              : "bg-[#07142E] text-white hover:bg-[#0D2147]"
+                              ? "border border-[#7DD3FC]/25 bg-[#122645] text-[#F7F3E8] hover:bg-[#19325A]"
+                              : "bg-[#0D7D67] text-white hover:bg-[#0B6E5B]"
                         }`}
                       >
                         {isJustAdded ? (
@@ -469,11 +475,11 @@ export function CatalogView() {
                             ) ?? cardEl;
                           triggerSimulateTransition(item.id, photoEl);
                         }}
-                        className="press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#12201A]/20 bg-[#FFFDF8] px-2.5 text-xs font-semibold text-[#0B6E5B] hover:border-[#0B6E5B]/55 hover:bg-[#0B6E5B]/6 sm:min-h-[38px]"
+                        className="press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#7DD3FC]/24 bg-[#0D1C33] px-2.5 text-xs font-semibold text-[#F7F3E8] hover:border-[#4ADE80]/55 hover:bg-[#13294B] sm:min-h-[38px]"
                       >
                         <span>Simular</span>
                         <ArrowRight
-                          className="h-3.5 w-3.5"
+                          className="h-3.5 w-3.5 text-[#4ADE80]"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -485,12 +491,16 @@ export function CatalogView() {
             )}
           </section>
         ) : (
-          <section className="flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-10 text-center shadow-[var(--shadow-card)]">
-            <PixelBoltGlyph className="mb-3 h-6 w-5" />
-            <p className="font-display text-base font-semibold text-[#0E1C16]">
+          <section className="flex flex-col items-center rounded-[14px] border border-[#7DD3FC]/18 bg-[#0D1C33] p-10 text-center">
+            <PixelBoltGlyph
+              className="mb-3 h-6 w-5"
+              fill="#F6D54A"
+              outline="#071324"
+            />
+            <p className="font-display text-base font-semibold text-[#F7F3E8]">
               No hay electrodomésticos que coincidan con “{query}”
             </p>
-            <p className="mt-1.5 text-sm text-[#3F5249]">
+            <p className="mt-1.5 text-sm text-[#B8CEE6]">
               Prueba con otro término o restablece los filtros
             </p>
             <button
@@ -500,7 +510,7 @@ export function CatalogView() {
                 setSelectedCategory("all");
                 setSortBy("default");
               }}
-              className="press-tactile mt-5 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#07142E] px-6 text-sm font-semibold text-white hover:bg-[#0D2147]"
+              className="press-tactile mt-5 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#0D7D67] px-6 text-sm font-semibold text-white hover:bg-[#0B6E5B]"
             >
               Mostrar todo el catálogo
             </button>

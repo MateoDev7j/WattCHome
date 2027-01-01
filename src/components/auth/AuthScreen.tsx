@@ -287,24 +287,23 @@ export function AuthScreen() {
             </div>
           </div>
 
-          {/* Recibo arrancado de lectura de contador: papel crema #FFFDF8, -1°, borde punteado y sello ⚡ */}
-          <div className="relative -rotate-1 overflow-hidden rounded-t-[14px] border border-b-0 border-[#12201A]/20 bg-[#FFFDF8] text-[#0E1C16] shadow-[0_14px_28px_-14px_rgba(3,15,44,0.58)]">
-            <div className="p-5">
-            {/* Sello de rayo pixel amarillo en esquina superior derecha */}
+          {/* Factura de ejemplo en papel rasgado (Imagen 2 con técnica de 9 cortes) */}
+          <div className="login-receipt-paper relative -rotate-1 text-[#0E1C16]">
+            {/* Sello de rayo amarillo sobre fondo negro en esquina superior derecha */}
             <div
               aria-hidden="true"
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#07142E]/20 bg-[#07142E]"
+              className="absolute right-0 top-0 flex h-8 w-8 items-center justify-center border-2 border-[#141824] bg-[#0A0E17] shadow-[2px_2px_0_#F6D54A]"
             >
               <PixelBoltGlyph className="h-4 w-3.5" />
             </div>
 
-            {/* Nivel 1: Título humano y específico */}
-            <p className="font-display pr-12 text-base font-bold tracking-[-0.02em] text-[#0E1C16]">
+            {/* Nivel 1: Título humano en negrita */}
+            <p className="font-display pr-11 text-base font-bold tracking-[-0.02em] text-[#0E1C16]">
               El horno de casa
             </p>
 
-            {/* Nivel 2: Único número protagonista */}
-            <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2 text-lg font-semibold leading-snug text-[#0E1C16] sm:text-xl">
+            {/* Nivel 2: Número protagonista */}
+            <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-lg font-semibold leading-snug text-[#0E1C16] sm:text-xl">
               <span>media hora al día →</span>
               <span className="font-mono text-2xl font-bold tracking-[-0.03em] tabular-nums text-[#0B6E5B] sm:text-[26px]">
                 <AnimatedNumber
@@ -314,8 +313,8 @@ export function AuthScreen() {
               </span>
             </p>
 
-            {/* Nivel 3: Nota al pie en mono pequeño + interruptor discreto punta/valle */}
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#12201A]/12 pt-2.5">
+            {/* Línea punteada de perforación + pie en monoespaciada + interruptor punta/valle */}
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#2F3E56]/70 pt-3">
               <p className="font-mono text-[11px] leading-relaxed tabular-nums text-[#465950]">
                 {formatWatts(LOGIN_SAMPLE_APPLIANCE.avgWatts)} ·{" "}
                 {Math.round(LOGIN_SAMPLE_MONTHLY_KWH)} kWh/mes · a{" "}
@@ -364,11 +363,6 @@ export function AuthScreen() {
                 </span>
               </button>
             </div>
-            </div>
-            <div
-              aria-hidden="true"
-              className="h-0 w-full border-b-2 border-dashed border-[#12201A]/40"
-            />
           </div>
         </section>
 

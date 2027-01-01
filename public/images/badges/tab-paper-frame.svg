@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 12 12" shape-rendering="crispEdges">
+  <!-- Papel crema #F7F3E8 con esquinas escalonadas pixel y borde sutil cálido -->
+  <rect x="2" y="0" width="8" height="12" fill="#E8DFCD"/>
+  <rect x="1" y="1" width="10" height="10" fill="#E8DFCD"/>
+  <rect x="0" y="2" width="12" height="8" fill="#E8DFCD"/>
+  <rect x="2" y="1" width="8" height="10" fill="#F7F3E8"/>
+  <rect x="1" y="2" width="10" height="8" fill="#F7F3E8"/>
+</svg>

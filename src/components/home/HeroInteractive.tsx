@@ -11,6 +11,8 @@ import {
   AnimatedNumber,
   TactileSwitch,
 } from "@/components/motion/MotionPrimitives";
+import { useAuth } from "@/context/AuthContext";
+import { DEFAULT_PRICE_PER_KWH, formatPricePerKwh } from "@/lib/calculator";
 import { EASE_EXIT, EASE_OUT_QUINT } from "@/lib/motion";
 
 interface HeroInteractiveProps {
@@ -62,7 +64,13 @@ function formatKwhNum(value: number) {
 }
 
 export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
+  const { homeState } = useAuth();
   const [cutStandby, setCutStandby] = useState(false);
+
+  const currentTariff =
+    homeState.profile.pricePerKwh > 0
+      ? homeState.profile.pricePerKwh
+      : DEFAULT_PRICE_PER_KWH;
 
   const activeCost = SAMPLE_ITEMS.reduce((sum, i) => sum + i.monthlyCost, 0);
   const activeKwh = SAMPLE_ITEMS.reduce((sum, i) => sum + i.monthlyKwh, 0);
@@ -88,10 +96,19 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
         {/* Hero asimétrico: propuesta a la izquierda + contador eléctrico dither/pixel a la derecha */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7DD3FC]/25 bg-[#0C203B]/90 px-3.5 py-1 font-mono text-[11px] font-medium text-[#CFE6FF]">
-              <PixelBoltGlyph className="h-3.5 w-3 shrink-0" />
-              <span>Tarifa base 0,15 €/kWh · España</span>
-            </span>
+            <div className="badge-pixel badge-inicio">
+              <PixelBoltGlyph
+                className="h-3.5 w-3 shrink-0"
+                fill="#F6D54A"
+                outline="#141824"
+              />
+              <span>Tarifa base</span>
+              <strong className="badge-cifra">
+                {formatPricePerKwh(currentTariff)}
+              </strong>
+              <span aria-hidden="true">·</span>
+              <span>España</span>
+            </div>
 
             <h1 className="font-display mt-5 text-balance text-[34px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#FFFDF8] sm:text-[48px]">
               Entiende lo que gasta tu hogar, aparato a aparato

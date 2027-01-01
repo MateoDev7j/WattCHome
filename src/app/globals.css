@@ -84,6 +84,176 @@ body {
   image-rendering: pixelated;
 }
 
+/* Viñetas de tarifa pixel con marco SVG de 9 cortes (border-image) y sombra dura externa */
+.badge-pixel {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.4rem;
+  padding: 0 0.45rem;
+  font-family: ui-monospace, 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  background-color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 9px;
+  border-image-slice: 9 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+.badge-cifra {
+  font-weight: 700;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-inicio {
+  color: #14213D;
+  border-image-source: url("/images/badges/badge-inicio-frame.svg");
+  transform: rotate(-1deg);
+  filter: drop-shadow(3px 3px 0 #F6D54A);
+}
+
+.badge-simulador {
+  color: #F7F3E8;
+  border-image-source: url("/images/badges/badge-simulador-frame.svg");
+  cursor: pointer;
+  filter: drop-shadow(3px 3px 0 #0A0E17);
+  transition: transform 80ms steps(2), filter 80ms steps(2);
+}
+
+.badge-simulador .badge-cta {
+  color: #4ADE80;
+  font-weight: 700;
+}
+
+.badge-simulador:hover {
+  transform: translate(1px, 1px);
+  filter: drop-shadow(2px 2px 0 #0A0E17) brightness(1.06);
+}
+
+.badge-simulador:active {
+  transform: translate(3px, 3px);
+  filter: drop-shadow(0 0 0 #0A0E17);
+}
+
+.badge-simulador:focus-visible {
+  outline: 3px solid #4ADE80;
+  outline-offset: 4px;
+}
+
+@media (max-width: 400px) {
+  .badge-pixel {
+    gap: 0.3rem;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  .badge-cifra {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Banda de cabecera con difuminado azul + dither sutil estilo Inicio para vistas interiores */
+.interior-header-glow {
+  background-color: #071324;
+  background-image:
+    radial-gradient(
+      ellipse 80% 95% at 22% 0%,
+      rgba(30, 86, 160, 0.38) 0%,
+      rgba(14, 42, 86, 0.22) 48%,
+      rgba(7, 19, 36, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 60% 85% at 85% 10%,
+      rgba(56, 189, 248, 0.14) 0%,
+      rgba(7, 19, 36, 0) 75%
+    ),
+    radial-gradient(rgba(125, 211, 252, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 6px 6px;
+  image-rendering: pixelated;
+}
+
+/* Tarjeta protagonista crema tipo recibo sobre fondo azul marino */
+.receipt-card-cream {
+  background-color: #F7F3E8;
+  color: #0E1C16;
+  border: 1px solid rgba(20, 24, 36, 0.24);
+  box-shadow: 0 10px 24px -12px rgba(2, 8, 22, 0.72), 0 1px 0 rgba(255, 253, 248, 0.65) inset;
+}
+
+/* Papel crema pixel-art escalonado para la pestaña seleccionada de Mi Hogar */
+.dust-tab-paper {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 6px;
+  border-image-source: url("/images/badges/tab-paper-frame.svg");
+  border-image-slice: 6 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 4px rgba(2, 8, 22, 0.45));
+}
+
+/* Deslizador (range) de alto contraste sobre tarjetas azul marino */
+input[type="range"].watt-range-dark {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #1B3152;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].watt-range-dark::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #4ADE80;
+  border: 2.5px solid #07142E;
+  box-shadow: 0 1px 4px rgba(2, 8, 22, 0.55);
+  transition: transform 150ms var(--ease-out-quint), background-color 150ms ease;
+}
+
+input[type="range"].watt-range-dark::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #6EE7B7;
+}
+
+input[type="range"].watt-range-dark:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.35);
+}
+
+input[type="range"].watt-range-dark::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #4ADE80;
+  border: 2.5px solid #07142E;
+  box-shadow: 0 1px 4px rgba(2, 8, 22, 0.55);
+  transition: transform 150ms var(--ease-out-quint), background-color 150ms ease;
+}
+
+/* Factura de papel rasgado del Login con técnica de 9 cortes (border-image) */
+.login-receipt-paper {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 24px 24px 42px 24px;
+  border-image-source: url("/images/login-receipt-paper.png");
+  border-image-slice: 48 48 84 48 fill;
+  border-image-width: 24px 24px 42px 24px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 14px 16px rgba(3, 15, 44, 0.52));
+}
+
 .sky-hero-bg {
   background-color: #1D4ED8;
   background-image: url("/images/textures/sky-pixel.png");

@@ -470,10 +470,11 @@ export function FirstTrialView({
         duration: 0.25,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="bg-[#F3EFE6] pb-16 lg:pb-0"
+      className="min-h-screen bg-[#071324] pb-16 text-[#F7F3E8] lg:pb-0"
     >
-      {/* Banda azul marino de cabecera difuminada en dither hacia #F3EFE6 */}
+      {/* Banda azul marino de cabecera con difuminado/dither estilo Inicio */}
       <InteriorHeaderBand
+        surface="navy"
         eyebrow="Simulador · mes de 30 días"
         title="Haz tu primera prueba"
         subtitle={
@@ -496,24 +497,22 @@ export function FirstTrialView({
                   transition: { duration: 0.12, ease: EASE_EXIT },
                 }}
                 transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
-                className="inline-flex h-11 items-center gap-2.5 rounded-[10px] border border-[#7DD3FC]/25 bg-[#0C203B] px-3.5 text-xs text-[#CFE6FF]"
+                className="inline-flex"
               >
-                <span>Tarifa</span>
-                <span className="font-mono font-semibold tabular-nums text-[#FDE047]">
-                  {formatNumberEs(pricePerKwh, 2)} €/kWh
-                </span>
-                <span className="text-[#7DD3FC]/25" aria-hidden="true">
-                  |
-                </span>
                 <button
                   type="button"
                   onClick={() => {
                     setTariffDraft(formatNumberEs(pricePerKwh, 2));
                     setEditingTariff(true);
                   }}
-                  className="cursor-pointer font-semibold text-[#6EE7B7] underline-offset-4 hover:underline"
+                  className="badge-pixel badge-simulador"
                 >
-                  Cambiar
+                  <span>Tarifa</span>
+                  <strong className="badge-cifra">
+                    {formatNumberEs(pricePerKwh, 2)} €/kWh
+                  </strong>
+                  <span aria-hidden="true">|</span>
+                  <span className="badge-cta">Cambiar</span>
                 </button>
               </motion.div>
             ) : (
@@ -528,7 +527,7 @@ export function FirstTrialView({
                 }}
                 transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
                 onSubmit={applyInlineTariff}
-                className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-[#6EE7B7]/60 bg-[#0C203B] px-2.5"
+                className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-[#4ADE80]/60 bg-[#0C203B] px-2.5"
               >
                 <label
                   htmlFor="inline-tariff-input"
@@ -543,7 +542,7 @@ export function FirstTrialView({
                   value={tariffDraft}
                   onChange={(e) => setTariffDraft(e.target.value)}
                   autoFocus
-                  className="h-8 w-16 rounded-[10px] border border-[#7DD3FC]/30 bg-[#071324] px-2 text-center font-mono text-xs font-semibold tabular-nums text-[#FFFDF8] outline-none focus:border-[#6EE7B7]"
+                  className="h-8 w-16 rounded-[10px] border border-[#7DD3FC]/30 bg-[#071324] px-2 text-center font-mono text-xs font-semibold tabular-nums text-[#F7F3E8] outline-none focus:border-[#4ADE80]"
                 />
                 <span className="font-mono text-xs text-[#BAE6FD]">€/kWh</span>
                 <button
@@ -566,7 +565,7 @@ export function FirstTrialView({
         }
         bottomSlot={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#9CC0E2]">
+            <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#9AB5D4]">
               Packs rápidos
             </span>
             {QUICK_STARTERS.map((preset) => (
@@ -574,7 +573,7 @@ export function FirstTrialView({
                 key={preset.label}
                 type="button"
                 onClick={() => applyPreset(preset.ids)}
-                className="press-tactile min-h-[38px] cursor-pointer whitespace-nowrap rounded-full border border-[#7DD3FC]/25 bg-[#0C203B] px-4 text-xs font-semibold text-[#FFFDF8] hover:border-[#6EE7B7]/55 hover:bg-[#122B4E] sm:min-h-[34px]"
+                className="press-tactile min-h-[38px] cursor-pointer whitespace-nowrap rounded-full border border-[#7DD3FC]/25 bg-[#0D1C33] px-4 text-xs font-semibold text-[#F7F3E8] hover:border-[#4ADE80]/55 hover:bg-[#13294B] sm:min-h-[34px]"
               >
                 {preset.label}
               </button>
@@ -589,12 +588,16 @@ export function FirstTrialView({
         {/* Columna izquierda: selector + lista de aparatos */}
         <div className="space-y-6 lg:col-span-7">
           <section
-            className={`relative rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-5 shadow-[var(--shadow-card)] sm:p-6 ${
+            className={`relative rounded-[14px] border border-[#7DD3FC]/20 bg-[#0D1C33] p-5 shadow-[0_10px_24px_-12px_rgba(2,8,22,0.75)] sm:p-6 ${
               dropdownOpen ? "z-50" : "z-30"
             }`}
           >
-            <h2 className="font-display inline-flex items-center gap-2 text-base font-semibold text-[#0E1C16]">
-              <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+            <h2 className="font-display inline-flex items-center gap-2 text-base font-semibold text-[#F7F3E8]">
+              <PixelBoltGlyph
+                className="h-4 w-3.5 shrink-0"
+                fill="#F6D54A"
+                outline="#071324"
+              />
               <span>Añade electrodomésticos a la prueba</span>
             </h2>
 
@@ -602,13 +605,14 @@ export function FirstTrialView({
               <div className="sm:col-span-4">
                 <label
                   htmlFor="trial-category"
-                  className="mb-1.5 block text-xs font-medium text-[#3F5249]"
+                  className="mb-1.5 block text-xs font-medium text-[#B8CEE6]"
                 >
                   Categoría
                 </label>
                 <CustomSelect
                   id="trial-category"
                   ariaLabel="Categoría de electrodomésticos"
+                  tone="dark"
                   value={selectedCategory}
                   onChange={(next) => setSelectedCategory(next)}
                   options={[
@@ -624,13 +628,13 @@ export function FirstTrialView({
               <div ref={pickerRef} className="relative sm:col-span-8">
                 <label
                   htmlFor="trial-search"
-                  className="mb-1.5 block text-xs font-medium text-[#3F5249]"
+                  className="mb-1.5 block text-xs font-medium text-[#B8CEE6]"
                 >
                   Buscar aparato
                 </label>
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5A6D64]"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8CA8C8]"
                     strokeWidth={1.7}
                     aria-hidden="true"
                   />
@@ -648,7 +652,7 @@ export function FirstTrialView({
                       if (e.key === "Escape") setDropdownOpen(false);
                     }}
                     placeholder="Lavadora, horno, aire acondicionado"
-                    className="h-11 w-full rounded-[10px] border border-[#12201A]/20 bg-[#F3EFE6]/75 pl-10 pr-4 text-sm text-[#0E1C16] placeholder:text-[#5A6D64] outline-none transition-colors duration-150 focus:border-[#0B6E5B] focus:bg-[#FFFDF8] focus:ring-2 focus:ring-[#0B6E5B]/18"
+                    className="h-11 w-full rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] pl-10 pr-4 text-sm text-[#F7F3E8] placeholder:text-[#8CA8C8] outline-none transition-colors duration-150 focus:border-[#4ADE80] focus:bg-[#0D1E38] focus:ring-2 focus:ring-[#4ADE80]/22"
                   />
                 </div>
 
@@ -666,7 +670,7 @@ export function FirstTrialView({
                       transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
                       role="listbox"
                       aria-label="Electrodomésticos disponibles"
-                      className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-[14px] border border-[#12201A]/18 bg-[#FFFDF8] p-1.5 shadow-[var(--shadow-float)]"
+                      className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-[14px] border border-[#7DD3FC]/26 bg-[#0D1E38] p-1.5 shadow-[0_14px_30px_-10px_rgba(2,8,22,0.8)]"
                     >
                       {suggestions.length > 0 ? (
                         suggestions.map((item) => {
@@ -678,7 +682,7 @@ export function FirstTrialView({
                               key={item.id}
                               type="button"
                               onClick={() => addAppliance(item)}
-                              className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2.5 py-2 text-left transition-colors duration-150 hover:bg-[#F3EFE6]"
+                              className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2.5 py-2 text-left transition-colors duration-150 hover:bg-[#13294B]"
                             >
                               <span className="flex min-w-0 items-center gap-3">
                                 <AppliancePhoto
@@ -689,10 +693,10 @@ export function FirstTrialView({
                                   className="shrink-0"
                                 />
                                 <span className="min-w-0">
-                                  <span className="block truncate text-sm font-semibold text-[#0E1C16]">
+                                  <span className="block truncate text-sm font-semibold text-[#F7F3E8]">
                                     {item.name}
                                   </span>
-                                  <span className="block font-mono text-xs tabular-nums text-[#5A6D64]">
+                                  <span className="block font-mono text-xs tabular-nums text-[#9AB5D4]">
                                     {formatWatts(item.avgWatts)} ·{" "}
                                     {isCycle
                                       ? `${CYCLE_APPLIANCE_CONFIG[item.id]!.defaultUsesPerWeek} usos/sem`
@@ -700,7 +704,7 @@ export function FirstTrialView({
                                   </span>
                                 </span>
                               </span>
-                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#12201A]/16 bg-[#EAE4D7] px-2.5 py-1 text-xs font-semibold text-[#0E1C16]">
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#4ADE80]/30 bg-[#0D7D67]/25 px-2.5 py-1 text-xs font-semibold text-[#6EE7B7]">
                                 <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                                 <span>Añadir</span>
                               </span>
@@ -708,7 +712,7 @@ export function FirstTrialView({
                           );
                         })
                       ) : (
-                        <p className="px-3 py-4 text-center text-sm text-[#5A6D64]">
+                        <p className="px-3 py-4 text-center text-sm text-[#9AB5D4]">
                           Sin resultados para “{query}”
                         </p>
                       )}
@@ -723,15 +727,19 @@ export function FirstTrialView({
           <section className="relative z-10 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display inline-flex items-center gap-2 text-lg font-semibold text-[#0E1C16]">
-                  <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
+                <h2 className="font-display inline-flex items-center gap-2 text-lg font-semibold text-[#F7F3E8]">
+                  <PixelBoltGlyph
+                    className="h-4 w-3.5 shrink-0"
+                    fill="#F6D54A"
+                    outline="#071324"
+                  />
                   <span>Ajusta tu uso real</span>
                 </h2>
-                <span className="rounded-full border border-[#12201A]/14 bg-[#EAE4D7] px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-[#3F5249]">
+                <span className="rounded-full border border-[#7DD3FC]/20 bg-[#0D1C33] px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-[#C5D8EC]">
                   {items.length}
                 </span>
                 {hasExampleItems && (
-                  <span className="rounded-full border border-[#0B6E5B]/20 bg-[#0B6E5B]/10 px-2.5 py-0.5 text-xs font-medium text-[#0B6E5B]">
+                  <span className="rounded-full border border-[#4ADE80]/30 bg-[#0D7D67]/25 px-2.5 py-0.5 text-xs font-medium text-[#6EE7B7]">
                     Pack de ejemplo
                   </span>
                 )}
@@ -741,7 +749,7 @@ export function FirstTrialView({
                 <button
                   type="button"
                   onClick={clearTrial}
-                  className="min-h-[40px] shrink-0 cursor-pointer rounded-[10px] px-2.5 text-xs font-semibold text-[#5A6D64] transition-colors duration-150 hover:bg-[#C93B2B]/10 hover:text-[#C93B2B] sm:min-h-[32px]"
+                  className="min-h-[40px] shrink-0 cursor-pointer rounded-[10px] px-2.5 text-xs font-semibold text-[#9AB5D4] transition-colors duration-150 hover:bg-[#C93B2B]/20 hover:text-[#FCA5A5] sm:min-h-[32px]"
                 >
                   Vaciar
                 </button>
@@ -787,10 +795,10 @@ export function FirstTrialView({
                           cardRefs.current.set(entry.appliance.id, el);
                         }}
                         tabIndex={-1}
-                        className={`rounded-[14px] border bg-[#FFFDF8] p-4 shadow-[var(--shadow-card)] outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E5B] sm:p-5 ${
+                        className={`rounded-[14px] border bg-[#0D1C33] p-4 shadow-[0_8px_22px_-12px_rgba(2,8,22,0.72)] outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] sm:p-5 ${
                           isPreloadedHighlight
-                            ? "animate-circuit-focus-ring border-[#0B6E5B]"
-                            : "border-[#12201A]/16"
+                            ? "animate-circuit-focus-ring border-[#4ADE80]"
+                            : "border-[#7DD3FC]/20"
                         }`}
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -816,23 +824,23 @@ export function FirstTrialView({
                             </div>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="font-display text-[15px] font-semibold text-[#0E1C16]">
+                                <h3 className="font-display text-[15px] font-semibold text-[#F7F3E8]">
                                   {entry.appliance.name}
                                 </h3>
-                                <span className="font-mono text-xs tabular-nums text-[#5A6D64]">
+                                <span className="font-mono text-xs tabular-nums text-[#9AB5D4]">
                                   {formatWatts(entry.appliance.avgWatts)}
                                 </span>
                                 {isHighConsumption && (
-                                  <span className="whitespace-nowrap rounded-full border border-[#C93B2B]/25 bg-[#C93B2B]/10 px-2 py-0.5 text-[11px] font-semibold text-[#C93B2B]">
+                                  <span className="whitespace-nowrap rounded-full border border-[#FF6B5B]/35 bg-[#C93B2B]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
                                     Alto consumo
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-1 text-xs text-[#3F5249]">
+                              <p className="mt-1 text-xs text-[#B8CEE6]">
                                 {entry.mode === "cycle"
                                   ? `${formatNumberEs(entry.cycleHours, 1)} h/ciclo · `
                                   : ""}
-                                <span className="mr-1 font-mono font-medium tabular-nums text-[#0E1C16]">
+                                <span className="mr-1 font-mono font-medium tabular-nums text-[#F7F3E8]">
                                   {formatEuroEs(metrics?.costPerUse ?? 0)}
                                 </span>
                                 <span>{metrics?.costPerUseLabel}</span>
@@ -843,10 +851,10 @@ export function FirstTrialView({
                           {/* Bloque derecho no comprimible */}
                           <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
                             <div className="whitespace-nowrap text-left sm:text-right">
-                              <span className="block font-mono text-[15px] font-semibold tabular-nums text-[#0B6E5B]">
+                              <span className="block font-mono text-[15px] font-semibold tabular-nums text-[#4ADE80]">
                                 {formatEuroEs(metrics?.monthlyCost ?? 0)}/mes
                               </span>
-                              <span className="block font-mono text-xs tabular-nums text-[#5A6D64]">
+                              <span className="block font-mono text-xs tabular-nums text-[#9AB5D4]">
                                 {formatNumberEs(metrics?.monthlyKwh ?? 0, 1)}{" "}
                                 kWh/mes
                               </span>
@@ -855,7 +863,7 @@ export function FirstTrialView({
                               type="button"
                               onClick={() => removeItem(entry.appliance.id)}
                               aria-label={`Quitar ${entry.appliance.name}`}
-                              className="press-tactile inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#12201A]/18 bg-[#F3EFE6] px-3 text-xs font-semibold text-[#3F5249] hover:border-[#C93B2B]/40 hover:bg-[#C93B2B]/8 hover:text-[#C93B2B] sm:h-8"
+                              className="press-tactile inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#7DD3FC]/20 bg-[#09162A] px-3 text-xs font-semibold text-[#C5D8EC] hover:border-[#FF6B5B]/50 hover:bg-[#C93B2B]/20 hover:text-[#FCA5A5] sm:h-8"
                             >
                               Quitar
                             </button>
@@ -863,14 +871,14 @@ export function FirstTrialView({
                         </div>
 
                         {/* Controles integrados mediante divisores hairline */}
-                        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#12201A]/12 pt-3.5 sm:grid-cols-2 sm:divide-x sm:divide-[#12201A]/12">
+                        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#7DD3FC]/14 pt-3.5 sm:grid-cols-2 sm:divide-x sm:divide-[#7DD3FC]/14">
                           {entry.mode === "cycle" ? (
                             <div className="flex items-center justify-between gap-2 sm:pr-3">
                               <div>
-                                <span className="block text-xs font-semibold text-[#0E1C16]">
+                                <span className="block text-xs font-semibold text-[#F7F3E8]">
                                   Usos / semana
                                 </span>
-                                <span className="block font-mono text-[11px] tabular-nums text-[#5A6D64]">
+                                <span className="block font-mono text-[11px] tabular-nums text-[#9AB5D4]">
                                   ≈ {formatNumberEs(entry.cycleHours, 1)}{" "}
                                   h/ciclo
                                 </span>
@@ -885,11 +893,11 @@ export function FirstTrialView({
                                     )
                                   }
                                   aria-label={`Reducir usos semanales de ${entry.appliance.name}`}
-                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#12201A]/14 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8] sm:h-8 sm:w-8 sm:rounded-[8px]"
+                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] text-[#F7F3E8] hover:border-[#4ADE80]/50 hover:bg-[#13294B] sm:h-8 sm:w-8 sm:rounded-[8px]"
                                 >
                                   <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 </button>
-                                <span className="min-w-8 text-center font-mono text-sm font-semibold tabular-nums text-[#0E1C16]">
+                                <span className="min-w-8 text-center font-mono text-sm font-semibold tabular-nums text-[#F7F3E8]">
                                   {entry.usesPerWeek}
                                 </span>
                                 <button
@@ -901,7 +909,7 @@ export function FirstTrialView({
                                     )
                                   }
                                   aria-label={`Aumentar usos semanales de ${entry.appliance.name}`}
-                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#12201A]/14 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8] sm:h-8 sm:w-8 sm:rounded-[8px]"
+                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] text-[#F7F3E8] hover:border-[#4ADE80]/50 hover:bg-[#13294B] sm:h-8 sm:w-8 sm:rounded-[8px]"
                                 >
                                   <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 </button>
@@ -910,10 +918,10 @@ export function FirstTrialView({
                           ) : (
                             <div className="flex items-center justify-between gap-2 sm:pr-3">
                               <div>
-                                <span className="block text-xs font-semibold text-[#0E1C16]">
+                                <span className="block text-xs font-semibold text-[#F7F3E8]">
                                   Horas / día
                                 </span>
-                                <span className="block font-mono text-[11px] tabular-nums text-[#5A6D64]">
+                                <span className="block font-mono text-[11px] tabular-nums text-[#9AB5D4]">
                                   Stand-by{" "}
                                   {formatWatts(entry.appliance.standbyWatts)}
                                 </span>
@@ -928,13 +936,13 @@ export function FirstTrialView({
                                     )
                                   }
                                   aria-label={`Reducir horas de ${entry.appliance.name}`}
-                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#12201A]/14 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8] sm:h-8 sm:w-8 sm:rounded-[8px]"
+                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] text-[#F7F3E8] hover:border-[#4ADE80]/50 hover:bg-[#13294B] sm:h-8 sm:w-8 sm:rounded-[8px]"
                                 >
                                   <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 </button>
                                 <span
                                   aria-label={`Horas diarias de ${entry.appliance.name}`}
-                                  className="min-w-12 text-center font-mono text-sm font-semibold tabular-nums text-[#0E1C16]"
+                                  className="min-w-12 text-center font-mono text-sm font-semibold tabular-nums text-[#F7F3E8]"
                                 >
                                   {formatNumberEs(entry.dailyHours, 1)} h
                                 </span>
@@ -947,7 +955,7 @@ export function FirstTrialView({
                                     )
                                   }
                                   aria-label={`Aumentar horas de ${entry.appliance.name}`}
-                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#12201A]/14 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8] sm:h-8 sm:w-8 sm:rounded-[8px]"
+                                  className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] text-[#F7F3E8] hover:border-[#4ADE80]/50 hover:bg-[#13294B] sm:h-8 sm:w-8 sm:rounded-[8px]"
                                 >
                                   <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 </button>
@@ -956,7 +964,7 @@ export function FirstTrialView({
                           )}
 
                           <div className="flex items-center justify-between gap-2 sm:pl-4">
-                            <span className="text-xs font-semibold text-[#0E1C16]">
+                            <span className="text-xs font-semibold text-[#F7F3E8]">
                               Unidades
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -966,11 +974,11 @@ export function FirstTrialView({
                                   updateItemQuantity(entry.appliance.id, -1)
                                 }
                                 aria-label={`Reducir unidades de ${entry.appliance.name}`}
-                                className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#12201A]/14 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8] sm:h-8 sm:w-8 sm:rounded-[8px]"
+                                className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] text-[#F7F3E8] hover:border-[#4ADE80]/50 hover:bg-[#13294B] sm:h-8 sm:w-8 sm:rounded-[8px]"
                               >
                                 <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                               </button>
-                              <span className="min-w-7 text-center font-mono text-sm font-semibold tabular-nums text-[#0E1C16]">
+                              <span className="min-w-7 text-center font-mono text-sm font-semibold tabular-nums text-[#F7F3E8]">
                                 {entry.quantity}
                               </span>
                               <button
@@ -979,7 +987,7 @@ export function FirstTrialView({
                                   updateItemQuantity(entry.appliance.id, 1)
                                 }
                                 aria-label={`Aumentar unidades de ${entry.appliance.name}`}
-                                className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#12201A]/14 bg-[#EAE4D7] text-[#0E1C16] hover:bg-[#DFD8C8] sm:h-8 sm:w-8 sm:rounded-[8px]"
+                                className="press-tactile flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] text-[#F7F3E8] hover:border-[#4ADE80]/50 hover:bg-[#13294B] sm:h-8 sm:w-8 sm:rounded-[8px]"
                               >
                                 <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                               </button>
@@ -992,12 +1000,16 @@ export function FirstTrialView({
                 </AnimatePresence>
               </ul>
             ) : (
-              <div className="flex flex-col items-center rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-8 text-center shadow-[var(--shadow-card)]">
-                <PixelBoltGlyph className="mb-2.5 h-6 w-5" />
-                <p className="font-display text-base font-semibold text-[#0E1C16]">
+              <div className="flex flex-col items-center rounded-[14px] border border-[#7DD3FC]/20 bg-[#0D1C33] p-8 text-center">
+                <PixelBoltGlyph
+                  className="mb-2.5 h-6 w-5"
+                  fill="#F6D54A"
+                  outline="#071324"
+                />
+                <p className="font-display text-base font-semibold text-[#F7F3E8]">
                   Tu prueba está vacía
                 </p>
-                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#3F5249]">
+                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#B8CEE6]">
                   Busca arriba cualquier aparato de tu vivienda o carga uno de
                   los packs para ver cuánto cuesta al mes (30 días) y al año.
                 </p>
@@ -1007,7 +1019,7 @@ export function FirstTrialView({
                       key={`empty-${preset.label}`}
                       type="button"
                       onClick={() => applyPreset(preset.ids)}
-                      className="press-tactile min-h-[40px] cursor-pointer rounded-full border border-[#12201A]/18 bg-[#FFFDF8] px-4 text-xs font-semibold text-[#0E1C16] hover:border-[#0B6E5B]/50 hover:bg-[#F3EFE6]"
+                      className="press-tactile min-h-[40px] cursor-pointer rounded-full border border-[#7DD3FC]/24 bg-[#09182E] px-4 text-xs font-semibold text-[#F7F3E8] hover:border-[#4ADE80]/55 hover:bg-[#13294B]"
                     >
                       Probar {preset.label}
                     </button>
@@ -1018,83 +1030,95 @@ export function FirstTrialView({
           </section>
         </div>
 
-        {/* Columna derecha fija: visor de resultados */}
+        {/* Columna derecha fija: visor de resultados con tarjeta protagonista crema tipo recibo */}
         <aside
           ref={summaryRef}
-          className="rounded-[14px] border border-[#12201A]/16 bg-[#FFFDF8] p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-24 lg:col-span-5"
+          className="rounded-[14px] border border-[#7DD3FC]/20 bg-[#0D1C33] p-5 shadow-[0_12px_28px_-14px_rgba(2,8,22,0.8)] sm:p-6 lg:sticky lg:top-24 lg:col-span-5"
         >
-          <div className="flex items-center justify-between gap-2 text-xs text-[#5A6D64]">
-            <span className="font-display inline-flex items-center gap-1.5 font-semibold text-[#0E1C16]">
-              <PixelBoltGlyph className="h-3.5 w-3 shrink-0" />
+          <div className="flex items-center justify-between gap-2 text-xs text-[#9AB5D4]">
+            <span className="font-display inline-flex items-center gap-1.5 font-semibold text-[#F7F3E8]">
+              <PixelBoltGlyph
+                className="h-3.5 w-3 shrink-0"
+                fill="#F6D54A"
+                outline="#071324"
+              />
               <span>Cálculo a 30 días</span>
             </span>
-            <span className="font-mono tabular-nums">
+            <span className="font-mono tabular-nums text-[#F6D54A]">
               {formatNumberEs(pricePerKwh, 2)} €/kWh
             </span>
           </div>
 
-          {/* Panel de coste mensual estimado: textura en bordes + centro azul oscuro 80 % */}
-          <div className="flames-panel-framed mt-4 overflow-hidden rounded-[14px] p-2 text-white">
-            <div className="rounded-[10px] border border-[#7DD3FC]/18 bg-[#07142E]/80 p-4 shadow-[0_0_20px_rgba(7,20,46,0.68)]">
-              <span className="text-xs font-medium text-[#CFE6FF]">
+          {/* Tarjeta protagonista crema tipo recibo con cifras monoespaciadas */}
+          <div className="receipt-card-cream mt-4 rounded-[14px] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#3F5249]">
                 Coste mensual estimado (30 días)
               </span>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-mono text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
-                  <AnimatedNumber
-                    value={simulation.totalMonthlyCost}
-                    formatter={formatEuroEs}
-                  />
-                </span>
-                <span className="text-sm font-medium text-[#BAE6FD]">
-                  / mes
-                </span>
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#7DD3FC]/22 pt-3 font-mono text-xs tabular-nums">
-                <span className="text-[#DBEAFE]">
-                  {formatNumberEs(simulation.totalMonthlyKwh, 1)} kWh · Stand-by{" "}
-                  {formatEuroEs(simulation.standbyMonthlyCost)}
-                </span>
-                <span className="font-semibold text-[#FDE047]">
-                  ≈{" "}
-                  <AnimatedNumber
-                    value={simulation.totalYearlyCost}
-                    formatter={formatEuroEs}
-                  />
-                  /año
-                </span>
-              </div>
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#0A0E17]"
+              >
+                <PixelBoltGlyph
+                  className="h-3.5 w-3"
+                  fill="#F6D54A"
+                  outline="#0A0E17"
+                />
+              </span>
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-mono text-3xl font-bold tracking-[-0.03em] tabular-nums text-[#0E1C16] sm:text-4xl">
+                <AnimatedNumber
+                  value={simulation.totalMonthlyCost}
+                  formatter={formatEuroEs}
+                />
+              </span>
+              <span className="text-sm font-medium text-[#3F5249]">/ mes</span>
+            </div>
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#14213D]/25 pt-3 font-mono text-xs tabular-nums">
+              <span className="text-[#3F5249]">
+                {formatNumberEs(simulation.totalMonthlyKwh, 1)} kWh · Stand-by{" "}
+                {formatEuroEs(simulation.standbyMonthlyCost)}
+              </span>
+              <span className="font-bold text-[#0B6E5B]">
+                ≈{" "}
+                <AnimatedNumber
+                  value={simulation.totalYearlyCost}
+                  formatter={formatEuroEs}
+                />
+                /año
+              </span>
             </div>
           </div>
 
           {/* Dos métricas directas separadas por hairline */}
-          <div className="mt-4 grid grid-cols-2 divide-x divide-[#12201A]/12 border-b border-[#12201A]/12 pb-4">
+          <div className="mt-4 grid grid-cols-2 divide-x divide-[#7DD3FC]/16 border-b border-[#7DD3FC]/16 pb-4">
             <div className="pr-3">
-              <span className="block text-xs text-[#5A6D64]">
+              <span className="block text-xs text-[#9AB5D4]">
                 {topConsumer
                   ? `Coste ${topConsumer.costPerUseLabel}`
                   : "Coste por ciclo"}
               </span>
-              <span className="mt-1 block font-mono text-lg font-semibold tabular-nums text-[#0E1C16]">
+              <span className="mt-1 block font-mono text-lg font-semibold tabular-nums text-[#F7F3E8]">
                 <AnimatedNumber
                   value={topConsumer ? topConsumer.costPerUse : 0}
                   formatter={formatEuroEs}
                 />
               </span>
               {topConsumer && (
-                <span className="mt-0.5 block truncate text-xs text-[#5A6D64]">
+                <span className="mt-0.5 block truncate text-xs text-[#9AB5D4]">
                   {topConsumer.appliance.name}
                 </span>
               )}
             </div>
             <div className="pl-4">
-              <span className="block text-xs text-[#5A6D64]">
+              <span className="block text-xs text-[#9AB5D4]">
                 Consumo semanal
               </span>
-              <span className="mt-1 block font-mono text-lg font-semibold tabular-nums text-[#0E1C16]">
+              <span className="mt-1 block font-mono text-lg font-semibold tabular-nums text-[#F7F3E8]">
                 {formatNumberEs(simulation.totalWeeklyKwh, 1)} kWh
               </span>
-              <span className="mt-0.5 block font-mono text-xs tabular-nums text-[#5A6D64]">
+              <span className="mt-0.5 block font-mono text-xs tabular-nums text-[#9AB5D4]">
                 {formatNumberEs(simulation.totalDailyKwh, 2)} kWh/día
               </span>
             </div>
@@ -1103,7 +1127,7 @@ export function FirstTrialView({
           {/* Reparto por electrodoméstico */}
           {simulation.breakdown.length > 0 && (
             <div className="mt-4">
-              <h3 className="text-xs font-semibold text-[#3F5249]">
+              <h3 className="text-xs font-semibold text-[#B8CEE6]">
                 Peso por electrodoméstico
               </h3>
               <ul className="mt-3 space-y-2.5">
@@ -1117,21 +1141,21 @@ export function FirstTrialView({
                   return (
                     <li key={entry.appliance.id} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate font-medium text-[#0E1C16]">
+                        <span className="truncate font-medium text-[#F7F3E8]">
                           {entry.appliance.name}
                           {entry.quantity > 1 ? ` ×${entry.quantity}` : ""}
                         </span>
-                        <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#3F5249]">
+                        <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#C5D8EC]">
                           {formatEuroEs(entry.monthlyCost)} ({pct} %)
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE4D7]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#172B4A]">
                         <motion.div
                           initial={false}
                           animate={{ width: `${Math.max(4, pct)}%` }}
                           transition={{ duration: 0.3, ease: EASE_OUT_QUINT }}
                           className={`h-full rounded-full ${
-                            idx === 0 ? "bg-[#0B6E5B]" : "bg-[#8EA69B]"
+                            idx === 0 ? "bg-[#4ADE80]" : "bg-[#60A5FA]/70"
                           }`}
                         />
                       </div>
@@ -1144,16 +1168,16 @@ export function FirstTrialView({
 
           {/* Consejo del mayor impacto */}
           {topConsumer && (
-            <div className="mt-5 rounded-[14px] border border-[#C93B2B]/25 bg-[#C93B2B]/[0.05] p-4">
+            <div className="mt-5 rounded-[14px] border border-[#FF6B5B]/30 bg-[#C93B2B]/14 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#0E1C16]">
+                <span className="text-xs font-semibold text-[#F7F3E8]">
                   Mayor impacto: {topConsumer.appliance.name}
                 </span>
-                <span className="rounded-full border border-[#C93B2B]/25 bg-[#C93B2B]/10 px-2 py-0.5 text-[11px] font-semibold text-[#C93B2B]">
+                <span className="rounded-full border border-[#FF6B5B]/35 bg-[#C93B2B]/28 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
                   Alto consumo
                 </span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#3F5249]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#E2E8F0]">
                 {topConsumer.appliance.savingTip}
               </p>
             </div>
@@ -1186,8 +1210,8 @@ export function FirstTrialView({
                   isSavedSnapshot
                     ? "cursor-default bg-[#117A4B] text-white"
                     : items.length === 0
-                      ? "cursor-not-allowed bg-[#EAE4D7] text-[#5A6D64]"
-                      : "cursor-pointer bg-[#0B6E5B] text-white hover:bg-[#085747]"
+                      ? "cursor-not-allowed bg-[#13243F] text-[#7D98B8]"
+                      : "cursor-pointer bg-[#0D7D67] text-white hover:bg-[#0B6E5B]"
                 }`}
               >
                 {isSavedSnapshot && (
@@ -1209,26 +1233,26 @@ export function FirstTrialView({
               <button
                 type="button"
                 onClick={() => void handleShareOrCopyResult()}
-                className="press-tactile inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#12201A]/18 bg-[#F3EFE6] px-4 text-xs font-semibold text-[#0E1C16] hover:border-[#0B6E5B]/45 hover:bg-[#EAE4D7]"
+                className="press-tactile inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#7DD3FC]/24 bg-[#09182E] px-4 text-xs font-semibold text-[#F7F3E8] hover:border-[#4ADE80]/50 hover:bg-[#13294B]"
               >
                 {shareFeedback ? (
                   <>
                     <Check
-                      className="h-3.5 w-3.5 text-[#117A4B]"
+                      className="h-3.5 w-3.5 text-[#4ADE80]"
                       strokeWidth={2}
                       aria-hidden="true"
                     />
-                    <span className="text-[#117A4B]">{shareFeedback}</span>
+                    <span className="text-[#4ADE80]">{shareFeedback}</span>
                   </>
                 ) : (
                   <>
                     <Copy
-                      className="hidden h-3.5 w-3.5 text-[#0B6E5B] sm:inline"
+                      className="hidden h-3.5 w-3.5 text-[#4ADE80] sm:inline"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
                     <Share2
-                      className="h-3.5 w-3.5 text-[#0B6E5B] sm:hidden"
+                      className="h-3.5 w-3.5 text-[#4ADE80] sm:hidden"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
@@ -1241,18 +1265,18 @@ export function FirstTrialView({
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href="/mi-hogar"
-                className="press-tactile inline-flex h-10 items-center justify-center gap-1 rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-3 text-xs font-semibold text-[#0E1C16] hover:bg-[#F3EFE6]"
+                className="press-tactile inline-flex h-10 items-center justify-center gap-1 rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] px-3 text-xs font-semibold text-[#F7F3E8] hover:bg-[#13294B]"
               >
                 <span>Ir a Mi Hogar</span>
                 <ArrowRight
-                  className="h-3.5 w-3.5 text-[#5A6D64]"
+                  className="h-3.5 w-3.5 text-[#9AB5D4]"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
               </Link>
               <Link
                 href="/catalogo"
-                className="press-tactile inline-flex h-10 items-center justify-center rounded-[10px] border border-[#12201A]/18 bg-[#FFFDF8] px-3 text-xs font-semibold text-[#0E1C16] hover:bg-[#F3EFE6]"
+                className="press-tactile inline-flex h-10 items-center justify-center rounded-[10px] border border-[#7DD3FC]/22 bg-[#09182E] px-3 text-xs font-semibold text-[#F7F3E8] hover:bg-[#13294B]"
               >
                 Ver catálogo
               </Link>
@@ -1274,21 +1298,21 @@ export function FirstTrialView({
               transition: { duration: 0.16, ease: EASE_EXIT },
             }}
             transition={{ duration: 0.24, ease: EASE_OUT_QUINT }}
-            className="flames-panel-framed fixed inset-x-4 bottom-4 z-40 rounded-[14px] p-1.5 text-white lg:hidden"
+            className="receipt-card-cream fixed inset-x-4 bottom-4 z-40 rounded-[14px] p-3 lg:hidden"
           >
-            <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#7DD3FC]/18 bg-[#07142E]/84 px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[#BAE6FD]">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#3F5249]">
                   Estimación 30 días ({items.length})
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-lg font-semibold text-[#6EE7B7]">
+                  <span className="font-mono text-lg font-bold text-[#0E1C16]">
                     <AnimatedNumber
                       value={simulation.totalMonthlyCost}
                       formatter={formatEuroEs}
                     />
                   </span>
-                  <span className="font-mono text-xs text-[#DBEAFE]">
+                  <span className="font-mono text-xs text-[#3F5249]">
                     {formatNumberEs(simulation.totalMonthlyKwh, 1)} kWh
                   </span>
                 </div>
@@ -1301,7 +1325,7 @@ export function FirstTrialView({
                     block: "start",
                   })
                 }
-                className="press-tactile inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#FDE047] px-4 text-xs font-semibold text-[#07142E] hover:bg-[#FEF08A]"
+                className="press-tactile inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#0D7D67] px-4 text-xs font-semibold text-white hover:bg-[#0B6E5B]"
               >
                 <span>Ver resumen</span>
                 <ArrowDown className="h-3.5 w-3.5" strokeWidth={2} />

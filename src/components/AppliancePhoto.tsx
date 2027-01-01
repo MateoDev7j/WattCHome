@@ -69,9 +69,9 @@ export function AppliancePhoto({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#EAE4D7] ${
-        variant !== "card" ? "border border-[#12201A]/16" : ""
-      } ${showFallback ? "plate-grid-bg" : ""} ${containerSize} ${className}`}
+      className={`relative overflow-hidden bg-[#09182E] ${
+        variant !== "card" ? "border border-[#7DD3FC]/20" : ""
+      } ${showFallback ? "plate-grid-bg bg-[#0D1E38]" : ""} ${containerSize} ${className}`}
     >
       {showFallback ? (
         <div className="flex h-full w-full items-center justify-center p-3">
@@ -82,10 +82,10 @@ export function AppliancePhoto({
         </div>
       ) : (
         <>
-          {/* Placeholder con patrón dither e icono guía para no mostrar nunca cajas vacías */}
+          {/* Placeholder con patrón dither oscuro e icono guía para no mostrar cajas vacías */}
           <div
             aria-hidden="true"
-            className={`dither-placeholder pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
+            className={`dither-placeholder-dark pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
               loaded ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -114,14 +114,14 @@ export function AppliancePhoto({
             } ${loaded ? "opacity-100" : "opacity-0"}`}
           />
 
-          {/* Velo duotono azul al 15 % + matiz cálido sutil compartido en todo el catálogo */}
+          {/* Velo duotono azul suave y uniforme sobre el fondo azul marino */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#0B2A5B]/[0.15] mix-blend-multiply"
+            className="pointer-events-none absolute inset-0 bg-[#0B2A5B]/[0.24] mix-blend-multiply"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#E6C89B]/[0.06] mix-blend-soft-light"
+            className="pointer-events-none absolute inset-0 bg-[#38BDF8]/[0.06] mix-blend-screen"
           />
         </>
       )}
