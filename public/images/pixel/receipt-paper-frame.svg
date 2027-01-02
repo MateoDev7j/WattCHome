@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="48" viewBox="0 0 40 12" shape-rendering="crispEdges">
+  <!-- Cuerpo principal de papel crema #FAF6EC con esquinas escalonadas (1 unidad = 4px) -->
+  <rect x="0" y="2" width="39" height="8" fill="#FAF6EC"/>
+  <rect x="1" y="1" width="37" height="1" fill="#FAF6EC"/>
+  <rect x="2" y="10" width="36" height="1" fill="#FAF6EC"/>
+
+  <!-- Borde superior crema con perforación pixel (muescas transparentes en x=17, 19, 21) -->
+  <rect x="2" y="0" width="15" height="1" fill="#FAF6EC"/>
+  <rect x="18" y="0" width="1" height="1" fill="#FAF6EC"/>
+  <rect x="20" y="0" width="1" height="1" fill="#FAF6EC"/>
+  <rect x="22" y="0" width="16" height="1" fill="#FAF6EC"/>
+  <!-- Cuadritos oscuros alternados de la perforación superior -->
+  <rect x="18" y="1" width="1" height="1" fill="#0B1324"/>
+  <rect x="20" y="1" width="1" height="1" fill="#0B1324"/>
+
+  <!-- Contorno oscuro en borde derecho y esquinas derechas -->
+  <rect x="38" y="1" width="1" height="1" fill="#0B1324"/>
+  <rect x="39" y="2" width="1" height="8" fill="#0B1324"/>
+  <rect x="38" y="10" width="1" height="1" fill="#0B1324"/>
+
+  <!-- Contorno oscuro en esquina inferior izquierda -->
+  <rect x="1" y="10" width="1" height="1" fill="#0B1324"/>
+
+  <!-- Borde inferior oscuro con perforación pixel (muescas transparentes en x=17, 19, 21) -->
+  <rect x="2" y="11" width="15" height="1" fill="#0B1324"/>
+  <rect x="18" y="11" width="1" height="1" fill="#0B1324"/>
+  <rect x="20" y="11" width="1" height="1" fill="#0B1324"/>
+  <rect x="22" y="11" width="16" height="1" fill="#0B1324"/>
+  <!-- Cuadritos oscuros alternados de la perforación inferior -->
+  <rect x="17" y="10" width="1" height="1" fill="#0B1324"/>
+  <rect x="19" y="10" width="1" height="1" fill="#0B1324"/>
+  <rect x="21" y="10" width="1" height="1" fill="#0B1324"/>
+</svg>

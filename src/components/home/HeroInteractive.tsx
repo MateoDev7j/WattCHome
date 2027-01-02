@@ -1,16 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
 import { PixelBoltGlyph } from "@/components/BrandMark";
 import { HeroRetroPlayer } from "@/components/home/HeroRetroPlayer";
-import { SparkTrigger } from "@/components/ui/SparkEffect";
 import {
-  AnimatedNumber,
-  TactileSwitch,
-} from "@/components/motion/MotionPrimitives";
+  PixelArrowRight,
+  PixelButton,
+  PixelSwitch,
+} from "@/components/ui/PixelButton";
+import { SparkTrigger } from "@/components/ui/SparkEffect";
+import { AnimatedNumber } from "@/components/motion/MotionPrimitives";
 import { useAuth } from "@/context/AuthContext";
 import { DEFAULT_PRICE_PER_KWH, formatPricePerKwh } from "@/lib/calculator";
 import { EASE_EXIT, EASE_OUT_QUINT } from "@/lib/motion";
@@ -74,11 +74,16 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
 
   const activeCost = SAMPLE_ITEMS.reduce((sum, i) => sum + i.monthlyCost, 0);
   const activeKwh = SAMPLE_ITEMS.reduce((sum, i) => sum + i.monthlyKwh, 0);
+  const baseTotalCost = activeCost + STANDBY_MONTHLY_COST;
   const totalCost = activeCost + (cutStandby ? 0 : STANDBY_MONTHLY_COST);
   const totalKwh = activeKwh + (cutStandby ? 0 : STANDBY_MONTHLY_KWH);
   const standbySharePct = cutStandby
     ? 0
     : Math.round((STANDBY_MONTHLY_COST / totalCost) * 100);
+  const standbyBaseSharePct = Math.round(
+    (STANDBY_MONTHLY_COST / baseTotalCost) * 100
+  );
+  const standbyAnnualSavings = STANDBY_MONTHLY_COST * 12;
 
   return (
     <section
@@ -122,27 +127,29 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
               electrodomésticos en España, gratis y sin instalar sensores.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <SparkTrigger className="w-full sm:w-auto">
-                <Link
+            <div className="mt-7 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <SparkTrigger className="inline-flex w-full sm:w-auto">
+                <PixelButton
                   href="/primera-prueba"
-                  className="press-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#0D7D67] px-6 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(13,125,103,0.55)] hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  className="sm:w-auto"
                 >
                   <span>Haz tu primera prueba</span>
-                  <ArrowRight
-                    className="h-4 w-4"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </Link>
+                  <PixelArrowRight />
+                </PixelButton>
               </SparkTrigger>
 
-              <Link
+              <PixelButton
                 href="/catalogo"
-                className="press-tactile inline-flex h-12 w-full items-center justify-center rounded-[10px] border border-[#93C5FD]/30 bg-[#0D213D]/85 px-6 text-sm font-semibold text-[#FFFDF8] hover:border-[#6EE7B7]/55 hover:bg-[#122B4E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324] sm:w-auto"
+                variant="secondary"
+                size="lg"
+                fullWidth
+                className="sm:w-auto"
               >
-                Ver catálogo ({applianceCount})
-              </Link>
+                <span>Ver catálogo ({applianceCount})</span>
+              </PixelButton>
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#7DD3FC]/18 pt-4 font-mono text-xs tabular-nums text-[#9CC0E2]">
@@ -158,74 +165,80 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
           </div>
         </div>
 
-        {/* Tarjeta de lectura de ejemplo: textura de llamas solo en bordes + capa azul oscuro 80 % tras cifras */}
-        <div className="flames-panel-framed mt-8 overflow-hidden rounded-[14px] p-2.5 text-white sm:mt-10 sm:p-3.5">
-          <div className="rounded-[10px] border border-[#7DD3FC]/18 bg-[#07142E]/80 p-4 shadow-[0_0_24px_rgba(7,20,46,0.7)] sm:p-6">
-            {/* Cabecera de lectura */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#7DD3FC]/20 pb-3.5">
+        {/* Factura de lectura de ejemplo en papel crema con perforación pixel y sombra dura amarilla */}
+        <div className="mt-8 pb-2 pr-1.5 sm:mt-10 sm:pr-2">
+          <div className="receipt-paper-home px-3.5 py-4 sm:px-6 sm:py-5">
+            {/* Cabecera de factura */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#B8C1CC] pb-3.5">
               <div className="flex items-center gap-2">
-                <PixelBoltGlyph className="h-4 w-3.5 shrink-0" />
-                <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#F0F7FF] sm:text-sm">
+                <PixelBoltGlyph
+                  className="h-4 w-3.5 shrink-0"
+                  fill="#F6D54A"
+                  outline="#0B1324"
+                />
+                <span className="text-xs font-bold uppercase tracking-[0.04em] text-[#0D192B] sm:text-[13px]">
                   Lectura de ejemplo
                 </span>
               </div>
-              <span className="font-mono text-[11px] font-medium tabular-nums text-[#BAE6FD]">
+              <span className="font-retro-mono text-[11px] font-medium tabular-nums text-[#4E5E70] sm:text-xs">
                 230 V · 0,15 €/kWh · 30 días
               </span>
             </div>
 
-            {/* Distribución horizontal en escritorio: lectura + control a la izquierda, desglose a la derecha */}
-            <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-              <div className="space-y-5 lg:col-span-5">
-                <div>
-                  <div className="flex flex-wrap items-baseline gap-2.5">
-                    <span className="font-mono text-4xl font-semibold leading-none tracking-[-0.03em] text-white sm:text-[44px]">
-                      <AnimatedNumber value={totalCost} formatter={formatEur} />
-                    </span>
-                    <span className="text-sm font-medium text-[#BAE6FD]">
-                      / mes
-                    </span>
+            {/* Distribución horizontal en escritorio con separador vertical punteado; apilada en móvil */}
+            <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-0">
+              <div className="flex flex-col justify-between gap-5 lg:col-span-5 lg:pr-8">
+                <div className="space-y-5">
+                  <div>
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <span className="font-retro-mono text-[36px] font-bold leading-none tracking-[-0.03em] text-[#0D192B] tabular-nums sm:text-[42px]">
+                        <AnimatedNumber value={totalCost} formatter={formatEur} />
+                      </span>
+                      <span className="text-sm font-semibold text-[#1E2E42]">
+                        / mes
+                      </span>
+                    </div>
+                    <p className="mt-2 font-retro-mono text-xs tabular-nums text-[#546476]">
+                      <AnimatedNumber
+                        value={totalKwh}
+                        formatter={formatKwhNum}
+                      />{" "}
+                      estimados en 30 días
+                    </p>
                   </div>
-                  <p className="mt-2 font-mono text-xs tabular-nums text-[#D4ECFF]">
-                    <AnimatedNumber
-                      value={totalKwh}
-                      formatter={formatKwhNum}
-                    />{" "}
-                    estimados en 30 días
-                  </p>
+
+                  {/* Líneas de recibo separadas por puntos finos */}
+                  <dl className="divide-y divide-dotted divide-[#BCC5D0] border-y border-dotted border-[#BCC5D0] text-sm">
+                    <div className="flex items-baseline justify-between gap-3 py-3">
+                      <dt className="text-[13px] font-medium text-[#152438] sm:text-sm">
+                        Uso activo ({100 - standbySharePct} %)
+                      </dt>
+                      <dd className="shrink-0 whitespace-nowrap font-retro-mono text-sm font-bold tabular-nums text-[#0E7A50]">
+                        {formatEur(activeCost)}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 py-3">
+                      <dt
+                        className={`text-[13px] font-medium transition-opacity duration-200 sm:text-sm ${
+                          cutStandby
+                            ? "text-[#546476] line-through opacity-65"
+                            : "text-[#152438]"
+                        }`}
+                      >
+                        Stand-by ({standbySharePct} %)
+                      </dt>
+                      <dd
+                        className={`shrink-0 whitespace-nowrap font-retro-mono text-sm font-bold tabular-nums transition-colors duration-200 ${
+                          cutStandby ? "text-[#0E7A50]" : "text-[#B86A0B]"
+                        }`}
+                      >
+                        {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
 
-                {/* Líneas de recibo dentro de la misma tarjeta (sin mini cajas KPI) */}
-                <dl className="divide-y divide-dotted divide-[#7DD3FC]/30 border-y border-dashed border-[#7DD3FC]/25 text-sm">
-                  <div className="flex items-baseline justify-between gap-3 py-2.5">
-                    <dt className="text-xs text-[#D4ECFF] sm:text-sm">
-                      Uso activo ({100 - standbySharePct} %)
-                    </dt>
-                    <dd className="shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-[#6EE7B7]">
-                      {formatEur(activeCost)}
-                    </dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3 py-2.5">
-                    <dt
-                      className={`text-xs transition-colors duration-200 sm:text-sm ${
-                        cutStandby
-                          ? "text-[#93C5FD]/65 line-through"
-                          : "text-[#D4ECFF]"
-                      }`}
-                    >
-                      Stand-by ({standbySharePct} %)
-                    </dt>
-                    <dd
-                      className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
-                        cutStandby ? "text-[#6EE7B7]" : "text-[#FDE047]"
-                      }`}
-                    >
-                      {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}
-                    </dd>
-                  </div>
-                </dl>
-
-                {/* Conmutador físico de corte de stand-by */}
+                {/* Interruptor pixel de corte de stand-by */}
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <div className="min-w-0 flex-1 overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
@@ -239,72 +252,77 @@ export function HeroInteractive({ applianceCount }: HeroInteractiveProps) {
                           transition: { duration: 0.14, ease: EASE_EXIT },
                         }}
                         transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
-                        className={`block text-xs font-semibold ${
-                          cutStandby ? "text-[#6EE7B7]" : "text-[#F0F7FF]"
+                        className={`block text-xs font-semibold sm:text-[13px] ${
+                          cutStandby ? "text-[#0E7A50]" : "text-[#152438]"
                         }`}
                       >
                         {cutStandby
-                          ? "Ahorro anual estimado: 50,40 € (−10 %)"
+                          ? `Ahorro anual estimado: ${formatEur(standbyAnnualSavings)} (−${standbyBaseSharePct} %)`
                           : "Apagar stand-by en esta lectura"}
                       </motion.span>
                     </AnimatePresence>
                   </div>
 
-                  <TactileSwitch
+                  <PixelSwitch
                     checked={cutStandby}
                     onChange={() => setCutStandby((prev) => !prev)}
-                    ariaLabel="Simular apagado de stand-by en el ejemplo"
-                    tone="meter"
+                    ariaLabel="Apagar stand-by en esta lectura"
                   />
                 </div>
               </div>
 
-              {/* Desglose por aparatos como líneas de recibo */}
-              <ul className="divide-y divide-dotted divide-[#7DD3FC]/25 border-t border-dashed border-[#7DD3FC]/25 pt-2 lg:col-span-7 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+              {/* Desglose por aparatos con separador vertical punteado en escritorio */}
+              <ul className="divide-y divide-dotted divide-[#BCC5D0] border-t border-dotted border-[#BCC5D0] pt-2 lg:col-span-7 lg:border-l-2 lg:border-t-0 lg:border-dotted lg:border-[#B8C1CC] lg:pl-8 lg:pt-0">
                 {SAMPLE_ITEMS.map((item) => (
                   <li
                     key={item.id}
-                    className="flex items-center justify-between gap-3 py-3"
+                    className="flex items-center justify-between gap-3 py-3 first:pt-1"
                   >
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-white">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-sm font-bold text-[#0D192B]">
                           {item.name}
                         </span>
                         {item.highImpact && (
-                          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[6px] bg-[#C93B2B]/90 px-2 py-0.5 text-[11px] font-semibold text-white">
-                            Alto consumo
-                          </span>
+                          <span className="badge-high-pixel">Alto consumo</span>
                         )}
                       </div>
-                      <span className="mt-0.5 block font-mono text-[11px] text-[#BAE6FD]">
+                      <span className="mt-0.5 block font-retro-mono text-[11px] text-[#546476]">
                         {item.usage}
                       </span>
                     </div>
-                    <span className="shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-white">
+                    <span className="shrink-0 whitespace-nowrap font-retro-mono text-sm font-bold tabular-nums text-[#0D192B]">
                       {formatEur(item.monthlyCost)}
                     </span>
                   </li>
                 ))}
 
-                <li className="flex items-center justify-between gap-3 py-3">
+                <li
+                  className={`flex items-center justify-between gap-3 py-3 last:pb-1 transition-opacity duration-200 ${
+                    cutStandby ? "opacity-60" : "opacity-100"
+                  }`}
+                >
                   <div className="min-w-0">
                     <span
-                      className={`text-sm font-semibold transition-colors duration-200 ${
+                      className={`text-sm font-bold transition-colors duration-200 ${
                         cutStandby
-                          ? "text-[#93C5FD]/65 line-through"
-                          : "text-[#FDE047]"
+                          ? "text-[#546476] line-through"
+                          : "text-[#B86A0B]"
                       }`}
                     >
                       Consumo en stand-by
                     </span>
-                    <span className="mt-0.5 block font-mono text-[11px] text-[#BAE6FD]">
+                    <span
+                      className={`mt-0.5 block font-retro-mono text-[11px] text-[#546476] ${
+                        cutStandby ? "line-through" : ""
+                      }`}
+                    >
                       Equipos en espera 24 h
                     </span>
                   </div>
                   <span
-                    className={`shrink-0 whitespace-nowrap font-mono text-sm font-semibold tabular-nums transition-colors duration-200 ${
-                      cutStandby ? "text-[#6EE7B7]" : "text-[#FDE047]"
+                    className={`shrink-0 whitespace-nowrap font-retro-mono text-sm font-bold tabular-nums transition-colors duration-200 ${
+                      cutStandby ? "text-[#0E7A50]" : "text-[#B86A0B]"
                     }`}
                   >
                     {cutStandby ? "0,00 €" : formatEur(STANDBY_MONTHLY_COST)}

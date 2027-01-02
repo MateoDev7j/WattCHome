@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges">
+  <!-- Fondo rojo Alto consumo #CE2C24 -->
+  <rect x="2" y="1" width="8" height="10" fill="#CE2C24"/>
+  <rect x="1" y="2" width="10" height="8" fill="#CE2C24"/>
+  <!-- Borde exterior escalonado rojo oscuro #A82019 -->
+  <rect x="2" y="0" width="8" height="1" fill="#A82019"/>
+  <rect x="2" y="11" width="8" height="1" fill="#A82019"/>
+  <rect x="0" y="2" width="1" height="8" fill="#A82019"/>
+  <rect x="11" y="2" width="1" height="8" fill="#A82019"/>
+  <rect x="1" y="1" width="1" height="1" fill="#A82019"/>
+  <rect x="10" y="1" width="1" height="1" fill="#A82019"/>
+  <rect x="1" y="10" width="1" height="1" fill="#A82019"/>
+  <rect x="10" y="10" width="1" height="1" fill="#A82019"/>
+</svg>

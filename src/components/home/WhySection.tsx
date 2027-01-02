@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, BarChart3, Search, SlidersHorizontal } from "lucide-react";
+import { BarChart3, Search, SlidersHorizontal } from "lucide-react";
 import { PixelBoltGlyph } from "@/components/BrandMark";
+import { PixelArrowRight, PixelButton } from "@/components/ui/PixelButton";
 import { SparkTrigger } from "@/components/ui/SparkEffect";
 import { EASE_OUT_QUINT } from "@/lib/motion";
 
@@ -117,17 +117,10 @@ export function WhySection() {
           </div>
 
           <SparkTrigger className="self-start lg:self-auto">
-            <Link
-              href="/primera-prueba"
-              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#FDE047] px-6 text-sm font-semibold text-[#071324] shadow-[0_4px_14px_-4px_rgba(253,224,71,0.45)] hover:bg-[#FEF08A]"
-            >
+            <PixelButton href="/primera-prueba" variant="yellow" size="lg">
               <span>Probar el simulador</span>
-              <ArrowRight
-                className="h-4 w-4"
-                strokeWidth={1.9}
-                aria-hidden="true"
-              />
-            </Link>
+              <PixelArrowRight />
+            </PixelButton>
           </SparkTrigger>
         </div>
 

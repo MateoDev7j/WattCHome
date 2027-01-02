@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges">
+  <!-- Riel interruptor apagado azul marino #15243D -->
+  <rect x="3" y="1" width="6" height="10" fill="#15243D"/>
+  <rect x="2" y="2" width="8" height="8" fill="#15243D"/>
+  <rect x="1" y="3" width="10" height="6" fill="#15243D"/>
+  <!-- Contorno oscuro escalonado #0B1324 -->
+  <rect x="3" y="0" width="6" height="1" fill="#0B1324"/>
+  <rect x="3" y="11" width="6" height="1" fill="#0B1324"/>
+  <rect x="0" y="3" width="1" height="6" fill="#0B1324"/>
+  <rect x="11" y="3" width="1" height="6" fill="#0B1324"/>
+  <rect x="2" y="1" width="1" height="1" fill="#0B1324"/>
+  <rect x="1" y="2" width="1" height="1" fill="#0B1324"/>
+  <rect x="9" y="1" width="1" height="1" fill="#0B1324"/>
+  <rect x="10" y="2" width="1" height="1" fill="#0B1324"/>
+  <rect x="1" y="9" width="1" height="1" fill="#0B1324"/>
+  <rect x="2" y="10" width="1" height="1" fill="#0B1324"/>
+  <rect x="10" y="9" width="1" height="1" fill="#0B1324"/>
+  <rect x="9" y="10" width="1" height="1" fill="#0B1324"/>
+</svg>

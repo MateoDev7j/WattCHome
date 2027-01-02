@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Relleno verde de acción #0E7D67 -->
+  <rect x="3" y="1" width="10" height="14" fill="#0E7D67"/>
+  <rect x="2" y="2" width="12" height="12" fill="#0E7D67"/>
+  <rect x="1" y="3" width="14" height="10" fill="#0E7D67"/>
+  <!-- Bisel interior claro arriba e izquierda #33C29F -->
+  <rect x="3" y="1" width="10" height="1" fill="#33C29F"/>
+  <rect x="2" y="2" width="1" height="1" fill="#33C29F"/>
+  <rect x="1" y="3" width="1" height="10" fill="#33C29F"/>
+  <!-- Bisel interior oscuro abajo y derecha #085848 -->
+  <rect x="3" y="14" width="10" height="1" fill="#085848"/>
+  <rect x="13" y="13" width="1" height="1" fill="#085848"/>
+  <rect x="14" y="3" width="1" height="10" fill="#085848"/>
+  <!-- Contorno exterior pixel escalonado fino #061816 -->
+  <rect x="3" y="0" width="10" height="1" fill="#061816"/>
+  <rect x="3" y="15" width="10" height="1" fill="#061816"/>
+  <rect x="0" y="3" width="1" height="10" fill="#061816"/>
+  <rect x="15" y="3" width="1" height="10" fill="#061816"/>
+  <rect x="2" y="1" width="1" height="1" fill="#061816"/>
+  <rect x="1" y="2" width="1" height="1" fill="#061816"/>
+  <rect x="13" y="1" width="1" height="1" fill="#061816"/>
+  <rect x="14" y="2" width="1" height="1" fill="#061816"/>
+  <rect x="1" y="13" width="1" height="1" fill="#061816"/>
+  <rect x="2" y="14" width="1" height="1" fill="#061816"/>
+  <rect x="14" y="13" width="1" height="1" fill="#061816"/>
+  <rect x="13" y="14" width="1" height="1" fill="#061816"/>
+</svg>

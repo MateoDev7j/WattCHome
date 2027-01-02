@@ -1,15 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
-import { ArrowRight, Check, ChevronDown, Plus, Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { AppliancePhoto } from "@/components/AppliancePhoto";
 import { PixelBoltGlyph } from "@/components/BrandMark";
 import { AnimatedHeight } from "@/components/motion/MotionPrimitives";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { InteriorHeaderBand } from "@/components/ui/InteriorHeaderBand";
+import {
+  PixelArrowRight,
+  PixelButton,
+  PixelCheckIcon,
+  PixelPlusIcon,
+} from "@/components/ui/PixelButton";
 import { SparkTrigger } from "@/components/ui/SparkEffect";
 import { useAuth } from "@/context/AuthContext";
 import { useSimulateTransition } from "@/context/SimulateTransitionContext";
@@ -193,17 +198,10 @@ export function CatalogView() {
         }
         action={
           <SparkTrigger>
-            <Link
-              href="/primera-prueba"
-              className="press-tactile inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#0D7D67] px-5 text-sm font-semibold text-white hover:bg-[#0B6E5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071324]"
-            >
+            <PixelButton href="/primera-prueba" variant="primary" size="lg">
               <span>Abrir simulador</span>
-              <ArrowRight
-                className="h-4 w-4"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </Link>
+              <PixelArrowRight />
+            </PixelButton>
           </SparkTrigger>
         }
       />
@@ -431,42 +429,31 @@ export function CatalogView() {
                       </div>
                     </div>
 
-                    {/* Acciones simétricas */}
-                    <div className="grid grid-cols-2 gap-2 border-t border-[#7DD3FC]/14 bg-[#09162A] p-3">
-                      <button
-                        type="button"
+                    {/* Acciones simétricas con botones pixel pequeños */}
+                    <div className="grid grid-cols-2 gap-2.5 border-t border-[#7DD3FC]/14 bg-[#09162A] p-3">
+                      <PixelButton
+                        variant="primary"
+                        size="sm"
+                        fullWidth
                         onClick={() => handleSaveToHome(item)}
-                        className={`press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-xs font-semibold sm:min-h-[38px] ${
-                          isJustAdded
-                            ? "bg-[#117A4B] text-white"
-                            : isSaved
-                              ? "border border-[#7DD3FC]/25 bg-[#122645] text-[#F7F3E8] hover:bg-[#19325A]"
-                              : "bg-[#0D7D67] text-white hover:bg-[#0B6E5B]"
-                        }`}
                       >
                         {isJustAdded ? (
                           <>
-                            <Check
-                              className="h-3.5 w-3.5"
-                              strokeWidth={2}
-                              aria-hidden="true"
-                            />
+                            <PixelCheckIcon />
                             <span>Añadido</span>
                           </>
                         ) : (
                           <>
-                            <Plus
-                              className="h-3.5 w-3.5"
-                              strokeWidth={2}
-                              aria-hidden="true"
-                            />
+                            <PixelPlusIcon />
                             <span>{isSaved ? "Otra unidad" : "Añadir"}</span>
                           </>
                         )}
-                      </button>
+                      </PixelButton>
 
-                      <button
-                        type="button"
+                      <PixelButton
+                        variant="secondary"
+                        size="sm"
+                        fullWidth
                         onClick={(e) => {
                           const cardEl = e.currentTarget.closest("article");
                           const photoEl =
@@ -475,15 +462,10 @@ export function CatalogView() {
                             ) ?? cardEl;
                           triggerSimulateTransition(item.id, photoEl);
                         }}
-                        className="press-tactile inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#7DD3FC]/24 bg-[#0D1C33] px-2.5 text-xs font-semibold text-[#F7F3E8] hover:border-[#4ADE80]/55 hover:bg-[#13294B] sm:min-h-[38px]"
                       >
                         <span>Simular</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 text-[#4ADE80]"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </button>
+                        <PixelArrowRight className="h-[11px] w-[14px] shrink-0 text-[#34D399]" />
+                      </PixelButton>
                     </div>
                   </article>
                 );

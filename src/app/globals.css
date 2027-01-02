@@ -192,6 +192,283 @@ body {
   }
 }
 
+/* ==========================================================================
+   Sistema reutilizable de botones pixel (border-image 9 cortes + drop-shadow)
+   Sin clip-path; texto en fuente sans actual en negrita; estados físicos
+   ========================================================================== */
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-decoration: none;
+  background-color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 80ms steps(2), filter 80ms steps(2), opacity 140ms ease;
+}
+
+.pixel-btn-lg {
+  min-height: 52px;
+  gap: 0.625rem;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  border-width: 12px;
+  border-image-slice: 12 fill;
+  border-image-width: 12px;
+}
+
+.pixel-btn-sm {
+  min-height: 42px;
+  gap: 0.35rem;
+  padding: 0 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: -0.005em;
+  border-width: 8px;
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
+}
+
+@media (min-width: 640px) {
+  .pixel-btn-sm {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 400px) {
+  .pixel-btn-lg {
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Primario verde */
+.pixel-btn-primary {
+  color: #F7F3E8;
+}
+
+.pixel-btn-lg.pixel-btn-primary {
+  border-image-source: url("/images/pixel/btn-primary-lg.svg");
+  filter: drop-shadow(4px 4px 0 #F6D54A);
+}
+
+.pixel-btn-lg.pixel-btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(-1px, -1px);
+  filter: drop-shadow(5px 5px 0 #F6D54A) brightness(1.06);
+}
+
+.pixel-btn-lg.pixel-btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(3px, 3px);
+  filter: drop-shadow(1px 1px 0 #F6D54A);
+}
+
+.pixel-btn-sm.pixel-btn-primary {
+  border-image-source: url("/images/pixel/btn-primary-sm.svg");
+  filter: drop-shadow(2px 2px 0 #E5C542);
+}
+
+.pixel-btn-sm.pixel-btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(-1px, -1px);
+  filter: drop-shadow(3px 3px 0 #F6D54A) brightness(1.06);
+}
+
+.pixel-btn-sm.pixel-btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  filter: drop-shadow(0 0 0 #E5C542);
+}
+
+/* Secundario azul marino */
+.pixel-btn-secondary {
+  color: #F7F3E8;
+}
+
+.pixel-btn-lg.pixel-btn-secondary {
+  border-image-source: url("/images/pixel/btn-secondary-lg.svg");
+  filter: drop-shadow(3px 3px 0 #8E7D3B);
+}
+
+.pixel-btn-lg.pixel-btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(-1px, -1px);
+  filter: drop-shadow(4px 4px 0 #A89446) brightness(1.09);
+}
+
+.pixel-btn-lg.pixel-btn-secondary:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  filter: drop-shadow(1px 1px 0 #8E7D3B);
+}
+
+.pixel-btn-sm.pixel-btn-secondary {
+  border-image-source: url("/images/pixel/btn-secondary-sm.svg");
+  filter: drop-shadow(2px 2px 0 #9D7F37);
+}
+
+.pixel-btn-sm.pixel-btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(-1px, -1px);
+  filter: drop-shadow(3px 3px 0 #B69544) brightness(1.1);
+}
+
+.pixel-btn-sm.pixel-btn-secondary:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  filter: drop-shadow(0 0 0 #9D7F37);
+}
+
+/* Botón amarillo */
+.pixel-btn-yellow {
+  color: #0B1220;
+}
+
+.pixel-btn-lg.pixel-btn-yellow {
+  border-image-source: url("/images/pixel/btn-yellow-lg.svg");
+  filter: drop-shadow(4px 4px 0 #D86A08);
+}
+
+.pixel-btn-lg.pixel-btn-yellow:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(-1px, -1px);
+  filter: drop-shadow(5px 5px 0 #D86A08) brightness(1.04);
+}
+
+.pixel-btn-lg.pixel-btn-yellow:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(3px, 3px);
+  filter: drop-shadow(1px 1px 0 #D86A08);
+}
+
+.pixel-btn-sm.pixel-btn-yellow {
+  border-image-source: url("/images/pixel/btn-yellow-sm.svg");
+  filter: drop-shadow(2px 2px 0 #C86008);
+}
+
+.pixel-btn-sm.pixel-btn-yellow:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(-1px, -1px);
+  filter: drop-shadow(3px 3px 0 #D86A08) brightness(1.04);
+}
+
+.pixel-btn-sm.pixel-btn-yellow:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  filter: drop-shadow(0 0 0 #C86008);
+}
+
+/* Foco de teclado entero sin recortes y estado deshabilitado */
+.pixel-btn:focus-visible {
+  outline: 3px solid #4ADE80;
+  outline-offset: 4px;
+}
+
+.pixel-btn-yellow:focus-visible {
+  outline: 3px solid #FFF7C2;
+  outline-offset: 4px;
+}
+
+.pixel-btn-sm:focus-visible {
+  outline-width: 2px;
+  outline-offset: 3px;
+}
+
+.pixel-btn:disabled,
+.pixel-btn[aria-disabled="true"] {
+  opacity: 0.48;
+  filter: none;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Factura de ejemplo de Inicio en papel crema perforado pixel (9 cortes)
+   ========================================================================== */
+.receipt-paper-home {
+  background-color: #FAF6EC;
+  background-clip: padding-box;
+  color: #0D192B;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 12px;
+  border-image-source: url("/images/pixel/receipt-paper-frame.svg");
+  border-image-slice: 12 fill;
+  border-image-width: 12px;
+  border-image-repeat: round stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(6px 6px 0 #F6D54A);
+}
+
+@media (max-width: 639px) {
+  .receipt-paper-home {
+    filter: drop-shadow(4px 4px 0 #F6D54A);
+  }
+}
+
+/* Etiqueta roja pixel escalonada «Alto consumo» */
+.badge-high-pixel {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #FFFDF8;
+  background-color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 6px;
+  border-image-source: url("/images/pixel/badge-high-red.svg");
+  border-image-slice: 6 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+/* Interruptor estilo pixel de la factura de ejemplo */
+.pixel-switch-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  height: 26px;
+  padding: 0;
+  background-color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 6px;
+  border-image-slice: 6 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  transition: filter 100ms ease;
+}
+
+.pixel-switch-track[data-checked="false"] {
+  border-image-source: url("/images/pixel/switch-track-off.svg");
+}
+
+.pixel-switch-track[data-checked="true"] {
+  border-image-source: url("/images/pixel/switch-track-on.svg");
+}
+
+.pixel-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-image: url("/images/pixel/switch-thumb.svg");
+  background-size: 16px 16px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transform: translateX(-1px);
+  transition: transform 150ms var(--ease-out-quint);
+}
+
+.pixel-switch-track[data-checked="true"] .pixel-switch-thumb {
+  transform: translateX(21px);
+}
+
 /* Reproductor de vídeo retro 16:9 del Hero de Inicio */
 .font-retro-mono {
   font-family: 'JetBrains Mono', var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -831,8 +1108,14 @@ html[data-vt-mode="reduced-fade"]::view-transition-new(root) {
   }
 
   .retro-btn:active:not(:disabled),
-  .retro-btn-story:active:not(:disabled) {
+  .retro-btn-story:active:not(:disabled),
+  .pixel-btn:hover:not(:disabled):not([aria-disabled="true"]),
+  .pixel-btn:active:not(:disabled):not([aria-disabled="true"]) {
     transform: none;
+  }
+
+  .pixel-switch-thumb {
+    transition: none;
   }
 
   .retro-pixel-wipe {
